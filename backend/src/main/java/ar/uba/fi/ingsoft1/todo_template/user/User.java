@@ -1,0 +1,106 @@
+package ar.uba.fi.ingsoft1.todo_template.user;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+@Entity(name = "users")
+public class User implements UserDetails, UserCredentials {
+
+    @Id
+    @GeneratedValue
+    private Long id;
+
+    @Column(unique = true, nullable = false)
+    private String username;
+
+    @Column(nullable = false)
+    private String password;
+
+    @Column(nullable = false)
+    private String role;
+
+    @Column(nullable = false)
+    private String surname;
+
+    @Column(nullable = false)
+    private String email;
+
+    @Column(nullable = false)
+    private String birth_date;
+
+    @Column(nullable = false)
+    private String genre;
+
+    public User() {}
+
+    public User(String username, String password, String surname, String email, String birth_date, String genre) {
+        this.username = username;
+        this.password = password;
+        this.role = "USER";
+        this.surname = surname;
+        this.email = email;
+        this.birth_date = birth_date;
+        this.genre = genre;
+    }
+
+    @Override
+    public String username() {
+        return this.username;
+    }
+
+    @Override
+    public String password() {
+        return this.password;
+    }
+
+
+    public String email() {
+        return this.email;
+    }
+
+    public String surname() {
+        return "";
+    }
+
+    public String genre() {
+        return "";
+    }
+
+    public String birth_date() {
+        return "";
+    }
+
+    @Override
+    public String getUsername() {
+        return this.username;
+    }
+
+    @Override
+    public String getPassword() {
+        return this.password;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority(role));
+    }
+}
