@@ -1,9 +1,11 @@
-package ar.uba.fi.ingsoft1.todo_template.user.refresh_token;
+package ar.uba.fi.ingsoft1.todo_template.Service;
 
-import ar.uba.fi.ingsoft1.todo_template.user.User;
+import ar.uba.fi.ingsoft1.todo_template.Model.RefreshToken;
+import ar.uba.fi.ingsoft1.todo_template.Repository.RefreshTokenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import ar.uba.fi.ingsoft1.todo_template.Model.User;
 
 import java.math.BigInteger;
 import java.security.SecureRandom;

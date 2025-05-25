@@ -1,5 +1,8 @@
-package ar.uba.fi.ingsoft1.todo_template.user;
+package ar.uba.fi.ingsoft1.todo_template.controller;
 
+import ar.uba.fi.ingsoft1.todo_template.DTO.TokenDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.UserCreateDTO;
+import ar.uba.fi.ingsoft1.todo_template.Service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

@@ -1,9 +1,14 @@
-package ar.uba.fi.ingsoft1.todo_template.user;
+package ar.uba.fi.ingsoft1.todo_template.Service;
 
+import ar.uba.fi.ingsoft1.todo_template.DTO.RefreshDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.TokenDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.UserCreateDTO;
+import ar.uba.fi.ingsoft1.todo_template.Model.RefreshToken;
+import ar.uba.fi.ingsoft1.todo_template.Model.User;
+import ar.uba.fi.ingsoft1.todo_template.Model.UserCredentials;
+import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
-import ar.uba.fi.ingsoft1.todo_template.user.refresh_token.RefreshToken;
-import ar.uba.fi.ingsoft1.todo_template.user.refresh_token.RefreshTokenService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -16,7 +21,7 @@ import java.util.Optional;
 
 @Service
 @Transactional
-class UserService implements UserDetailsService {
+public class UserService implements UserDetailsService {
 
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
@@ -46,7 +51,7 @@ class UserService implements UserDetailsService {
                 });
     }
 
-    Optional<TokenDTO> createUser(UserCreateDTO data) {
+    public Optional<TokenDTO> createUser(UserCreateDTO data) {
         if (userRepository.findByUsername(data.username()).isPresent()) {
             return loginUser(data);
         } else {
@@ -56,14 +61,14 @@ class UserService implements UserDetailsService {
         }
     }
 
-    Optional<TokenDTO> loginUser(UserCredentials data) {
+    public Optional<TokenDTO> loginUser(UserCredentials data) {
         Optional<User> maybeUser = userRepository.findByUsername(data.username());
         return maybeUser
                 .filter(user -> passwordEncoder.matches(data.password(), user.getPassword()))
                 .map(this::generateTokens);
     }
 
-    Optional<TokenDTO> refresh(RefreshDTO data) {
+    public Optional<TokenDTO> refresh(RefreshDTO data) {
         return refreshTokenService.findByValue(data.refreshToken())
                 .map(RefreshToken::user)
                 .map(this::generateTokens);

@@ -1,6 +1,5 @@
-package ar.uba.fi.ingsoft1.todo_template.user.refresh_token;
+package ar.uba.fi.ingsoft1.todo_template.Model;
 
-import ar.uba.fi.ingsoft1.todo_template.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
