@@ -58,6 +58,8 @@ public class User implements UserDetails, UserCredentials {
         this.email = email;
         this.age = age;
         this.genre = genre;
+        this.picture = picture;
+        this.zone = zone;
     }
 
     @Override
