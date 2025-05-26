@@ -119,4 +119,8 @@ public class User implements UserDetails, UserCredentials {
     public void setVerified(boolean b) {
         this.verified = b;
     }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
 }
