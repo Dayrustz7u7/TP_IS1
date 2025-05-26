@@ -92,11 +92,13 @@ public class UserService implements UserDetailsService {
 
 
     public Optional<TokenDTO> loginUser(UserCredentials data) {
-        Optional<User> maybeUser = userRepository.findByUsername(data.username());
+        Optional<User> maybeUser = userRepository.findByEmail(data.email());
         return maybeUser
+                .filter(user -> user.isVerified()) // 👈 Solo permite login si está verificado
                 .filter(user -> passwordEncoder.matches(data.password(), user.getPassword()))
                 .map(this::generateTokens);
     }
+
 
     public Optional<TokenDTO> refresh(RefreshDTO data) {
         return refreshTokenService.findByValue(data.refreshToken())
