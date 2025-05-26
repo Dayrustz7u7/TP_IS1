@@ -17,7 +17,8 @@ public class EmailService {
 
     public void send(String to, String subject, String body) {
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom("tuemail@gmail.com"); // debe coincidir con spring.mail.username
+        System.out.println("Enviando mail...");
+        message.setFrom("mitesting343@gmail.com");
         message.setTo(to);
         message.setSubject(subject);
         message.setText(body);

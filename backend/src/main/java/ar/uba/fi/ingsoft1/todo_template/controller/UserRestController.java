@@ -1,7 +1,10 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
-import ar.uba.fi.ingsoft1.todo_template.DTO.TokenDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.UserCreateDTO;
+import ar.uba.fi.ingsoft1.todo_template.Model.User;
+import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
+import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -10,22 +13,29 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/users")
 @Tag(name = "1 - Users")
-class UserRestController {
+public class UserRestController {
+
     private final UserService userService;
+    private final VerificationTokenRepository verificationTokenRepository;
+    private final UserRepository userRepository;
 
     @Autowired
-    UserRestController(UserService userService) {
+    public UserRestController(
+            UserService userService,
+            VerificationTokenRepository verificationTokenRepository,
+            UserRepository userRepository
+    ) {
         this.userService = userService;
+        this.verificationTokenRepository = verificationTokenRepository;
+        this.userRepository = userRepository;
     }
 
     @PostMapping(produces = "application/json")
@@ -34,13 +44,35 @@ class UserRestController {
     public ResponseEntity<?> signUp(@Valid @NonNull @RequestBody UserCreateDTO data) {
         try {
             return userService.createUser(data)
-                    .map(tk -> ResponseEntity.status(HttpStatus.CREATED).body(tk))
+                    .map(token -> ResponseEntity.status(HttpStatus.CREATED).body(token))
                     .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         }
     }
 
+    @GetMapping("/verify")
+    @Operation(summary = "Verify user account via email token")
+    public ResponseEntity<String> verifyUser(@RequestParam("token") String token) {
+        Optional<VerificationToken> optionalToken = verificationTokenRepository.findByToken(token);
 
+        if (optionalToken.isEmpty()) {
+            return ResponseEntity.badRequest().body("Token inválido.");
+        }
 
+        VerificationToken verificationToken = optionalToken.get();
+
+        if (verificationToken.getExpiry().isBefore(LocalDateTime.now())) {
+            return ResponseEntity.badRequest().body("Token expirado.");
+        }
+
+        User user = verificationToken.getUser();
+        user.setVerified(true);
+        userRepository.save(user);
+
+        verificationTokenRepository.delete(verificationToken); // Limpieza
+
+        return ResponseEntity.ok("Cuenta verificada. Ya podés iniciar sesión.");
+    }
 }
+

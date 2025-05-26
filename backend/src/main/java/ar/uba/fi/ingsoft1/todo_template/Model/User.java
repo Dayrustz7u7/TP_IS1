@@ -115,4 +115,8 @@ public class User implements UserDetails, UserCredentials {
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role));
     }
+
+    public void setVerified(boolean b) {
+        this.verified = b;
+    }
 }

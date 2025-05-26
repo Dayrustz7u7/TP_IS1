@@ -1,6 +1,8 @@
 package ar.uba.fi.ingsoft1.todo_template.Model;
 
 import jakarta.persistence.*;
+
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Entity
@@ -25,6 +27,15 @@ public class VerificationToken {
         this.user = user;
         this.expiryDate = expiryDate;
     }
+
+    public LocalDateTime getExpiry() {
+        return expiryDate;
+    }
+
+    public User getUser() {
+        return this.user;
+    }
+
 
     // Getters y setters
 }

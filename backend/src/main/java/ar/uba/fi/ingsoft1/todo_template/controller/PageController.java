@@ -13,5 +13,10 @@ public class PageController {
         return "register";
     }
 
+    @GetMapping("/verify")
+    public String verifyPage() {
+        return "verify";
+    }
+
 }
 
