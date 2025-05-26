@@ -31,11 +31,13 @@ class UserRestController {
     @PostMapping(produces = "application/json")
     @Operation(summary = "Create a new user")
     @ResponseStatus(HttpStatus.CREATED)
-    ResponseEntity<TokenDTO> signUp(
-            @Valid @NonNull @RequestBody UserCreateDTO data
-    ) throws MethodArgumentNotValidException {
-        return userService.createUser(data)
-                .map(tk -> ResponseEntity.status(HttpStatus.CREATED).body(tk))
-                .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
+    public ResponseEntity<?> signUp(@Valid @NonNull @RequestBody UserCreateDTO data) {
+        try {
+            return userService.createUser(data)
+                    .map(tk -> ResponseEntity.status(HttpStatus.CREATED).body(tk))
+                    .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
     }
 }

@@ -52,8 +52,8 @@ public class UserService implements UserDetailsService {
     }
 
     public Optional<TokenDTO> createUser(UserCreateDTO data) {
-        if (userRepository.findByUsername(data.username()).isPresent()) {
-            return loginUser(data);
+        if (userRepository.findByEmail(data.email()).isPresent()) {
+            throw new IllegalArgumentException("Email ya registrado");
         } else {
             var user = data.asUser(passwordEncoder::encode);
             userRepository.save(user);
