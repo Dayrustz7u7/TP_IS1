@@ -48,6 +48,10 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false)
     private String picture;
 
+    @Column(nullable = false)
+    private boolean verified = false;
+
+
     public User() {}
 
     public User(String username, String password, String surname, String email, String age, String genre,String zone, String picture) {

@@ -40,4 +40,7 @@ class UserRestController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
         }
     }
+
+
+
 }
