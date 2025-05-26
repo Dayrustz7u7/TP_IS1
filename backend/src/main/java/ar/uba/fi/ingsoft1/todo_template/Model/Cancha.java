@@ -16,4 +16,10 @@ public class Cancha {
     private String tipoCesped;
     private boolean techada;
     private String ubicacion;
+
+
+    public String getZona(){
+        return zona;
+    }
+
 }

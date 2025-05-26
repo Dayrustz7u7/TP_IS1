@@ -25,7 +25,6 @@ public class Partido {
     private User organizador; //en un futuro sera usuario
     private boolean esPartidoAbierto;
     private int minJugadores;
-    private int cantidadJugadores;
     private int maxJugadores;
 
     @ManyToMany
@@ -44,13 +43,16 @@ public class Partido {
     public void setCancha(Cancha cancha) {
         this.cancha = cancha;
     }
-
     public void setFecha(LocalDate fecha) {
         this.fecha = fecha;
     }
 
-    public void setHora(LocalTime horaInicio) {
+    public void setHoraInicio(LocalTime horaInicio) {
         this.horaInicio = horaInicio;
+    }
+
+public void setHoraFin(LocalTime horaFin) {
+        this.horaFin = horaFin;
     }
 
     public void setPartidoAbierto() {
@@ -64,8 +66,43 @@ public class Partido {
     public void setMinCantidadJugadores(int minCantidadJugadores){
         this.minJugadores = minCantidadJugadores;
     }
+
     public void setMaxCantidadJugadores(int maxCantidadJugadores){
         this.maxJugadores = maxCantidadJugadores;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Cancha getCancha() {
+        return cancha;
+    }
+
+    public LocalDate getFecha() {
+        return fecha;
+    }
+    public LocalTime getHoraInicio() {
+        return horaInicio;
+    }
+
+    public LocalTime getHoraFin() {
+        return horaFin;
+    }
+    public boolean isEsPartidoAbierto() {
+        return esPartidoAbierto;
+    }
+    public int getMinJugadores() {
+        return minJugadores;
+    }
+    public int getMaxJugadores() {
+        return maxJugadores;
+    }
+    public EstadoPartido getEstado() {
+        return estado;
+    }
+    public List<User> getJugadoresInscriptos() {
+        return jugadoresInscriptos;
     }
 }
 

@@ -9,11 +9,14 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface PartidoRepository extends JpaRepository<Partido, Long> {
 
     List<Partido> findByEsPartidoAbiertoTrue();
+
+    Optional<Partido> findById(Long id);
 
     List<Partido> findByCanchaAndFecha(Cancha cancha, LocalDate fecha);
 
