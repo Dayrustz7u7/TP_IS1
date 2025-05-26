@@ -6,16 +6,23 @@ import ar.uba.fi.ingsoft1.todo_template.DTO.UserCreateDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.RefreshToken;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Model.UserCredentials;
+import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
+import ar.uba.fi.ingsoft1.todo_template.Service.VerificationTokenService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.token.TokenService;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 import java.util.Optional;
 
@@ -27,18 +34,25 @@ public class UserService implements UserDetailsService {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
     private final RefreshTokenService refreshTokenService;
+    private final VerificationTokenRepository verificationTokenRepository;
+    private final EmailService emailService;
+
 
     @Autowired
     UserService(
             JwtService jwtService,
             PasswordEncoder passwordEncoder,
             UserRepository userRepository,
-            RefreshTokenService refreshTokenService
+            RefreshTokenService refreshTokenService,
+            VerificationTokenRepository verificationTokenRepository,  // <--- Parámetro nuevo
+            EmailService emailService, VerificationTokenRepository verificationTokenRepository1, EmailService emailService1 // <--- Parámetro nuevo
     ) {
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
         this.refreshTokenService = refreshTokenService;
+        this.verificationTokenRepository = verificationTokenRepository1;
+        this.emailService = emailService1;
     }
 
     @Override
@@ -52,14 +66,30 @@ public class UserService implements UserDetailsService {
     }
 
     public Optional<TokenDTO> createUser(UserCreateDTO data) {
-        if (userRepository.findByUsername(data.username()).isPresent()) {
-            return loginUser(data);
+        if (userRepository.findByEmail(data.email()).isPresent()) {
+            throw new IllegalArgumentException("Email ya registrado");
         } else {
             var user = data.asUser(passwordEncoder::encode);
             userRepository.save(user);
+            sendVerificationEmail(user);
             return Optional.of(generateTokens(user));
         }
     }
+
+    public void sendVerificationEmail(User user) {
+        String token = UUID.randomUUID().toString();
+        LocalDateTime expiry = LocalDateTime.now().plusHours(24);
+
+        VerificationToken verificationToken = new VerificationToken(token, user, expiry);
+        verificationTokenRepository.save(verificationToken);
+
+        String confirmationLink = "http://localhost:8080/users/verify?token=" + token;
+
+        // Enviar correo (puedes usar JavaMailSender)
+        emailService.send(user.getEmail(), "Confirma tu cuenta",
+                "Haz clic en este enlace para activar tu cuenta: " + confirmationLink);
+    }
+
 
     public Optional<TokenDTO> loginUser(UserCredentials data) {
         Optional<User> maybeUser = userRepository.findByUsername(data.username());

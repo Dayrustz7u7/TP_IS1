@@ -37,21 +37,33 @@ public class User implements UserDetails, UserCredentials {
     private String email;
 
     @Column(nullable = false)
-    private String birth_date;
+    private String age;
 
     @Column(nullable = false)
     private String genre;
 
+    @Column(nullable = false)
+    private String zone;
+
+    @Column(nullable = false)
+    private String picture;
+
+    @Column(nullable = false)
+    private boolean verified = false;
+
+
     public User() {}
 
-    public User(String username, String password, String surname, String email, String birth_date, String genre) {
+    public User(String username, String password, String surname, String email, String age, String genre,String zone, String picture) {
         this.username = username;
         this.password = password;
         this.role = "USER";
         this.surname = surname;
         this.email = email;
-        this.birth_date = birth_date;
+        this.age = age;
         this.genre = genre;
+        this.picture = picture;
+        this.zone = zone;
     }
 
     @Override
@@ -102,5 +114,9 @@ public class User implements UserDetails, UserCredentials {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role));
+    }
+
+    public void setVerified(boolean b) {
+        this.verified = b;
     }
 }
