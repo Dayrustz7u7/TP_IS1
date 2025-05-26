@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.UserCreateDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.UserLoginDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
@@ -74,5 +75,18 @@ public class UserRestController {
 
         return ResponseEntity.ok("Cuenta verificada. Ya podés iniciar sesión.");
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@Valid @RequestBody UserLoginDTO data) {
+        var maybeToken = userService.loginUser(data);
+        if (maybeToken.isPresent()) {
+            return ResponseEntity.ok(maybeToken.get());
+        } else {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("Usuario o contraseña incorrectos");
+        }
+    }
+
+
 }
 

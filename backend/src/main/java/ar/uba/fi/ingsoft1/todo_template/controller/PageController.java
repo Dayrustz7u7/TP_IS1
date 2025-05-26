@@ -18,5 +18,10 @@ public class PageController {
         return "verify";
     }
 
+    @GetMapping("/login")
+    public String loginPage() {
+        return "login";
+    }
+
 }
 
