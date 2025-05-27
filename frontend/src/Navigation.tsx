@@ -4,7 +4,7 @@ import { LoginScreen } from "@/screens/LoginScreen";
 import { MainScreen } from "@/screens/MainScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
 import { useToken } from "@/services/TokenContext";
-
+import { CanchasScreen } from "@/screens/CanchasScreen";
 export const Navigation = () => {
   const [tokenState] = useToken();
   switch (tokenState.state) {
@@ -13,6 +13,9 @@ export const Navigation = () => {
         <Switch>
           <Route path="/">
             <MainScreen />
+          </Route>
+          <Route path="/canchas">
+            <CanchasScreen />
           </Route>
           <Route>
             <Redirect href="/" />

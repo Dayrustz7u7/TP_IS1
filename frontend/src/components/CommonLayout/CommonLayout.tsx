@@ -39,12 +39,13 @@ const LoggedInLinks = () => {
   return (
     <>
       <li>
-        <Link href="/under-construction">Main Page</Link>
+        <Link href="/">Inicio</Link>
       </li>
-      <li>Projects</li>
-      <li>Tasks</li>
       <li>
-        <button onClick={logOut}>Log out</button>
+        <Link href="/canchas">Canchas</Link>
+      </li>
+      <li>
+        <button onClick={logOut}>Cerrar sesión</button>
       </li>
     </>
   );

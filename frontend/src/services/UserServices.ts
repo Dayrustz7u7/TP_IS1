@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import { BASE_API_URL } from "@/config/app-query-client";
 import { LoginRequest, LoginResponseSchema } from "@/models/Login";
+import { SignupRequest } from "@/models/Signup";
 import { useToken } from "@/services/TokenContext";
 
 export function useLogin() {
@@ -19,9 +20,21 @@ export function useSignup() {
   const [, setToken] = useToken();
 
   return useMutation({
-    mutationFn: async (req: LoginRequest) => {
-      const tokenData = await auth("/users", req);
-      setToken({ state: "LOGGED_IN", ...tokenData });
+    mutationFn: async (req: SignupRequest) => {
+      const response = await fetch(BASE_API_URL + "/users", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(req),
+      });
+
+      if (response.ok) {
+        return response.text();
+      } else {
+        throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
+      }
     },
   });
 }

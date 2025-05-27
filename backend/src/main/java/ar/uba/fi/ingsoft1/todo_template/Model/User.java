@@ -49,7 +49,7 @@ public class User implements UserDetails, UserCredentials {
     private String picture;
 
     @Column(nullable = false)
-    private boolean verified = false;
+    private boolean verified = true;
 
 
     public User() {}

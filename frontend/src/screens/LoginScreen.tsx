@@ -8,7 +8,7 @@ export const LoginScreen = () => {
 
   const formData = useAppForm({
     defaultValues: {
-      username: "",
+      email: "",
       password: "",
     },
     validators: {
@@ -19,11 +19,11 @@ export const LoginScreen = () => {
 
   return (
     <CommonLayout>
-      <h1>Log In</h1>
+      <h1>Iniciar Sesión</h1>
       <formData.AppForm>
         <formData.FormContainer extraError={error}>
-          <formData.AppField name="username" children={(field) => <field.TextField label="Username" />} />
-          <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
+          <formData.AppField name="email" children={(field) => <field.EmailField label="Email" />} />
+          <formData.AppField name="password" children={(field) => <field.PasswordField label="Contraseña" />} />
         </formData.FormContainer>
       </formData.AppForm>
     </CommonLayout>
