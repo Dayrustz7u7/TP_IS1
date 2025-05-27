@@ -1,0 +1,76 @@
+package ar.uba.fi.ingsoft1.todo_template.Service;
+import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
+import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
+import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
+import ar.uba.fi.ingsoft1.todo_template.Model.User;
+import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
+import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
+
+import org.springframework.stereotype.Service;
+import java.util.Optional;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import java.time.LocalTime;
+import java.time.LocalDate;
+
+@Service
+public class PartidoService {
+    private PartidoRepository partidoRepository;
+    private CanchaRepository canchaRepository;
+    private UserRepository userRepository;
+
+    public PartidoService(PartidoRepository partidoRepository, CanchaRepository canchaRepository, UserRepository userRepository) {
+        this.partidoRepository = partidoRepository;
+        this.canchaRepository = canchaRepository;
+        this.userRepository = userRepository;
+    }
+
+    public Optional<Partido> crearPartidoAbierto(CrearPartidoRequestDTO dto) {
+        Optional<Cancha> canchaOpt = canchaRepository.findById(dto.canchaId());
+        Optional<User> organizadorOpt = userRepository.findById(dto.organizadorId());
+
+        if (canchaOpt.isEmpty() || organizadorOpt.isEmpty()) {
+            return Optional.empty(); // cancha o usuario no existen
+        }
+
+        Cancha cancha = canchaOpt.get();
+        User organizador = organizadorOpt.get();
+
+        LocalDate fecha = LocalDate.parse(dto.fecha());
+        LocalTime horaInicio = LocalTime.parse(dto.horaInicio());
+        LocalTime horaFin = dto.horaFin() != null ? LocalTime.parse(dto.horaFin()) : null;
+
+
+        // Verificar que la franja horaria no esté ocupada
+        boolean ocupada = partidoRepository.existsByCanchaAndFechaAndHoraInicio(
+                cancha, fecha, horaInicio);
+
+        if (ocupada) return Optional.empty();
+
+        Partido partido = new Partido(organizador);
+        partido.setCancha(cancha);
+        partido.setFecha(fecha);
+        partido.setHoraInicio(horaInicio);
+        partido.setHoraFin(horaFin);
+        partido.setMinCantidadJugadores(dto.minJugadores());
+        partido.setMaxCantidadJugadores(dto.maxJugadores());
+        partido.setPartidoAbierto();
+
+        return Optional.of(partidoRepository.save(partido));
+    }
+
+    public List<PartidoAbiertoDTO> listarPartidosAbiertosConFiltros(String zona, LocalDate fecha) {
+        List<Partido> partidos = partidoRepository.findByEsPartidoAbiertoTrue();
+
+        return partidos.stream()
+                .filter(p -> zona == null || (p.getCancha() != null && zona.equalsIgnoreCase(p.getCancha().getZona())))
+                .filter(p -> fecha == null || fecha.equals(p.getFecha()))
+                .filter(p -> p.getEstado() == EstadoPartido.PENDIENTE)
+                .map(PartidoAbiertoDTO::new)
+                .collect(Collectors.toList());
+    }
+}
