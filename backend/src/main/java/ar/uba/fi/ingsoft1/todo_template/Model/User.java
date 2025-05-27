@@ -66,7 +66,7 @@ public class User implements UserDetails, UserCredentials {
         this.zone = zone;
     }
 
-    @Override
+
     public String username() {
         return this.username;
     }
@@ -122,5 +122,8 @@ public class User implements UserDetails, UserCredentials {
 
     public void setPassword(String password) {
         this.password = password;
+        
+    public boolean isVerified() {
+        return this.verified;
     }
 }

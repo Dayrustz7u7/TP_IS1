@@ -20,5 +20,11 @@ public class PageController {
 
     @GetMapping("/password-recovery")
     public String showRecoveryPage() {return "password-recovery";}
+
+    @GetMapping("/login")
+    public String loginPage() {
+        return "login";
+    }
+
 }
 
