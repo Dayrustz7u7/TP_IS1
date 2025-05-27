@@ -120,6 +120,9 @@ public class User implements UserDetails, UserCredentials {
         this.verified = b;
     }
 
+    public void setPassword(String password) {
+        this.password = password;
+    }
     public boolean isVerified() {
         return this.verified;
     }
