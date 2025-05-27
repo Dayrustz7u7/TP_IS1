@@ -2,8 +2,10 @@ package ar.uba.fi.ingsoft1.todo_template.Service;
 
 import ar.uba.fi.ingsoft1.todo_template.Model.PasswordResetToken;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
+import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PasswordResetTokenRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -24,6 +26,12 @@ public class PasswordResetService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    private final EmailService emailService;
+
+    PasswordResetService(EmailService emailService) {
+        this.emailService = emailService;
+    }
+
     public Optional<String> createResetToken(String email) {
         return userRepo.findAll().stream()
                 .filter(user -> user.getEmail().equalsIgnoreCase(email))
@@ -32,6 +40,7 @@ public class PasswordResetService {
                     String token = UUID.randomUUID().toString();
                     PasswordResetToken resetToken = new PasswordResetToken(token, user, LocalDateTime.now().plusHours(1));
                     tokenRepo.save(resetToken);
+                    emailService.send(email, "Password reset token generated", "Utilice este código para restablecer su contraseña: " + token);
                     return token;
                 });
     }
