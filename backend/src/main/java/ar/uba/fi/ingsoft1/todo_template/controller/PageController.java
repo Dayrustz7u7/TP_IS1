@@ -25,6 +25,9 @@ public class PageController {
     public String loginPage() {
         return "login";
     }
-
+    @GetMapping("/canchas")
+    public String canchasPage() {
+        return "canchas";
+    }
 }
 

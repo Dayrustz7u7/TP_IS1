@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Canchas Disponibles - Golazo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .cancha-card {
+            transition: transform 0.2s;
+            height: 100%;
+        }
+        .cancha-card:hover {
+            transform: translateY(-5px);
+        }
+        .cancha-image {
+            height: 200px;
+            object-fit: cover;
+        }
+        .filter-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .badge-custom {
+            font-size: 0.75em;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">GOLAZO</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/">Inicio</a>
+            <a class="nav-link active" href="/canchas">Canchas</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2 class="mb-4">Canchas Disponibles</h2>
+
+    <div class="filter-section">
+        <h5 class="mb-3">Filtrar Canchas</h5>
+        <div class="row">
+            <div class="col-md-4">
+                <label for="zonaFilter" class="form-label">Zona</label>
+                <select class="form-select" id="zonaFilter">
+                    <option value="">Todas las zonas</option>
+                    <option value="Palermo">Palermo</option>
+                    <option value="Villa Crespo">Villa Crespo</option>
+                    <option value="Belgrano">Belgrano</option>
+                    <option value="Caballito">Caballito</option>
+                    <option value="San Telmo">San Telmo</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="cespedFilter" class="form-label">Tipo de Césped</label>
+                <select class="form-select" id="cespedFilter">
+                    <option value="">Cualquier tipo</option>
+                    <option value="Sintético">Sintético</option>
+                    <option value="Natural">Natural</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="techadaFilter" class="form-label">Tipo de Cancha</label>
+                <select class="form-select" id="techadaFilter">
+                    <option value="">Cualquier tipo</option>
+                    <option value="true">Techada</option>
+                    <option value="false">Al aire libre</option>
+                </select>
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-12">
+                <button class="btn btn-danger" onclick="aplicarFiltros()">Aplicar Filtros</button>
+                <button class="btn btn-outline-secondary ms-2" onclick="limpiarFiltros()">Limpiar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingSpinner" class="text-center d-none">
+        <div class="spinner-border text-danger" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+    </div>
+
+    <div id="canchasContainer" class="row">
+    </div>
+
+    <div id="noCanchasMessage" class="text-center mt-4 d-none">
+        <div class="alert alert-info">
+            <h5>No se encontraron canchas</h5>
+            <p>Intenta ajustar los filtros para encontrar más opciones.</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function() {
+        cargarCanchas();
+    });
+
+    function cargarCanchas(zona = '', tipoCesped = '', techada = '') {
+        $('#loadingSpinner').removeClass('d-none');
+        $('#canchasContainer').empty();
+        $('#noCanchasMessage').addClass('d-none');
+
+        let url = '/canchas';
+        let params = [];
+
+        if (zona) params.push('zona=' + encodeURIComponent(zona));
+        if (tipoCesped) params.push('tipoCesped=' + encodeURIComponent(tipoCesped));
+        if (techada !== '') params.push('techada=' + techada);
+
+        if (params.length > 0) {
+            url += '?' + params.join('&');
+        }
+
+        $.ajax({
+            url: url,
+            method: 'GET',
+            success: function(canchas) {
+                $('#loadingSpinner').addClass('d-none');
+
+                if (canchas.length === 0) {
+                    $('#noCanchasMessage').removeClass('d-none');
+                    return;
+                }
+
+                canchas.forEach(function(cancha) {
+                    const canchaCard = crearTarjetaCancha(cancha);
+                    $('#canchasContainer').append(canchaCard);
+                });
+            },
+            error: function(xhr) {
+                $('#loadingSpinner').addClass('d-none');
+                console.error('Error al cargar canchas:', xhr.responseText);
+                $('#noCanchasMessage').removeClass('d-none');
+            }
+        });
+    }
+
+    function crearTarjetaCancha(cancha) {
+        const imagenUrl = cancha.fotoUrl || 'https://via.placeholder.com/300x200?text=Cancha';
+        const techadaBadge = cancha.techada ?
+            '<span class="badge bg-info badge-custom me-1">Techada</span>' :
+            '<span class="badge bg-success badge-custom me-1">Al aire libre</span>';
+        const iluminacionBadge = cancha.iluminacion ?
+            '<span class="badge bg-warning badge-custom">Con iluminación</span>' : '';
+
+        return `
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card cancha-card shadow-sm">
+                    <img src="${imagenUrl}" class="card-img-top cancha-image" alt="${cancha.nombre}">
+                    <div class="card-body">
+                        <h5 class="card-title">${cancha.nombre}</h5>
+                        <p class="card-text text-muted mb-2">
+                            <i class="fas fa-map-marker-alt"></i> ${cancha.zona}
+                        </p>
+                        <p class="card-text">${cancha.descripcion || 'Cancha de fútbol 5'}</p>
+                        <div class="mb-2">
+                            ${techadaBadge}
+                            ${iluminacionBadge}
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">
+                                <strong>Césped:</strong> ${cancha.tipoCesped}<br>
+                                <strong>Ubicación:</strong> ${cancha.ubicacion}
+                            </small>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-danger" onclick="verDetalleCancha(${cancha.id})">
+                                Ver Detalles
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function aplicarFiltros() {
+        const zona = $('#zonaFilter').val();
+        const tipoCesped = $('#cespedFilter').val();
+        const techada = $('#techadaFilter').val();
+
+        cargarCanchas(zona, tipoCesped, techada);
+    }
+
+    function limpiarFiltros() {
+        $('#zonaFilter').val('');
+        $('#cespedFilter').val('');
+        $('#techadaFilter').val('');
+        cargarCanchas();
+    }
+
+    function verDetalleCancha(canchaId) {
+        window.location.href = `/canchas/${canchaId}`;
+    }
+</script>
+
+</body>
+</html>
