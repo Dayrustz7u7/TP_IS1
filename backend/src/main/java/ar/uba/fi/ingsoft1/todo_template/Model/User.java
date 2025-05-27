@@ -122,7 +122,7 @@ public class User implements UserDetails, UserCredentials {
 
     public void setPassword(String password) {
         this.password = password;
-        
+    }
     public boolean isVerified() {
         return this.verified;
     }
