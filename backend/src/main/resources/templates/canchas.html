@@ -73,6 +73,10 @@
                     <option value="false">Al aire libre</option>
                 </select>
             </div>
+            <div class="col-md-4 mt-3">
+                <label for="faltantesFilter" class="form-label">Máx. jugadores faltantes</label>
+                <input type="number" class="form-control" id="faltantesFilter" min="1">
+            </div>
         </div>
         <div class="row mt-3">
             <div class="col-12">
@@ -105,7 +109,7 @@
         cargarCanchas();
     });
 
-    function cargarCanchas(zona = '', tipoCesped = '', techada = '') {
+    function cargarCanchas(zona = '', tipoCesped = '', techada = '', faltantes = '') {
         $('#loadingSpinner').removeClass('d-none');
         $('#canchasContainer').empty();
         $('#noCanchasMessage').addClass('d-none');
@@ -116,6 +120,7 @@
         if (zona) params.push('zona=' + encodeURIComponent(zona));
         if (tipoCesped) params.push('tipoCesped=' + encodeURIComponent(tipoCesped));
         if (techada !== '') params.push('techada=' + techada);
+        if (faltantes) params.push('faltantesMax=' + encodeURIComponent(faltantes));
 
         if (params.length > 0) {
             url += '?' + params.join('&');
@@ -188,8 +193,9 @@
         const zona = $('#zonaFilter').val();
         const tipoCesped = $('#cespedFilter').val();
         const techada = $('#techadaFilter').val();
+        const faltantes = $('#faltantesFilter').val();
 
-        cargarCanchas(zona, tipoCesped, techada);
+        cargarCanchas(zona, tipoCesped, techada, faltantes);
     }
 
     function limpiarFiltros() {
