@@ -18,5 +18,7 @@ public class PageController {
         return "verify";
     }
 
+    @GetMapping("/password-recovery")
+    public String showRecoveryPage() {return "password-recovery";}
 }
 
