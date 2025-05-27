@@ -39,7 +39,7 @@ public class PartidoRestController {
                 .orElse(ResponseEntity.status(HttpStatus.BAD_REQUEST).build());
     }
 
-    @GetMapping(value = "/partidos_abiertos", produces = "application/json")
+    @GetMapping(value = "/buscar_abiertos", produces = "application/json")
     @Operation(summary = "Buscar partidos abiertos")
     @ResponseStatus(HttpStatus.FOUND)
     public ResponseEntity<List<PartidoAbiertoDTO>> listarPartidosAbiertos(
