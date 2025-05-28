@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle de Cancha - Golazo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .cancha-image {
+            height: 400px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+        .info-badge {
+            font-size: 0.9em;
+            margin: 2px;
+        }
+        .horario-card {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .horario-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .horario-disponible {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        .horario-ocupado {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            cursor: not-allowed;
+        }
+        .comment-card {
+            border-left: 4px solid #dc3545;
+        }
+        .rating-stars {
+            color: #ffc107;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">GOLAZO</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/">Inicio</a>
+            <a class="nav-link" href="/canchas">Canchas</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+            <li class="breadcrumb-item"><a href="/canchas">Canchas</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Detalle</li>
+        </ol>
+    </nav>
+
+    <div id="loadingSpinner" class="text-center">
+        <div class="spinner-border text-danger" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+    </div>
+
+    <div id="canchaDetalle" class="d-none">
+        <!-- Información básica de la cancha -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <img id="canchaImagen" src="" alt="Cancha" class="w-100 cancha-image">
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 id="canchaNombre" class="card-title"></h2>
+                        <p class="text-muted mb-3">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span id="canchaZona"></span>
+                        </p>
+
+                        <div id="canchaCaracteristicas" class="mb-3">
+                            <!-- Badges dinámicos -->
+                        </div>
+
+                        <p id="canchaDescripcion" class="card-text"></p>
+
+                        <div class="mb-3">
+                            <h6><i class="fas fa-location-dot"></i> Ubicación:</h6>
+                            <p id="canchaUbicacion" class="text-muted"></p>
+                        </div>
+
+                        <button class="btn btn-danger btn-lg w-100" onclick="mostrarReserva()">
+                            <i class="fas fa-calendar-plus"></i> Reservar Cancha
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de horarios disponibles -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-clock"></i> Horarios Disponibles</h4>
+                        <p class="mb-0 text-muted">Selecciona un horario para hacer tu reserva</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="fechaReserva" class="form-label">Fecha:</label>
+                                <input type="date" class="form-control" id="fechaReserva" onchange="cargarHorarios()">
+                            </div>
+                        </div>
+
+                        <div id="horariosContainer" class="row">
+                            <!-- Horarios dinámicos -->
+                        </div>
+
+                        <div class="mt-3">
+                            <small class="text-muted">
+                                <span class="badge bg-success me-2">Disponible</span>
+                                <span class="badge bg-danger">Ocupado</span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de comentarios y valoraciones -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-comments"></i> Comentarios y Valoraciones</h4>
+                        <div class="d-flex align-items-center">
+                            <div class="rating-stars me-2">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="far fa-star"></i>
+                            </div>
+                            <span class="text-muted">4.2 de 5 (24 reseñas)</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Formulario para nuevo comentario -->
+                        <div class="card comment-card mb-4">
+                            <div class="card-body">
+                                <h6>Deja tu comentario</h6>
+                                <form id="comentarioForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">Calificación:</label>
+                                        <div class="rating-input">
+                                            <input type="radio" name="rating" value="5" id="star5">
+                                            <label for="star5"><i class="fas fa-star"></i></label>
+                                            <input type="radio" name="rating" value="4" id="star4">
+                                            <label for="star4"><i class="fas fa-star"></i></label>
+                                            <input type="radio" name="rating" value="3" id="star3">
+                                            <label for="star3"><i class="fas fa-star"></i></label>
+                                            <input type="radio" name="rating" value="2" id="star2">
+                                            <label for="star2"><i class="fas fa-star"></i></label>
+                                            <input type="radio" name="rating" value="1" id="star1">
+                                            <label for="star1"><i class="fas fa-star"></i></label>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <textarea class="form-control" rows="3" placeholder="Escribe tu comentario..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger">Enviar Comentario</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Comentarios existentes -->
+                        <div class="comment-card card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">Juan Pérez</h6>
+                                        <div class="rating-stars mb-2">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                        <p class="mb-1">Excelente cancha, muy bien mantenida. El césped sintético está en perfecto estado y la iluminación es ideal para jugar de noche.</p>
+                                    </div>
+                                    <small class="text-muted">Hace 2 días</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="comment-card card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">María González</h6>
+                                        <div class="rating-stars mb-2">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="far fa-star"></i>
+                                        </div>
+                                        <p class="mb-1">Muy buena ubicación y fácil acceso. Las instalaciones están limpias, aunque podría mejorar un poco el vestuario.</p>
+                                    </div>
+                                    <small class="text-muted">Hace 1 semana</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="comment-card card mb-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-1">Carlos Rodríguez</h6>
+                                        <div class="rating-stars mb-2">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="far fa-star"></i>
+                                            <i class="far fa-star"></i>
+                                        </div>
+                                        <p class="mb-1">Cancha decente para el precio. Es techada lo cual es una ventaja cuando llueve, pero la superficie podría estar mejor.</p>
+                                    </div>
+                                    <small class="text-muted">Hace 2 semanas</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para reserva -->
+<div class="modal fade" id="reservaModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Reservar Cancha</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Para reservar esta cancha, primero selecciona un horario disponible.</p>
+                <p>Una vez seleccionado, podrás crear un partido abierto o cerrado.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-danger">Continuar con Reserva</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    $(document).ready(function() {
+        const canchaId = window.location.pathname.split('/').pop();
+        cargarDetalleCancha(canchaId);
+
+        // Establecer fecha mínima como hoy
+        const hoy = new Date().toISOString().split('T')[0];
+        $('#fechaReserva').val(hoy);
+        $('#fechaReserva').attr('min', hoy);
+    });
+
+    function cargarDetalleCancha(id) {
+        console.log('Cargando detalle de cancha:', id);
+
+        $.ajax({
+            url: `/canchas/${id}`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(cancha) {
+                console.log('Cancha cargada:', cancha);
+                mostrarDetalleCancha(cancha);
+                cargarHorarios();
+            },
+            error: function(xhr, status, error) {
+                console.error('Error cargando cancha:', error);
+                alert('Error al cargar los detalles de la cancha');
+            }
+        });
+    }
+
+    function mostrarDetalleCancha(cancha) {
+        $('#loadingSpinner').addClass('d-none');
+        $('#canchaDetalle').removeClass('d-none');
+
+        $('#canchaNombre').text(cancha.nombre);
+        $('#canchaZona').text(cancha.zona);
+        $('#canchaDescripcion').text(cancha.descripcion || 'Cancha de fútbol 5');
+        $('#canchaUbicacion').text(cancha.ubicacion);
+        $('#canchaImagen').attr('src', cancha.fotoUrl || 'https://via.placeholder.com/400x300?text=Cancha');
+
+        // Crear badges de características
+        let badges = '';
+        badges += cancha.techada ?
+            '<span class="badge bg-info info-badge">Techada</span>' :
+            '<span class="badge bg-success info-badge">Al aire libre</span>';
+        badges += cancha.iluminacion ?
+            '<span class="badge bg-warning info-badge">Con iluminación</span>' : '';
+        badges += `<span class="badge bg-secondary info-badge">Césped ${cancha.tipoCesped}</span>`;
+
+        $('#canchaCaracteristicas').html(badges);
+
+        // Actualizar título de la página
+        document.title = `${cancha.nombre} - Golazo`;
+    }
+
+    function cargarHorarios() {
+        const canchaId = window.location.pathname.split('/').pop();
+        const fecha = $('#fechaReserva').val();
+
+        if (!fecha) return;
+
+        $.ajax({
+            url: `/canchas/${canchaId}/horarios`,
+            method: 'GET',
+            dataType: 'json',
+            success: function(horarios) {
+                mostrarHorarios(horarios);
+            },
+            error: function(xhr, status, error) {
+                console.error('Error cargando horarios:', error);
+            }
+        });
+    }
+
+    function mostrarHorarios(horarios) {
+        let horariosHtml = '';
+
+        horarios.forEach(function(horario, index) {
+            // Simular algunos horarios como ocupados aleatoriamente
+            const ocupado = Math.random() < 0.3; // 30% de probabilidad de estar ocupado
+            const claseDisponibilidad = ocupado ? 'horario-ocupado' : 'horario-disponible';
+            const textoDisponibilidad = ocupado ? 'Ocupado' : 'Disponible';
+            const onclick = ocupado ? '' : `onclick="seleccionarHorario('${horario}')"`;
+
+            horariosHtml += `
+                <div class="col-md-3 col-sm-4 col-6 mb-3">
+                    <div class="card horario-card ${claseDisponibilidad}" ${onclick}>
+                        <div class="card-body text-center py-2">
+                            <h6 class="mb-1">${horario}</h6>
+                            <small class="text-muted">${textoDisponibilidad}</small>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        $('#horariosContainer').html(horariosHtml);
+    }
+
+    function seleccionarHorario(horario) {
+        alert(`Has seleccionado el horario: ${horario}\nEsta funcionalidad se implementará en las próximas historias.`);
+    }
+
+    function mostrarReserva() {
+        $('#reservaModal').modal('show');
+    }
+
+    // Manejo del formulario de comentarios
+    $('#comentarioForm').on('submit', function(e) {
+        e.preventDefault();
+        alert('Comentario enviado (funcionalidad en desarrollo)');
+    });
+</script>
+
+</body>
+</html>

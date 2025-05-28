@@ -1,0 +1,62 @@
+package ar.uba.fi.ingsoft1.todo_template.controller;
+
+import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
+import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
+import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/canchas")
+@Tag(name = "4 - Canchas")
+public class CanchaRestController {
+
+    @Autowired
+    private CanchaService canchaService;
+
+    @Autowired
+    private CanchaRepository canchaRepository;
+
+    @GetMapping(produces = "application/json")
+    @Operation(summary = "Obtener listado de canchas con filtros")
+    public ResponseEntity<List<CanchaDTO>> listarCanchas(
+            @RequestParam(required = false) String zona,
+            @RequestParam(required = false) String tipoCesped,
+            @RequestParam(required = false) Boolean techada
+    ) {
+
+
+        List<CanchaDTO> canchas = canchaService.obtenerCanchasPorFiltros(zona, tipoCesped, techada)
+                .stream()
+                .map(CanchaDTO::new)
+                .collect(Collectors.toList());
+
+
+        return ResponseEntity.ok(canchas);
+    }
+
+    @GetMapping(value = "/{id}", produces = "application/json")
+    @Operation(summary = "Obtener detalle de una cancha")
+    public ResponseEntity<CanchaDTO> obtenerCancha(@PathVariable Long id) {
+        return canchaService.obtenerCanchaPorId(id)
+                .map(cancha -> ResponseEntity.ok(new CanchaDTO(cancha)))
+                .orElse(ResponseEntity.notFound().build());
+    }
+    @GetMapping(value = "/{id}/horarios", produces = "application/json")
+    @Operation(summary = "Obtener horarios disponibles de una cancha")
+    public ResponseEntity<List<String>> obtenerHorariosDisponibles(@PathVariable Long id) {
+        List<String> horarios = Arrays.asList(
+                "08:00-09:00", "09:00-10:00", "10:00-11:00", "11:00-12:00",
+                "14:00-15:00", "15:00-16:00", "16:00-17:00", "17:00-18:00",
+                "18:00-19:00", "19:00-20:00", "20:00-21:00", "21:00-22:00"
+        );
+        return ResponseEntity.ok(horarios);
+    }
+}
