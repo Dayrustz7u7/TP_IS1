@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -47,5 +48,15 @@ public class CanchaRestController {
         return canchaService.obtenerCanchaPorId(id)
                 .map(cancha -> ResponseEntity.ok(new CanchaDTO(cancha)))
                 .orElse(ResponseEntity.notFound().build());
+    }
+    @GetMapping(value = "/{id}/horarios", produces = "application/json")
+    @Operation(summary = "Obtener horarios disponibles de una cancha")
+    public ResponseEntity<List<String>> obtenerHorariosDisponibles(@PathVariable Long id) {
+        List<String> horarios = Arrays.asList(
+                "08:00-09:00", "09:00-10:00", "10:00-11:00", "11:00-12:00",
+                "14:00-15:00", "15:00-16:00", "16:00-17:00", "17:00-18:00",
+                "18:00-19:00", "19:00-20:00", "20:00-21:00", "21:00-22:00"
+        );
+        return ResponseEntity.ok(horarios);
     }
 }

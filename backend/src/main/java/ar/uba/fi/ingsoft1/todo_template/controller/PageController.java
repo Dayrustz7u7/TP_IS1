@@ -29,5 +29,7 @@ public class PageController {
     public String canchasPage() {
         return "canchas";
     }
+    @GetMapping("/canchas/{id}")
+    public String canchaDetallePage() {return "cancha-detalle";}
 }
 
