@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
+import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -19,6 +20,9 @@ public class CanchaRestController {
     @Autowired
     private CanchaService canchaService;
 
+    @Autowired
+    private CanchaRepository canchaRepository;
+
     @GetMapping(produces = "application/json")
     @Operation(summary = "Obtener listado de canchas con filtros")
     public ResponseEntity<List<CanchaDTO>> listarCanchas(
@@ -26,10 +30,14 @@ public class CanchaRestController {
             @RequestParam(required = false) String tipoCesped,
             @RequestParam(required = false) Boolean techada
     ) {
+
+
         List<CanchaDTO> canchas = canchaService.obtenerCanchasPorFiltros(zona, tipoCesped, techada)
                 .stream()
                 .map(CanchaDTO::new)
                 .collect(Collectors.toList());
+
+
         return ResponseEntity.ok(canchas);
     }
 

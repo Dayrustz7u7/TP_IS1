@@ -109,7 +109,8 @@
         cargarCanchas();
     });
 
-    function cargarCanchas(zona = '', tipoCesped = '', techada = '', faltantes = '') {
+    function cargarCanchas(zona = '', tipoCesped = '', techada = '') {
+        console.log('Iniciando carga de canchas...');
         $('#loadingSpinner').removeClass('d-none');
         $('#canchasContainer').empty();
         $('#noCanchasMessage').addClass('d-none');
@@ -120,31 +121,43 @@
         if (zona) params.push('zona=' + encodeURIComponent(zona));
         if (tipoCesped) params.push('tipoCesped=' + encodeURIComponent(tipoCesped));
         if (techada !== '') params.push('techada=' + techada);
-        if (faltantes) params.push('faltantesMax=' + encodeURIComponent(faltantes));
 
         if (params.length > 0) {
             url += '?' + params.join('&');
         }
 
+        console.log('URL a llamar:', url);
+
         $.ajax({
             url: url,
             method: 'GET',
+            dataType: 'json', // ← Importante: especificar que esperamos JSON
             success: function(canchas) {
+                console.log('Respuesta recibida:', canchas);
+                console.log('Tipo de datos:', typeof canchas);
+                console.log('Es array?', Array.isArray(canchas));
+
                 $('#loadingSpinner').addClass('d-none');
 
-                if (canchas.length === 0) {
+                if (!Array.isArray(canchas) || canchas.length === 0) {
+                    console.log('No hay canchas o no es un array');
                     $('#noCanchasMessage').removeClass('d-none');
                     return;
                 }
 
                 canchas.forEach(function(cancha) {
+                    console.log('Procesando cancha:', cancha.nombre);
                     const canchaCard = crearTarjetaCancha(cancha);
                     $('#canchasContainer').append(canchaCard);
                 });
             },
-            error: function(xhr) {
+            error: function(xhr, status, error) {
+                console.error('Error en la llamada AJAX:');
+                console.error('Status:', status);
+                console.error('Error:', error);
+                console.error('Response:', xhr.responseText);
+
                 $('#loadingSpinner').addClass('d-none');
-                console.error('Error al cargar canchas:', xhr.responseText);
                 $('#noCanchasMessage').removeClass('d-none');
             }
         });
