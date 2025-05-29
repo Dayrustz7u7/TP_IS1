@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/canchas")
-@Tag(name = "4 - Canchas")
+@Tag(name = "4 - Canchas API")
 public class CanchaRestController {
 
     @Autowired
@@ -32,14 +32,10 @@ public class CanchaRestController {
             @RequestParam(required = false) String tipoCesped,
             @RequestParam(required = false) Boolean techada
     ) {
-
-
         List<CanchaDTO> canchas = canchaService.obtenerCanchasPorFiltros(zona, tipoCesped, techada)
                 .stream()
                 .map(CanchaDTO::new)
                 .collect(Collectors.toList());
-
-
         return ResponseEntity.ok(canchas);
     }
 
@@ -50,6 +46,7 @@ public class CanchaRestController {
                 .map(cancha -> ResponseEntity.ok(new CanchaDTO(cancha)))
                 .orElse(ResponseEntity.notFound().build());
     }
+
     @GetMapping(value = "/{id}/horarios", produces = "application/json")
     @Operation(summary = "Obtener horarios disponibles de una cancha")
     public ResponseEntity<List<String>> obtenerHorariosDisponibles(@PathVariable Long id) {
@@ -62,20 +59,20 @@ public class CanchaRestController {
     }
 
     @PostMapping(consumes = "application/json", produces = "application/json")
-    @Operation(summary = "Registrar nueva cancha")
+    @Operation(summary = "Registrar nueva cancha (JSON)")
     public ResponseEntity<CanchaDTO> crearCancha(@RequestBody CanchaDTO canchaDTO) {
         Cancha cancha = new Cancha(
-                canchaDTO.nombre,
-                canchaDTO.zona,
-                canchaDTO.tipoCesped,
-                canchaDTO.techada,
-                canchaDTO.ubicacion,
-                canchaDTO.descripcion,
-                canchaDTO.fotoUrl,
-                canchaDTO.iluminacion
+                canchaDTO.getNombre(),
+                canchaDTO.getZona(),
+                canchaDTO.getTipoCesped(),
+                canchaDTO.isTechada(),
+                canchaDTO.getUbicacion(),
+                canchaDTO.getDescripcion(),
+                canchaDTO.getFotoUrl(),
+                canchaDTO.isIluminacion()
         );
         Cancha canchaGuardada = canchaRepository.save(cancha);
         return ResponseEntity.ok(new CanchaDTO(canchaGuardada));
     }
-
 }
+

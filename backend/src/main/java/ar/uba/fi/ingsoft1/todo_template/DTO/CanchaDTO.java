@@ -3,18 +3,21 @@ package ar.uba.fi.ingsoft1.todo_template.DTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 
 public class CanchaDTO {
-    public Long id;
-    public String nombre;
-    public String zona;
-    public String tipoCesped;
-    public boolean techada;
-    public String ubicacion;
-    public String descripcion;
-    public String fotoUrl;
-    public boolean iluminacion;
 
+    private String nombre;
+    private String zona;
+    private String tipoCesped;
+    private boolean techada;
+    private String ubicacion;
+    private String descripcion;
+    private String fotoUrl;
+    private boolean iluminacion;
+
+    // Constructor vacío necesario para deserialización JSON
+    public CanchaDTO() {}
+
+    // Constructor que convierte desde la entidad
     public CanchaDTO(Cancha cancha) {
-        this.id = cancha.getId();
         this.nombre = cancha.getNombre();
         this.zona = cancha.getZona();
         this.tipoCesped = cancha.getTipoCesped();
@@ -25,4 +28,69 @@ public class CanchaDTO {
         this.iluminacion = cancha.isIluminacion();
     }
 
+    // Getters y setters
+    public String getNombre() {
+        return nombre;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public String getZona() {
+        return zona;
+    }
+
+    public void setZona(String zona) {
+        this.zona = zona;
+    }
+
+    public String getTipoCesped() {
+        return tipoCesped;
+    }
+
+    public void setTipoCesped(String tipoCesped) {
+        this.tipoCesped = tipoCesped;
+    }
+
+    public boolean isTechada() {
+        return techada;
+    }
+
+    public void setTechada(boolean techada) {
+        this.techada = techada;
+    }
+
+    public String getUbicacion() {
+        return ubicacion;
+    }
+
+    public void setUbicacion(String ubicacion) {
+        this.ubicacion = ubicacion;
+    }
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public String getFotoUrl() {
+        return fotoUrl;
+    }
+
+    public void setFotoUrl(String fotoUrl) {
+        this.fotoUrl = fotoUrl;
+    }
+
+    public boolean isIluminacion() {
+        return iluminacion;
+    }
+
+    public void setIluminacion(boolean iluminacion) {
+        this.iluminacion = iluminacion;
+    }
 }
+
