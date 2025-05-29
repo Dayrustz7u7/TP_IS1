@@ -24,4 +24,5 @@ public class CanchaDTO {
         this.fotoUrl = cancha.getFotoUrl();
         this.iluminacion = cancha.isIluminacion();
     }
+
 }

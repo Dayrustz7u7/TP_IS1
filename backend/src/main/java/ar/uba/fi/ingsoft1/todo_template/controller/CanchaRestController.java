@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
+import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -59,4 +60,22 @@ public class CanchaRestController {
         );
         return ResponseEntity.ok(horarios);
     }
+
+    @PostMapping(consumes = "application/json", produces = "application/json")
+    @Operation(summary = "Registrar nueva cancha")
+    public ResponseEntity<CanchaDTO> crearCancha(@RequestBody CanchaDTO canchaDTO) {
+        Cancha cancha = new Cancha(
+                canchaDTO.nombre,
+                canchaDTO.zona,
+                canchaDTO.tipoCesped,
+                canchaDTO.techada,
+                canchaDTO.ubicacion,
+                canchaDTO.descripcion,
+                canchaDTO.fotoUrl,
+                canchaDTO.iluminacion
+        );
+        Cancha canchaGuardada = canchaRepository.save(cancha);
+        return ResponseEntity.ok(new CanchaDTO(canchaGuardada));
+    }
+
 }
