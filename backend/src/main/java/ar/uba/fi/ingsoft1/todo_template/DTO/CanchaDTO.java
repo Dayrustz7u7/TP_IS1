@@ -12,6 +12,7 @@ public class CanchaDTO {
     private String descripcion;
     private String fotoUrl;
     private boolean iluminacion;
+    private Long id;
 
     // Constructor vacío necesario para deserialización JSON
     public CanchaDTO() {}
@@ -26,6 +27,7 @@ public class CanchaDTO {
         this.descripcion = cancha.getDescripcion();
         this.fotoUrl = cancha.getFotoUrl();
         this.iluminacion = cancha.isIluminacion();
+        this.id = cancha.getId();
     }
 
     // Getters y setters
@@ -92,5 +94,14 @@ public class CanchaDTO {
     public void setIluminacion(boolean iluminacion) {
         this.iluminacion = iluminacion;
     }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
 }
 
