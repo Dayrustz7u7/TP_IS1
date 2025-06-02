@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.todo_template.Service;
 import ar.uba.fi.ingsoft1.todo_template.DTO.RefreshDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.TokenDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.UserCreateDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.UserProfileDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.RefreshToken;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Model.UserCredentials;
@@ -13,6 +14,7 @@ import ar.uba.fi.ingsoft1.todo_template.Service.VerificationTokenService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.token.TokenService;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -108,10 +110,16 @@ public class UserService implements UserDetailsService {
 
     private TokenDTO generateTokens(User user) {
         String accessToken = jwtService.createToken(new JwtUserDetails(
-                user.getUsername(),
+                user.getEmail(),
                 user.getRole()
         ));
         RefreshToken refreshToken = refreshTokenService.createFor(user);
         return new TokenDTO(accessToken, refreshToken.value());
     }
+
+    public Optional<UserProfileDTO> getProfile(String email) {
+        return userRepository.findByEmail(email)
+                .map(UserProfileDTO::new);
+    }
+
 }

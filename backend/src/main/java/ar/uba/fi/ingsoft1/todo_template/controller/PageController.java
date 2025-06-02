@@ -33,7 +33,7 @@ public class PageController {
     public String canchaDetallePage() {return "cancha-detalle";}
     @GetMapping("/canchaForm")
     public String canchaFormPage() {return "canchaForm";}
-    @GetMapping("/profile")
+    @GetMapping("/me")
     public String perfilPage() {
         return "user-profile";
     }

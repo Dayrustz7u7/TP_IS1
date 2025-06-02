@@ -2,11 +2,13 @@ package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.UserCreateDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.UserLoginDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.UserProfileDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.UserService;
+import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -14,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -85,6 +88,21 @@ public class UserRestController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body("Usuario o contraseña incorrectos");
         }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserProfileDTO> getProfile(Authentication auth) {
+        System.out.println("auth = " + auth); // Verificación
+
+        if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
+            String email = userDetails.username(); // ✅ este sí es el email
+            return userRepository.findByEmail(email)
+                    .map(UserProfileDTO::new)
+                    .map(ResponseEntity::ok)
+                    .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+        }
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
 

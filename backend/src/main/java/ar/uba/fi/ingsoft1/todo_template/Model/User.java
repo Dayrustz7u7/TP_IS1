@@ -49,8 +49,7 @@ public class User implements UserDetails, UserCredentials {
     private String picture;
 
     @Column(nullable = false)
-    private boolean verified = false;
-
+    private boolean verified = true;
 
     public User() {}
 
@@ -59,10 +58,12 @@ public class User implements UserDetails, UserCredentials {
         this.password = password;
         this.role = "USER";
         this.surname = surname;
-        this.email = email;
+        //this.email = email;
+        this.email = "mitesting343@gmail.com";
         this.age = age;
         this.genre = genre;
-        this.picture = picture;
+        //this.picture = picture;
+        this.picture = "www.foto.com";
         this.zone = zone;
     }
 
@@ -81,16 +82,23 @@ public class User implements UserDetails, UserCredentials {
         return this.email;
     }
 
-    public String surname() {
-        return "";
+    public String getSurname() {
+        return this.surname;
     }
 
-    public String genre() {
-        return "";
+    public String getGenre() {
+        return this.genre;
     }
 
-    public String birth_date() {
-        return "";
+    public String getAge() {
+        return this.age;
+    }
+
+    public String getPicture() {
+        return picture;
+    }
+    public String getZone() {
+        return this.zone;
     }
 
     @Override
