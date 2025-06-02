@@ -104,6 +104,17 @@ public void setHoraFin(LocalTime horaFin) {
     public List<User> getJugadoresInscriptos() {
         return jugadoresInscriptos;
     }
+
+    public void agregarJugador(User user) {
+        if (this.jugadoresInscriptos == null) {
+            this.jugadoresInscriptos = new ArrayList<>();
+        }
+
+        if (!this.jugadoresInscriptos.contains(user) && this.jugadoresInscriptos.size() < this.maxJugadores) {
+            this.jugadoresInscriptos.add(user);
+        }
+    }
+
 }
 
 

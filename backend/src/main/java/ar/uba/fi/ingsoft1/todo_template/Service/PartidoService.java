@@ -10,6 +10,8 @@ import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.Optional;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -73,4 +75,23 @@ public class PartidoService {
                 .map(PartidoAbiertoDTO::new)
                 .collect(Collectors.toList());
     }
+
+    @Transactional
+    public boolean inscribirseAPartido(Long partidoId, User user) {
+        Optional<Partido> partidoOpt = partidoRepository.findById(partidoId);
+
+        if (partidoOpt.isEmpty()) return false;
+
+        Partido partido = partidoOpt.get();
+
+        if (partido.getJugadoresInscriptos().contains(user) ||
+                partido.getJugadoresInscriptos().size() >= partido.getMaxJugadores()) {
+            return false;
+        }
+
+        partido.agregarJugador(user);
+        partidoRepository.save(partido);
+        return true;
+    }
+
 }

@@ -1,12 +1,18 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
+import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.UserCreateDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.UserLoginDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.UserProfileDTO;
+import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
+import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
 import ar.uba.fi.ingsoft1.todo_template.Service.UserService;
+import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -14,9 +20,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
+import org.springframework.security.core.Authentication;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -27,16 +36,19 @@ public class UserRestController {
     private final UserService userService;
     private final VerificationTokenRepository verificationTokenRepository;
     private final UserRepository userRepository;
+    private final PartidoRepository partidoRepository;
 
     @Autowired
     public UserRestController(
             UserService userService,
             VerificationTokenRepository verificationTokenRepository,
-            UserRepository userRepository
+            UserRepository userRepository,
+            PartidoRepository partidoRepository
     ) {
         this.userService = userService;
         this.verificationTokenRepository = verificationTokenRepository;
         this.userRepository = userRepository;
+        this.partidoRepository = partidoRepository;
     }
 
     @PostMapping(produces = "application/json")
@@ -87,6 +99,63 @@ public class UserRestController {
         }
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<UserProfileDTO> getProfile(Authentication auth) {
+        System.out.println("auth = " + auth); // Verificación
+
+        if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
+            String email = userDetails.username(); // esto es el email
+            return userRepository.findByEmail(email)
+                    .map(UserProfileDTO::new)
+                    .map(ResponseEntity::ok)
+                    .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+        }
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
+
+    @Transactional
+    @GetMapping("/me/matches")
+    public ResponseEntity<List<PartidoAbiertoDTO>> getMisPartidos(Authentication auth) {
+        if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
+            String email = userDetails.username();
+            return userRepository.findByEmail(email)
+                    .map(user -> {
+                        List<Partido> partidosDelUsuario = partidoRepository.findByJugadoresInscriptos(user);
+                        List<PartidoAbiertoDTO> dtoList = partidosDelUsuario.stream()
+                                .map(PartidoAbiertoDTO::new)
+                                .toList();
+                        return ResponseEntity.ok(dtoList);
+                    })
+                    .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
+
+    @Autowired
+    private PartidoService partidoService;
+
+    @PostMapping("/me/matches/{partidoId}/inscribirse")
+    @Operation(summary = "Inscribirse a un partido")
+    public ResponseEntity<String> inscribirseAPartido(@PathVariable Long partidoId, Authentication auth) {
+        if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
+            String email = userDetails.username();
+
+            Optional<User> maybeUser = userRepository.findByEmail(email);
+            if (maybeUser.isEmpty()) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+            User user = maybeUser.get();
+            boolean exito = partidoService.inscribirseAPartido(partidoId, user);
+
+            if (exito) {
+                return ResponseEntity.ok("Inscripción exitosa");
+            } else {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("Ya estás inscripto o el partido está lleno");
+            }
+        }
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
 
 }
 

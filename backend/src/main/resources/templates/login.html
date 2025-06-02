@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <title>Login</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
     <style>
         body {
             background-color: #e9f0ff;
@@ -92,8 +93,10 @@
             contentType: 'application/json',
             data: JSON.stringify(data),
             success: function(response) {
+                console.log("Respuesta del backend:", response);
+                localStorage.setItem("accessToken", response.accessToken);
                 $('#loginMessage').css('color', 'green').text('Login exitoso. Redirigiendo...');
-                setTimeout(() => window.location.href = '/', 1500);
+                setTimeout(() => window.location.href = '/me', 1500);
             },
             error: function(xhr) {
                 $('#loginMessage').css('color', 'red').text('Error: ' + xhr.responseText);
@@ -101,6 +104,7 @@
         });
     });
 </script>
+
 </body>
 </html>
 
