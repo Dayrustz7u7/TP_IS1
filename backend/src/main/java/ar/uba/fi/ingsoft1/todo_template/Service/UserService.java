@@ -117,9 +117,4 @@ public class UserService implements UserDetailsService {
         return new TokenDTO(accessToken, refreshToken.value());
     }
 
-    public Optional<UserProfileDTO> getProfile(String email) {
-        return userRepository.findByEmail(email)
-                .map(UserProfileDTO::new);
-    }
-
 }

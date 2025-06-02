@@ -10,6 +10,7 @@ import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
+import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
 import ar.uba.fi.ingsoft1.todo_template.Service.UserService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
 import org.springframework.security.core.Authentication;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -112,6 +114,7 @@ public class UserRestController {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
+    @Transactional
     @GetMapping("/me/matches")
     public ResponseEntity<List<PartidoAbiertoDTO>> getMisPartidos(Authentication auth) {
         if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
@@ -129,6 +132,30 @@ public class UserRestController {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
+    @Autowired
+    private PartidoService partidoService;
+
+    @PostMapping("/me/matches/{partidoId}/inscribirse")
+    @Operation(summary = "Inscribirse a un partido")
+    public ResponseEntity<String> inscribirseAPartido(@PathVariable Long partidoId, Authentication auth) {
+        if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
+            String email = userDetails.username();
+
+            Optional<User> maybeUser = userRepository.findByEmail(email);
+            if (maybeUser.isEmpty()) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+
+            User user = maybeUser.get();
+            boolean exito = partidoService.inscribirseAPartido(partidoId, user);
+
+            if (exito) {
+                return ResponseEntity.ok("Inscripción exitosa");
+            } else {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("Ya estás inscripto o el partido está lleno");
+            }
+        }
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
 
 }
 

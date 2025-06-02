@@ -88,9 +88,7 @@
         }
     })
         .then(response => {
-            if (!response.ok) {
-                throw new Error("No autorizado");
-            }
+            if (!response.ok) throw new Error("No autorizado");
             return response.json();
         })
         .then(userProfile => {
@@ -101,7 +99,7 @@
             $('#profileZone').text(userProfile.zone);
             $('#profileAge').text(userProfile.age);
 
-            // Verificación de imagen válida
+            // Verificación imagen
             const testImage = new Image();
             testImage.onload = function () {
                 $('#profilePicture').attr('src', userProfile.picture);
@@ -111,11 +109,36 @@
             };
             testImage.src = userProfile.picture;
 
-            $('#matchesHistory').empty().append('<li class="list-group-item text-center text-muted">No hay partidos aún.</li>');
+            // Ahora hacer fetch para traer los partidos del usuario
+            return fetch("/users/me/matches", {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+        })
+        .then(response => {
+            if (!response.ok) throw new Error("No autorizado para partidos");
+            return response.json();
+        })
+        .then(matches => {
+            $('#matchesHistory').empty();
+            if (matches.length === 0) {
+                $('#matchesHistory').append('<li class="list-group-item text-center text-muted">No hay partidos aún.</li>');
+            } else {
+                matches.forEach(match => {
+                    $('#matchesHistory').append(
+                        `<li class="list-group-item">
+                    Partido en <strong>${match.zona}</strong> el <strong>${match.fecha}</strong> de ${match.horaInicio} a ${match.horaFin}.
+                    (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
+                </li>`
+                    );
+                });
+            }
         })
         .catch(error => {
             console.error("Error:", error);
-            alert("No se pudo cargar el perfil. Serás redirigido al login.");
+            alert("No se pudo cargar el perfil o partidos. Serás redirigido al login.");
             localStorage.removeItem("accessToken");
             window.location.href = "/login";
         });
