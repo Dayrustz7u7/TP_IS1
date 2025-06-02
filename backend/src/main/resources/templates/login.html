@@ -92,8 +92,10 @@
             contentType: 'application/json',
             data: JSON.stringify(data),
             success: function(response) {
+                console.log("Respuesta del backend:", response);
+                localStorage.setItem("accessToken", response.accessToken);
                 $('#loginMessage').css('color', 'green').text('Login exitoso. Redirigiendo...');
-                setTimeout(() => window.location.href = '/', 1500);
+                setTimeout(() => window.location.href = '/me', 1500);
             },
             error: function(xhr) {
                 $('#loginMessage').css('color', 'red').text('Error: ' + xhr.responseText);
@@ -101,6 +103,7 @@
         });
     });
 </script>
+
 </body>
 </html>
 

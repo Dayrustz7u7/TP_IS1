@@ -95,7 +95,7 @@ public class UserRestController {
         System.out.println("auth = " + auth); // Verificación
 
         if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
-            String email = userDetails.username(); // ✅ este sí es el email
+            String email = userDetails.username(); // esto es el email
             return userRepository.findByEmail(email)
                     .map(UserProfileDTO::new)
                     .map(ResponseEntity::ok)

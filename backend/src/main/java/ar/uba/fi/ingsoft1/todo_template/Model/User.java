@@ -58,15 +58,12 @@ public class User implements UserDetails, UserCredentials {
         this.password = password;
         this.role = "USER";
         this.surname = surname;
-        //this.email = email;
-        this.email = "mitesting343@gmail.com";
+        this.email = email;
         this.age = age;
         this.genre = genre;
-        //this.picture = picture;
-        this.picture = "www.foto.com";
+        this.picture = picture;
         this.zone = zone;
     }
-
 
     public String username() {
         return this.username;

@@ -23,49 +23,51 @@
     <hr>
     <h5 class="text-center mb-3">Historial de Partidos</h5>
     <ul class="list-group" id="matchesHistory">
-        <li class="list-group-item text-muted">No hay partidos aún.</li>
+        <li class="list-group-item text-muted">Cargando...</li>
     </ul>
 </div>
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-    // Simulando datos de usuario recibidos (puedes reemplazarlo con datos reales de backend)
-    const userProfile = {
-        username: "juanperez",
-        email: "juanperez@example.com",
-        surname: "Pérez",
-        genre: "Masculino",
-        zone: "Palermo",
-        age: "28",
-        picture: "https://i.pravatar.cc/150?img=3"
-    };
+    const token = localStorage.getItem("accessToken");
 
-    const matchHistory = [
-        { cancha: "Cancha 1", fecha: "2024-06-10", hora: "19:00" },
-        { cancha: "Cancha 3", fecha: "2024-06-15", hora: "21:00" }
-    ];
-
-    // Mostrar datos del perfil
-    $('#profilePicture').attr('src', userProfile.picture);
-    $('#profileUsername').text(userProfile.username);
-    $('#profileEmail').text(userProfile.email);
-    $('#profileSurname').text(userProfile.surname);
-    $('#profileGenre').text(userProfile.genre);
-    $('#profileZone').text(userProfile.zone);
-    $('#profileAge').text(userProfile.age);
-
-    // Mostrar historial de partidos
-    const $matches = $('#matchesHistory');
-    $matches.empty();
-    if (matchHistory.length === 0) {
-        $matches.append('<li class="list-group-item text-muted">No hay partidos aún.</li>');
-    } else {
-        matchHistory.forEach(match => {
-            $matches.append(`<li class="list-group-item">
-                    <strong>${match.cancha}</strong> - ${match.fecha} a las ${match.hora}
-                </li>`);
-        });
+    if (!token) {
+        alert("Debes iniciar sesión primero");
+        window.location.href = "/login";
     }
+
+    fetch("/users/me", {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("No autorizado");
+            }
+            return response.json();
+        })
+        .then(userProfile => {
+            $('#profilePicture').attr('src', userProfile.picture || 'https://via.placeholder.com/120');
+            $('#profileUsername').text(userProfile.username);
+            $('#profileEmail').text(userProfile.email);
+            $('#profileSurname').text(userProfile.surname);
+            $('#profileGenre').text(userProfile.genre);
+            $('#profileZone').text(userProfile.zone);
+            $('#profileAge').text(userProfile.age);
+
+            // Reemplazar con el historial de partidas.
+            $('#matchesHistory').empty().append('<li class="list-group-item text-muted">No hay partidos aún.</li>');
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("No se pudo cargar el perfil. Serás redirigido al login.");
+            localStorage.removeItem("accessToken");
+            window.location.href = "/login";
+        });
 </script>
+
 </body>
 </html>
+

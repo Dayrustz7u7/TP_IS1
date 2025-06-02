@@ -37,6 +37,5 @@ public class PageController {
     public String perfilPage() {
         return "user-profile";
     }
-
 }
 
