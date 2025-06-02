@@ -5,6 +5,7 @@
     <title>Mi Perfil - Golazo</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
     <style>
         body {
             background: #f8f9fa;
@@ -66,12 +67,8 @@
 
 </div>
 
-<!-- Bootstrap Icons CDN para íconos -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
-
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-    // Botón para volver al inicio
     $('#backButton').click(() => {
         window.location.href = "/";
     });
@@ -96,7 +93,6 @@
             return response.json();
         })
         .then(userProfile => {
-            $('#profilePicture').attr('src', userProfile.picture || 'https://via.placeholder.com/130');
             $('#profileUsername').text(userProfile.username);
             $('#profileEmail').text(userProfile.email);
             $('#profileSurname').text(userProfile.surname);
@@ -104,8 +100,16 @@
             $('#profileZone').text(userProfile.zone);
             $('#profileAge').text(userProfile.age);
 
-            // Aquí puedes cargar el historial real cuando tengas datos
-            // Por ahora mostramos que no hay partidos
+            // Verificación de imagen válida
+            const testImage = new Image();
+            testImage.onload = function () {
+                $('#profilePicture').attr('src', userProfile.picture);
+            };
+            testImage.onerror = function () {
+                $('#profilePicture').attr('src', 'https://via.placeholder.com/130');
+            };
+            testImage.src = userProfile.picture;
+
             $('#matchesHistory').empty().append('<li class="list-group-item text-center text-muted">No hay partidos aún.</li>');
         })
         .catch(error => {
@@ -118,4 +122,5 @@
 
 </body>
 </html>
+
 
