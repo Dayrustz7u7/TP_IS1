@@ -62,9 +62,9 @@ public class User implements UserDetails, UserCredentials {
         this.age = age;
         this.genre = genre;
         this.picture = picture;
-        //this.picture = "https://i.postimg.cc/yd3WxQSW/images.jpg"; //para pruebas
-        //this.verified = true; //para pruebas
-        //this.email = "mitesting343@gmail.com"; //para pruebas
+        this.picture = "https://i.postimg.cc/yd3WxQSW/images.jpg"; //para pruebas
+        this.verified = true; //para pruebas
+        this.email = "mitesting343@gmail.com"; //para pruebas
         this.zone = zone;
     }
 

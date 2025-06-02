@@ -25,4 +25,9 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
 
     // Buscar partidos creados por un organizador
     List<Partido> findByOrganizador(User organizador);
+
+    // Buscar jugadores inscriptos
+    List<Partido> findByJugadoresInscriptos(User jugador);
+
+
 }
