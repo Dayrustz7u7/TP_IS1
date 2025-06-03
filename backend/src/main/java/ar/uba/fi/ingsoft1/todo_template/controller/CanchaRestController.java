@@ -13,6 +13,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
+import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.todo_template.common.exception.CanchaEditException;
+import jakarta.validation.Valid;
 
 import java.util.Arrays;
 import java.util.List;
@@ -93,6 +96,25 @@ public class CanchaRestController {
         );
         Cancha canchaGuardada = canchaRepository.save(cancha);
         return ResponseEntity.ok(new CanchaDTO(canchaGuardada));
+    }
+    @PutMapping(value = "/{id}", consumes = "application/json", produces = "application/json")
+    @Operation(summary = "Editar cancha existente")
+    public ResponseEntity<?> editarCancha(
+            @PathVariable Long id,
+            @Valid @RequestBody CanchaDTO canchaDTO,
+            Authentication auth) {
+
+        try {
+            if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
+                Cancha canchaEditada = canchaService.editarCancha(id, canchaDTO);
+                return ResponseEntity.ok(new CanchaDTO(canchaEditada));
+            }
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        } catch (ItemNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        } catch (CanchaEditException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }
 
