@@ -1,14 +1,18 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
+import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaAdminDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
+import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 import java.util.Arrays;
 import java.util.List;
@@ -58,6 +62,22 @@ public class CanchaRestController {
         return ResponseEntity.ok(horarios);
     }
 
+    @GetMapping(value = "/admin/my-canchas", produces = "application/json")
+    @Operation(summary = "Get admin canchas for management panel")
+    public ResponseEntity<List<CanchaAdminDTO>> getMyAdminCanchas(Authentication auth) {
+        if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
+            String email = userDetails.username();
+
+            List<CanchaAdminDTO> adminCanchas = canchaService.getAdminCanchas(1L)
+                    .stream()
+                    .map(CanchaAdminDTO::new)
+                    .collect(Collectors.toList());
+
+            return ResponseEntity.ok(adminCanchas);
+        }
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
     @PostMapping(consumes = "application/json", produces = "application/json")
     @Operation(summary = "Registrar nueva cancha (JSON)")
     public ResponseEntity<CanchaDTO> crearCancha(@RequestBody CanchaDTO canchaDTO) {

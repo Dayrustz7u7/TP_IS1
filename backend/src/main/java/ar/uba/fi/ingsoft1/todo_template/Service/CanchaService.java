@@ -29,7 +29,9 @@ public class CanchaService {
             return canchaRepository.findAll();
         }
     }
-
+    public List<Cancha> getAdminCanchas(Long adminId) {
+        return canchaRepository.findAll();
+    }
     public Optional<Cancha> obtenerCanchaPorId(Long id) {
         return canchaRepository.findById(id);
     }
