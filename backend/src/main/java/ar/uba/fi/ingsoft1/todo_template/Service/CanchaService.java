@@ -40,26 +40,29 @@ public class CanchaService {
                 .filter(Cancha::isActiva)
                 .collect(Collectors.toList());
     }
-    public List<Cancha> getAdminCanchas(Long adminId) {
-        return canchaRepository.findAll();
-    }
+
     public Optional<Cancha> obtenerCanchaPorId(Long id) {
         return canchaRepository.findById(id);
     }
+    @Autowired
+    private CanchaValidationService validationService;
+
     @Transactional
     public Cancha editarCancha(Long id, CanchaDTO canchaDTO) throws ItemNotFoundException, CanchaEditException {
         Cancha cancha = canchaRepository.findById(id)
                 .orElseThrow(() -> new ItemNotFoundException("Cancha", id));
 
+        validationService.validarEdicionCancha(id, canchaDTO);
+
         if (tieneReservasFuturas(cancha)) {
             throw new CanchaEditException("No se puede editar la cancha porque tiene reservas futuras confirmadas");
         }
 
-        cancha.setNombre(canchaDTO.getNombre());
+        cancha.setNombre(canchaDTO.getNombre().trim());
         cancha.setZona(canchaDTO.getZona());
         cancha.setTipoCesped(canchaDTO.getTipoCesped());
         cancha.setTechada(canchaDTO.isTechada());
-        cancha.setUbicacion(canchaDTO.getUbicacion());
+        cancha.setUbicacion(canchaDTO.getUbicacion().trim());
         cancha.setDescripcion(canchaDTO.getDescripcion());
         cancha.setFotoUrl(canchaDTO.getFotoUrl());
         cancha.setIluminacion(canchaDTO.isIluminacion());

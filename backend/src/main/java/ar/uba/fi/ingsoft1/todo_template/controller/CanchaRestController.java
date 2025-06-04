@@ -71,7 +71,7 @@ public class CanchaRestController {
         if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
             String email = userDetails.username();
 
-            List<CanchaAdminDTO> adminCanchas = canchaService.getAdminCanchas(1L)
+            List<CanchaAdminDTO> adminCanchas = canchaService.obtenerTodasLasCanchas()
                     .stream()
                     .map(CanchaAdminDTO::new)
                     .collect(Collectors.toList());
