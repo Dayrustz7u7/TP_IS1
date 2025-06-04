@@ -17,7 +17,7 @@ public class CanchaAdminDTO {
         this.name = cancha.getNombre();
         this.zone = cancha.getZona();
         this.location = cancha.getUbicacion();
-        this.active = true;
+        this.active = cancha.isActiva();
         this.reservationsStatus = "No reservations";
     }
 

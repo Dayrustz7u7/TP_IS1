@@ -116,5 +116,24 @@ public class CanchaRestController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+    @PatchMapping(value = "/{id}/estado", produces = "application/json")
+    @Operation(summary = "Cambiar estado activa/inactiva de cancha")
+    public ResponseEntity<?> cambiarEstadoCancha(
+            @PathVariable Long id,
+            @RequestParam boolean activa,
+            Authentication auth) {
+
+        try {
+            if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
+                Cancha cancha = canchaService.cambiarEstadoCancha(id, activa);
+                return ResponseEntity.ok(new CanchaDTO(cancha));
+            }
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        } catch (ItemNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        } catch (CanchaEditException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }
 
