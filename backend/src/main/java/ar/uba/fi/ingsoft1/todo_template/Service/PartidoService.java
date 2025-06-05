@@ -76,18 +76,34 @@ public class PartidoService {
     @Transactional
     public boolean inscribirseAPartido(Long partidoId, User user) {
         Optional<Partido> partidoOpt = partidoRepository.findById(partidoId);
+        Optional<User> usuarioOpt = userRepository.findById(user.getId());
 
-        if (partidoOpt.isEmpty()) return false;
+        if (partidoOpt.isEmpty() || usuarioOpt.isEmpty()) return false;
 
         Partido partido = partidoOpt.get();
 
-        if (partido.getJugadoresInscriptos().contains(user) ||
-                partido.getJugadoresInscriptos().size() >= partido.getMaxJugadores()) {
+        User jugador = usuarioOpt.get();
+
+        System.out.println("Está en la función inscribirseAPartido");
+
+        if (partido.getJugadoresInscriptos().contains(jugador)) {
+            System.out.println("Jugador ya inscrito");
+            return false;
+        }
+        if (partido.getJugadoresInscriptos().size() >= partido.getMaxJugadores()) {
+            System.out.println("Partido lleno");
             return false;
         }
 
-        partido.agregarJugador(user);
+        System.out.println("No fallo todavía");
+
+        if (partido.getJugadoresInscriptos().contains(jugador)) return false; // ya inscrito
+        if (partido.getJugadoresInscriptos().size() >= partido.getMaxJugadores()) return false; // partido lleno
+
+        partido.getJugadoresInscriptos().add(jugador);
         partidoRepository.save(partido);
+
+
         return true;
     }
 

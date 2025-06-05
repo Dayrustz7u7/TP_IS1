@@ -23,6 +23,6 @@ public class EmailService {
         message.setSubject(subject);
         message.setText(body);
         mailSender.send(message);
-        System.out.println("Mail enviado...");
+        System.out.println("Mail enviado");
     }
 }
