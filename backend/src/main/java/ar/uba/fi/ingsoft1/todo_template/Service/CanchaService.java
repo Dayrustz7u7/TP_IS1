@@ -98,11 +98,12 @@ public class CanchaService {
         Cancha cancha = canchaRepository.findById(id)
                 .orElseThrow(() -> new ItemNotFoundException("Cancha", id));
 
+        // TODO: Cuando se implemente Reserva, completar este método para detectar reservas futuras reales.
         if (tieneReservasFuturas(cancha)) {
             throw new CanchaEditException("No se puede eliminar la cancha porque tiene reservas futuras confirmadas.");
         }
 
-        cancha.setActiva(false);
-        canchaRepository.save(cancha);
+        // Eliminación física de la entidad Cancha de la base de datos.
+        canchaRepository.delete(cancha);
     }
 }

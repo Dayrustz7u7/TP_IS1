@@ -135,5 +135,23 @@ public class CanchaRestController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Eliminar cancha por ID")
+    public ResponseEntity<?> eliminarCancha(
+            @PathVariable Long id,
+            Authentication auth) {
+
+        try {
+            if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
+                canchaService.eliminarCancha(id);
+                return ResponseEntity.noContent().build();
+            }
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        } catch (ItemNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        } catch (CanchaEditException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }
 
