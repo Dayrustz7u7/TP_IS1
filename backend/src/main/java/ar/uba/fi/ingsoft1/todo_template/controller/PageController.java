@@ -42,5 +42,10 @@ public class PageController {
     public String adminCanchasPage() {
         return "admin-canchas";
     }
+    @GetMapping("/canchas/{id}/editar")
+    public String editarCanchaPage() {
+        return "editar-cancha";
+    }
+    
 }
 
