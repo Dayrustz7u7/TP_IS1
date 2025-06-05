@@ -22,7 +22,6 @@ public class PartidoAbiertoDTO {
         this.zona = cancha != null ? cancha.getZona() : "Desconocida";
         this.fecha = partido.getFecha();
         this.horaInicio = partido.getHoraInicio();
-        this.horaFin = partido.getHoraFin();
         this.jugadoresInscriptos = partido.getJugadoresInscriptos().size();
         this.maxJugadores = partido.getMaxJugadores();
     }

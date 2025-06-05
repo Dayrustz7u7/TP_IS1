@@ -134,4 +134,8 @@ public class User implements UserDetails, UserCredentials {
     public boolean isVerified() {
         return this.verified;
     }
+
+    public Long getId() {
+        return id;
+    }
 }

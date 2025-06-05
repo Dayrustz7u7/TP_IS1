@@ -86,6 +86,7 @@ public class UserService implements UserDetailsService {
         verificationTokenRepository.save(verificationToken);
 
         String confirmationLink = "http://localhost:8080/users/verify?token=" + token;
+        System.out.println(confirmationLink);
 
         // Enviar correo (puedes usar JavaMailSender)
         emailService.send(user.getEmail(), "Confirma tu cuenta",

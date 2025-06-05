@@ -31,7 +31,7 @@ public class PartidoService {
         this.userRepository = userRepository;
     }
 
-    public Optional<Partido> crearPartidoAbierto(CrearPartidoRequestDTO dto) {
+    public Optional<Partido> crearReserva(CrearPartidoRequestDTO dto) {
         Optional<Cancha> canchaOpt = canchaRepository.findById(dto.canchaId());
         Optional<User> organizadorOpt = userRepository.findById(dto.organizadorId());
 
@@ -44,8 +44,6 @@ public class PartidoService {
 
         LocalDate fecha = LocalDate.parse(dto.fecha());
         LocalTime horaInicio = LocalTime.parse(dto.horaInicio());
-        LocalTime horaFin = dto.horaFin() != null ? LocalTime.parse(dto.horaFin()) : null;
-
 
         // Verificar que la franja horaria no esté ocupada
         boolean ocupada = partidoRepository.existsByCanchaAndFechaAndHoraInicio(
@@ -57,7 +55,6 @@ public class PartidoService {
         partido.setCancha(cancha);
         partido.setFecha(fecha);
         partido.setHoraInicio(horaInicio);
-        partido.setHoraFin(horaFin);
         partido.setMinCantidadJugadores(dto.minJugadores());
         partido.setMaxCantidadJugadores(dto.maxJugadores());
         partido.setPartidoAbierto();
@@ -79,19 +76,41 @@ public class PartidoService {
     @Transactional
     public boolean inscribirseAPartido(Long partidoId, User user) {
         Optional<Partido> partidoOpt = partidoRepository.findById(partidoId);
+        Optional<User> usuarioOpt = userRepository.findById(user.getId());
 
-        if (partidoOpt.isEmpty()) return false;
+        if (partidoOpt.isEmpty() || usuarioOpt.isEmpty()) return false;
 
         Partido partido = partidoOpt.get();
 
-        if (partido.getJugadoresInscriptos().contains(user) ||
-                partido.getJugadoresInscriptos().size() >= partido.getMaxJugadores()) {
+        User jugador = usuarioOpt.get();
+
+        System.out.println("Está en la función inscribirseAPartido");
+
+        if (partido.getJugadoresInscriptos().contains(jugador)) {
+            System.out.println("Jugador ya inscrito");
+            return false;
+        }
+        if (partido.getJugadoresInscriptos().size() >= partido.getMaxJugadores()) {
+            System.out.println("Partido lleno");
             return false;
         }
 
-        partido.agregarJugador(user);
+        System.out.println("No fallo todavía");
+
+        if (partido.getJugadoresInscriptos().contains(jugador)) return false; // ya inscrito
+        if (partido.getJugadoresInscriptos().size() >= partido.getMaxJugadores()) return false; // partido lleno
+
+        partido.getJugadoresInscriptos().add(jugador);
         partidoRepository.save(partido);
+
+
         return true;
     }
 
+    public List<Partido> obtenerPartidosConCupoDisponible() {
+        return partidoRepository.findAll()
+                .stream()
+                .filter(p -> p.getJugadoresInscriptos().size() < p.getMaxJugadores())
+                .collect(Collectors.toList());
+    }
 }

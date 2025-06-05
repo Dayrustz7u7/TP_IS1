@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Partidos Abiertos - Golazo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .partido-card {
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .filter-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">GOLAZO</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/">Inicio</a>
+            <a class="nav-link active" href="/partidos">Partidos</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2 class="mb-4">Partidos Abiertos</h2>
+
+    <div class="filter-section">
+        <h5 class="mb-3">Filtrar Partidos</h5>
+        <div class="row">
+            <div class="col-md-3">
+                <label for="zonaFilter" class="form-label">Zona</label>
+                <select class="form-select" id="zonaFilter">
+                    <option value="">Todas</option>
+                    <option value="Palermo">Palermo</option>
+                    <option value="Villa Crespo">Villa Crespo</option>
+                    <option value="Belgrano">Belgrano</option>
+                    <option value="Caballito">Caballito</option>
+                    <option value="San Telmo">San Telmo</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="cespedFilter" class="form-label">Tipo de Césped</label>
+                <select class="form-select" id="cespedFilter">
+                    <option value="">Todos</option>
+                    <option value="Sintético">Sintético</option>
+                    <option value="Natural">Natural</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="techadaFilter" class="form-label">Tipo de Cancha</label>
+                <select class="form-select" id="techadaFilter">
+                    <option value="">Cualquiera</option>
+                    <option value="true">Techada</option>
+                    <option value="false">Al aire libre</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="faltantesFilter" class="form-label">Máx. jugadores faltantes</label>
+                <input type="number" class="form-control" id="faltantesFilter" min="1">
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-12">
+                <button class="btn btn-danger" onclick="aplicarFiltros()">Aplicar Filtros</button>
+                <button class="btn btn-outline-secondary ms-2" onclick="limpiarFiltros()">Limpiar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="partidos-container">
+        <p>Cargando partidos...</p>
+    </div>
+</div>
+
+<script>
+    const partidosFallback = [
+        {
+            id: 1,
+            cancha: { nombre: "Cancha Central", zona: "Palermo", tipoCesped: "Sintético", techada: true },
+            fecha: "2025-06-10",
+            hora: "18:00",
+            jugadores: new Array(5),
+            maxJugadores: 12
+        },
+        {
+            id: 2,
+            cancha: { nombre: "Cancha Norte", zona: "Belgrano", tipoCesped: "Natural", techada: false },
+            fecha: "2025-06-11",
+            hora: "20:00",
+            jugadores: new Array(8),
+            maxJugadores: 12
+        },
+        {
+            id: 3,
+            cancha: { nombre: "Cancha Sur", zona: "Belgrano", tipoCesped: "Sintético", techada: false },
+            fecha: "2025-06-11",
+            hora: "22:00",
+            jugadores: new Array(8),
+            maxJugadores: 8
+        }
+    ];
+
+    let todosLosPartidos = [];
+
+    async function cargarPartidos() {
+        const container = document.getElementById("partidos-container");
+        container.innerHTML = "<p>Cargando partidos...</p>";
+        try {
+            const response = await fetch("http://localhost:8080/partidos/buscar_abiertos");
+            if (!response.ok) throw new Error("Respuesta no OK");
+            todosLosPartidos = await response.json();
+            if (!Array.isArray(todosLosPartidos) || todosLosPartidos.length === 0) {
+                todosLosPartidos = partidosFallback;
+            }
+        } catch (e) {
+            console.error("Error al cargar partidos:", e);
+            todosLosPartidos = partidosFallback;
+        }
+        mostrarPartidos(todosLosPartidos);
+    }
+
+    function mostrarPartidos(partidos) {
+        const container = document.getElementById("partidos-container");
+        container.innerHTML = "";
+
+        if (!partidos.length) {
+            container.innerHTML = '<div class="alert alert-info">No se encontraron partidos.</div>';
+            return;
+        }
+
+        partidos.forEach(partido => {
+            const faltantes = (partido.maxJugadores ?? partido.maxCantidadJugadores) - (partido.jugadores?.length ?? partido.jugadoresInscriptos?.length ?? 0);
+            const div = document.createElement("div");
+            div.className = "partido-card";
+            div.innerHTML = `
+                <h5>${partido.cancha?.nombre || "Cancha no especificada"}</h5>
+                <p><strong>Zona:</strong> ${partido.cancha?.zona ?? "-"}</p>
+                <p><strong>Fecha:</strong> ${partido.fecha}</p>
+                <p><strong>Hora:</strong> ${partido.hora || partido.horaInicio}</p>
+                <p><strong>Jugadores inscritos:</strong> ${(partido.jugadores?.length ?? partido.jugadoresInscriptos?.length ?? 0)}</p>
+                <p><strong>Faltan:</strong> ${faltantes} jugadores</p>
+            `;
+
+            if (faltantes > 0) {
+                const boton = document.createElement("button");
+                boton.textContent = "Inscribirme";
+                boton.classList.add("btn", "btn-danger", "mt-2");
+
+                boton.onclick = async () => {
+                    const usuarioId = 1; // ⚠️ Reemplazá esto cuando tengas el usuario logueado
+
+                    try {
+                        const response = await fetch(`http://localhost:8080/partidos/${partido.id}/inscribirse/${usuarioId}`, {
+                            method: "POST"
+                        });
+
+                        if (response.ok) {
+                            alert("¡Te has inscrito correctamente!");
+                            cargarPartidos(); // Refrescar lista
+                        } else {
+                            const mensaje = await response.text();
+                            alert("Error al inscribirse: " + mensaje);
+                        }
+                    } catch (e) {
+                        alert("Error en la inscripción: " + e.message);
+                    }
+                };
+
+                div.appendChild(boton);
+            } else {
+                div.innerHTML += '<p class="text-success">Partido lleno</p>';
+            }
+
+            container.appendChild(div);
+        });
+    }
+
+    function aplicarFiltros() {
+        const zona = document.getElementById('zonaFilter').value;
+        const cesped = document.getElementById('cespedFilter').value;
+        const techada = document.getElementById('techadaFilter').value;
+        const faltantesMax = document.getElementById('faltantesFilter').value;
+
+        const filtrados = todosLosPartidos.filter(p => {
+            const cancha = p.cancha || {};
+            const faltantes = (p.maxJugadores ?? p.maxCantidadJugadores) - (p.jugadores?.length ?? p.jugadoresInscriptos?.length ?? 0);
+            return (!zona || cancha.zona === zona) &&
+                (!cesped || cancha.tipoCesped === cesped) &&
+                (techada === '' || String(cancha.techada) === techada) &&
+                (!faltantesMax || faltantes <= parseInt(faltantesMax));
+        });
+
+        mostrarPartidos(filtrados);
+    }
+
+    function limpiarFiltros() {
+        document.getElementById('zonaFilter').value = '';
+        document.getElementById('cespedFilter').value = '';
+        document.getElementById('techadaFilter').value = '';
+        document.getElementById('faltantesFilter').value = '';
+        mostrarPartidos(todosLosPartidos);
+    }
+
+    cargarPartidos();
+</script>
+
+</body>
+</html>

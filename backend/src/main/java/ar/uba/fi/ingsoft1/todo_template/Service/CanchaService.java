@@ -44,6 +44,7 @@ public class CanchaService {
     public Optional<Cancha> obtenerCanchaPorId(Long id) {
         return canchaRepository.findById(id);
     }
+
     @Autowired
     private CanchaValidationService validationService;
 
