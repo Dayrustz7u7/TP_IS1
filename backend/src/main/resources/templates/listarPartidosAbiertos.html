@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Partidos Abiertos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f7f7f7;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        main {
+            padding: 20px;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        .descripcion {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #555;
+        }
+
+        .partido {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .partido h3 {
+            margin-top: 0;
+            color: #34495e;
+        }
+
+        .partido p {
+            margin: 5px 0;
+        }
+
+        .partido button {
+            margin-top: 10px;
+            padding: 8px 14px;
+            background-color: #3498db;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .partido button:hover {
+            background-color: #2980b9;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+        }
+
+        footer {
+            text-align: center;
+            color: #aaa;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Gestión de Fútbol 5</h1>
+</header>
+
+<main>
+    <h2>Lista de Partidos Abiertos</h2>
+    <p class="descripcion">A continuación se muestran los partidos con cupos disponibles. ¡Inscribite y participá!</p>
+
+    <div id="partidos-container">
+        <p>Cargando partidos...</p>
+    </div>
+</main>
+
+<footer>
+    &copy; 2025 Fútbol 5 App - Todos los derechos reservados
+</footer>
+
+<script>
+    // Partidos de ejemplo para fallback
+    const partidosFallback = [
+        {
+            id: 1,
+            cancha: { nombre: "Cancha Central" },
+            fecha: "2025-06-10",
+            hora: "18:00",
+            jugadores: new Array(5),
+            maxJugadores: 12
+        },
+        {
+            id: 2,
+            cancha: { nombre: "Cancha Norte" },
+            fecha: "2025-06-11",
+            hora: "20:00",
+            jugadores: new Array(8),
+            maxJugadores: 12
+        }
+    ];
+
+    async function cargarPartidos() {
+        const container = document.getElementById("partidos-container");
+        container.innerHTML = ""; // Limpiar
+
+        try {
+            const response = await fetch("http://localhost:8080/partidos/buscar_abiertos");
+            if (!response.ok) throw new Error("Respuesta no OK");
+            const partidos = await response.json();
+
+            if (!partidos || partidos.length === 0) {
+                mostrarPartidos(partidosFallback);
+                return;
+            }
+
+            mostrarPartidos(partidos);
+        } catch (error) {
+            console.error("Error al cargar los partidos:", error);
+            container.innerHTML = "<p class='error'>Error al obtener los partidos, mostrando datos de prueba.</p>";
+            mostrarPartidos(partidosFallback);
+        }
+    }
+
+    function mostrarPartidos(partidos) {
+        const container = document.getElementById("partidos-container");
+        container.innerHTML = "";
+
+        partidos.forEach(partido => {
+            const div = document.createElement("div");
+            div.className = "partido";
+            const inscriptos = partido.jugadores?.length ?? partido.jugadoresInscriptos?.length ?? 0;
+            const max = partido.maxJugadores ?? partido.maxCantidadJugadores;
+
+            div.innerHTML = `
+                <h3>${partido.cancha?.nombre || "Cancha no especificada"}</h3>
+                <p><strong>Fecha:</strong> ${partido.fecha}</p>
+                <p><strong>Hora:</strong> ${partido.hora || partido.horaInicio}</p>
+                <p><strong>Jugadores inscritos:</strong> ${inscriptos}</p>
+                <p><strong>Faltan:</strong> ${max - inscriptos} jugadores</p>
+            `;
+
+            if (inscriptos < max) {
+                const boton = document.createElement("button");
+                boton.textContent = "Inscribirme";
+                boton.onclick = async () => {
+                    const usuarioId = 1; // ⚠️ Cambiar por ID real del usuario logueado
+                    try {
+                        const response = await fetch(`http://localhost:8080/partidos/${partido.id}/inscribirse/${usuarioId}`, {
+                            method: "POST"
+                        });
+                        if (response.ok) {
+                            alert("¡Te has inscrito correctamente!");
+                            cargarPartidos();
+                        } else {
+                            const mensaje = await response.text();
+                            alert("Error al inscribirse: " + mensaje);
+                        }
+                    } catch (e) {
+                        alert("Error en la inscripción: " + e.message);
+                    }
+                };
+                div.appendChild(boton);
+            } else {
+                const lleno = document.createElement("p");
+                lleno.textContent = "Partido lleno";
+                div.appendChild(lleno);
+            }
+
+            container.appendChild(div);
+        });
+    }
+
+    cargarPartidos();
+</script>
+
+</body>
+</html>

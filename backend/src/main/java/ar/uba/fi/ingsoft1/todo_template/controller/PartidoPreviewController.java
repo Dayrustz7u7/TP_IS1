@@ -4,18 +4,19 @@ import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
-import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
-import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
+import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -23,10 +24,13 @@ import java.util.Optional;
 public class PartidoPreviewController {
 
     private final CanchaService canchaService;
+    private final PartidoService partidoService;
 
-    public PartidoPreviewController(CanchaService canchaService) {
+    public PartidoPreviewController(CanchaService canchaService, PartidoService partidoService) {
         this.canchaService = canchaService;
+        this.partidoService = partidoService;
     }
+
 
     @GetMapping("/crear")
     public String mostrarFormularioCrearPartido(
@@ -59,7 +63,27 @@ public class PartidoPreviewController {
         model.addAttribute("canchaNombre", cancha.getNombre());
         model.addAttribute("zona", cancha.getZona());
         model.addAttribute("horaInicio", partido.getHoraInicio());
+        model.addAttribute("canchaId", cancha.getId());
 
         return "crearPartido"; // el nombre del .html de Thymeleaf
+    }
+
+
+    @GetMapping("/listar_abiertos")
+    public String mostrarPartidosAbiertos(Model model) {
+        List<Partido> partidos = partidoService.obtenerPartidosConCupoDisponible();
+        System.out.println("Partidos abiertos encontrados: " + partidos.size());
+        model.addAttribute("partidos", partidos);
+        return "listarPartidosAbiertos";
+    }
+
+    // Para la API fetch
+    @GetMapping("/buscar_abiertos")
+    @ResponseBody
+    public List<PartidoAbiertoDTO> buscarPartidosAbiertos() {
+        List<Partido> partidos = partidoService.obtenerPartidosConCupoDisponible();
+        System.out.println("API - Partidos abiertos encontrados: " + partidos.size());
+        // Convertir a DTO para no exponer entidades directamente
+        return partidos.stream().map(PartidoAbiertoDTO::new).toList();
     }
 }

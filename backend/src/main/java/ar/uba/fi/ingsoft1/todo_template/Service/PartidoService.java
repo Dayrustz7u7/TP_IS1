@@ -31,7 +31,7 @@ public class PartidoService {
         this.userRepository = userRepository;
     }
 
-    public Optional<Partido> crearPartidoAbierto(CrearPartidoRequestDTO dto) {
+    public Optional<Partido> crearReserva(CrearPartidoRequestDTO dto) {
         Optional<Cancha> canchaOpt = canchaRepository.findById(dto.canchaId());
         Optional<User> organizadorOpt = userRepository.findById(dto.organizadorId());
 
@@ -44,7 +44,6 @@ public class PartidoService {
 
         LocalDate fecha = LocalDate.parse(dto.fecha());
         LocalTime horaInicio = LocalTime.parse(dto.horaInicio());
-
 
         // Verificar que la franja horaria no esté ocupada
         boolean ocupada = partidoRepository.existsByCanchaAndFechaAndHoraInicio(
@@ -92,4 +91,10 @@ public class PartidoService {
         return true;
     }
 
+    public List<Partido> obtenerPartidosConCupoDisponible() {
+        return partidoRepository.findAll()
+                .stream()
+                .filter(p -> p.getJugadoresInscriptos().size() < p.getMaxJugadores())
+                .collect(Collectors.toList());
+    }
 }

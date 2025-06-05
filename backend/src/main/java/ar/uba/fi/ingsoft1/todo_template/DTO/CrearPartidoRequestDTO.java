@@ -8,5 +8,5 @@ public record CrearPartidoRequestDTO(@NotNull Long canchaId,
                                       @NotNull String horaInicio, // formato "HH:mm"
                                       @NotNull Integer minJugadores,
                                       @NotNull Integer maxJugadores,
-                                      @NotNull Long organizadorId
+                                      Long organizadorId
 ) {}

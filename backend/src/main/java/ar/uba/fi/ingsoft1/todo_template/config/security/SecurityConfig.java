@@ -22,7 +22,7 @@ import java.util.List;
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions","/register","/verify","/users/verify","/login","/users/login", "/partidos/abiertos", "/partidos/buscar_abiertos","/","/password/**","/password-recovery","/canchas","/canchas/**","/canchaForm","/me","/admin/canchas","/canchas/admin/my-canchas", "partidos/crear"};
+    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions","/register","/verify","/users/verify","/login","/users/login", "/partidos/abiertos", "/partidos/buscar_abiertos", "/partidos/listar_abiertos","/","/password/**","/password-recovery","/canchas","/canchas/**","/canchaForm","/me","/admin/canchas","/canchas/admin/my-canchas", "partidos/crear"};
 
     private final JwtAuthFilter authFilter;
 
