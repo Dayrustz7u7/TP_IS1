@@ -68,7 +68,7 @@ public class DataInitializer implements CommandLineRunner {
                     false,
                     "Defensa 789",
                     "Cancha moderna con césped sintético de calidad",
-                    "https://   placehold.co/400x300/1E90FF/FFFFFF?text=Cancha+5",
+                    "https://placehold.co/400x300/1E90FF/FFFFFF?text=Cancha+5",
                     false
             ));
         } else {

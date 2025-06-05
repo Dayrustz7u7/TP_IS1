@@ -2,13 +2,16 @@ package ar.uba.fi.ingsoft1.todo_template.Service;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
+import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.CanchaEditException;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -18,7 +21,8 @@ public class CanchaService {
 
     @Autowired
     private CanchaRepository canchaRepository;
-
+    @Autowired
+    private PartidoRepository partidoRepository;
     public List<Cancha> obtenerTodasLasCanchas() {
         return canchaRepository.findAll();
     }
@@ -71,7 +75,10 @@ public class CanchaService {
     }
 
     private boolean tieneReservasFuturas(Cancha cancha) {
-        return false;
+        LocalDate hoy = LocalDate.now();
+        return partidoRepository.existsByCanchaAndFechaAfterAndEstadoNot(
+                cancha, hoy, EstadoPartido.FINALIZADO
+        );
     }
     @Transactional
     public Cancha cambiarEstadoCancha(Long id, boolean activa) throws ItemNotFoundException, CanchaEditException {
@@ -84,5 +91,18 @@ public class CanchaService {
 
         cancha.setActiva(activa);
         return canchaRepository.save(cancha);
+    }
+
+    @Transactional
+    public void eliminarCancha(Long id) throws ItemNotFoundException, CanchaEditException {
+        Cancha cancha = canchaRepository.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("Cancha", id));
+
+        if (tieneReservasFuturas(cancha)) {
+            throw new CanchaEditException("No se puede eliminar la cancha porque tiene reservas futuras confirmadas.");
+        }
+
+        cancha.setActiva(false);
+        canchaRepository.save(cancha);
     }
 }
