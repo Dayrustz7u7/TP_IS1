@@ -1,11 +1,6 @@
 package ar.uba.fi.ingsoft1.todo_template.Model;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -13,6 +8,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 @Entity(name = "users")
 public class User implements UserDetails, UserCredentials {
@@ -50,6 +46,9 @@ public class User implements UserDetails, UserCredentials {
 
     @Column(nullable = false)
     private boolean verified =false;
+
+    @ManyToMany(mappedBy = "miembros")
+    private Set<Equipo> equipos;
 
     public User() {}
 
@@ -134,4 +133,12 @@ public class User implements UserDetails, UserCredentials {
     public boolean isVerified() {
         return this.verified;
     }
+
+    public void setEquipos(Set<Equipo> equipos) {
+        this.equipos = equipos;
+    }
+
+    public Set<Equipo> getEquipos() {return this.equipos;}
+
+    public Long getId() {return this.id;}
 }

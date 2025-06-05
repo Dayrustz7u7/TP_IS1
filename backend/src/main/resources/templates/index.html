@@ -98,7 +98,6 @@
 			<li><a href="/login" id="loginLink">Iniciar sesión</a></li>
 			<li><a href="/register" id="registerLink">Registrarse</a></li>
 			<li style="display:none;" id="profileLink"><a href="/me">Mi Perfil</a></li>
-			<li style="display:none;" id="adminLink"><a href="/admin/canchas">Admin Canchas</a></li>
 			<li style="display:none;" id="logoutLink"><a href="#" onclick="logout()">Cerrar sesión</a></li>
 		</ul>
 	</nav>
@@ -223,14 +222,12 @@
 			$('#loginLink').hide();
 			$('#registerLink').hide();
 			$('#profileLink').show();
-			$('#adminLink').show();
 			$('#logoutLink').show();
 		} else {
 			console.log("Usuario NO logueado");
 			$('#loginLink').show();
 			$('#registerLink').show();
 			$('#profileLink').hide();
-			$('#adminLink').hide();
 			$('#logoutLink').hide();
 		}
 	});

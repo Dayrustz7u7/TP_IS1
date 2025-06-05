@@ -1,17 +1,12 @@
 package ar.uba.fi.ingsoft1.todo_template.Service;
 
-import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
-import ar.uba.fi.ingsoft1.todo_template.common.exception.CanchaEditException;
-import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 public class CanchaService {
@@ -24,65 +19,18 @@ public class CanchaService {
     }
 
     public List<Cancha> obtenerCanchasPorFiltros(String zona, String tipoCesped, Boolean techada) {
-        List<Cancha> resultado;
-
         if (zona != null && tipoCesped != null) {
-            resultado = canchaRepository.findByZonaAndTipoCesped(zona, tipoCesped);
+            return canchaRepository.findByZonaAndTipoCesped(zona, tipoCesped);
         } else if (zona != null) {
-            resultado = canchaRepository.findByZona(zona);
+            return canchaRepository.findByZona(zona);
         } else if (techada != null) {
-            resultado = canchaRepository.findByTechada(techada);
+            return canchaRepository.findByTechada(techada);
         } else {
-            resultado = canchaRepository.findAll();
+            return canchaRepository.findAll();
         }
-
-        return resultado.stream()
-                .filter(Cancha::isActiva)
-                .collect(Collectors.toList());
     }
 
     public Optional<Cancha> obtenerCanchaPorId(Long id) {
         return canchaRepository.findById(id);
-    }
-    @Autowired
-    private CanchaValidationService validationService;
-
-    @Transactional
-    public Cancha editarCancha(Long id, CanchaDTO canchaDTO) throws ItemNotFoundException, CanchaEditException {
-        Cancha cancha = canchaRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("Cancha", id));
-
-        validationService.validarEdicionCancha(id, canchaDTO);
-
-        if (tieneReservasFuturas(cancha)) {
-            throw new CanchaEditException("No se puede editar la cancha porque tiene reservas futuras confirmadas");
-        }
-
-        cancha.setNombre(canchaDTO.getNombre().trim());
-        cancha.setZona(canchaDTO.getZona());
-        cancha.setTipoCesped(canchaDTO.getTipoCesped());
-        cancha.setTechada(canchaDTO.isTechada());
-        cancha.setUbicacion(canchaDTO.getUbicacion().trim());
-        cancha.setDescripcion(canchaDTO.getDescripcion());
-        cancha.setFotoUrl(canchaDTO.getFotoUrl());
-        cancha.setIluminacion(canchaDTO.isIluminacion());
-
-        return canchaRepository.save(cancha);
-    }
-
-    private boolean tieneReservasFuturas(Cancha cancha) {
-        return false;
-    }
-    @Transactional
-    public Cancha cambiarEstadoCancha(Long id, boolean activa) throws ItemNotFoundException, CanchaEditException {
-        Cancha cancha = canchaRepository.findById(id)
-                .orElseThrow(() -> new ItemNotFoundException("Cancha", id));
-
-        if (!activa && tieneReservasFuturas(cancha)) {
-            throw new CanchaEditException("No se puede desactivar la cancha porque tiene reservas futuras confirmadas");
-        }
-
-        cancha.setActiva(activa);
-        return canchaRepository.save(cancha);
     }
 }

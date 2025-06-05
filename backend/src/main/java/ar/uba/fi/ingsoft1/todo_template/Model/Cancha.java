@@ -17,8 +17,6 @@ public class Cancha {
     private String descripcion;
     private String fotoUrl;
     private boolean iluminacion;
-    private boolean activa = true;
-
 
     public Cancha() {}
 
@@ -51,7 +49,4 @@ public class Cancha {
     public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
     public void setFotoUrl(String fotoUrl) { this.fotoUrl = fotoUrl; }
     public void setIluminacion(boolean iluminacion) { this.iluminacion = iluminacion; }
-
-    public boolean isActiva() { return activa; }
-    public void setActiva(boolean activa) { this.activa = activa; }
 }
