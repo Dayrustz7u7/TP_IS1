@@ -44,7 +44,6 @@ public class PartidoService {
 
         LocalDate fecha = LocalDate.parse(dto.fecha());
         LocalTime horaInicio = LocalTime.parse(dto.horaInicio());
-        LocalTime horaFin = dto.horaFin() != null ? LocalTime.parse(dto.horaFin()) : null;
 
 
         // Verificar que la franja horaria no esté ocupada
@@ -57,7 +56,6 @@ public class PartidoService {
         partido.setCancha(cancha);
         partido.setFecha(fecha);
         partido.setHoraInicio(horaInicio);
-        partido.setHoraFin(horaFin);
         partido.setMinCantidadJugadores(dto.minJugadores());
         partido.setMaxCantidadJugadores(dto.maxJugadores());
         partido.setPartidoAbierto();

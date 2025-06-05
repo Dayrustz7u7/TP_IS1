@@ -2,6 +2,8 @@ package ar.uba.fi.ingsoft1.todo_template.controller;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoResponseDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
+import ar.uba.fi.ingsoft1.todo_template.Model.User;
+import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.List;
 
 
@@ -23,12 +26,17 @@ import java.util.List;
 public class PartidoRestController {
     @Autowired
     private final PartidoService partidoService;
+
     @Autowired
-    public PartidoRestController(PartidoService partidoService) {
+    private final UserRepository userRepository;
+
+    @Autowired
+    public PartidoRestController(PartidoService partidoService, UserRepository userRepository) {
         this.partidoService = partidoService;
+        this.userRepository = userRepository;
     }
 
-    @PostMapping(value = "/abiertos", produces = "application/json")
+    @PostMapping(value = "/crear", produces = "application/json")
     @Operation(summary = "Crear un partido abierto")
     @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<PartidoResponseDTO> crearPartidoAbierto(

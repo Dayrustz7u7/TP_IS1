@@ -19,7 +19,6 @@ public class Partido {
     private Cancha cancha;
     private LocalDate fecha;
     private LocalTime horaInicio;
-    private LocalTime horaFin; // si es necesario
 
     @ManyToOne
     private User organizador; //en un futuro sera usuario
@@ -51,9 +50,6 @@ public class Partido {
         this.horaInicio = horaInicio;
     }
 
-public void setHoraFin(LocalTime horaFin) {
-        this.horaFin = horaFin;
-    }
 
     public void setPartidoAbierto() {
         this.esPartidoAbierto = true;
@@ -86,9 +82,6 @@ public void setHoraFin(LocalTime horaFin) {
         return horaInicio;
     }
 
-    public LocalTime getHoraFin() {
-        return horaFin;
-    }
     public boolean isEsPartidoAbierto() {
         return esPartidoAbierto;
     }
@@ -115,6 +108,12 @@ public void setHoraFin(LocalTime horaFin) {
         }
     }
 
+    public void setJugadoresInscriptos(ArrayList<User> arrayList) {
+        if (this.jugadoresInscriptos == null) {
+            this.jugadoresInscriptos = new ArrayList<User>();
+        }
+        this.jugadoresInscriptos.addAll(arrayList);
+    }
 }
 
 
