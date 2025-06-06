@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
+import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -45,8 +46,9 @@ public class PartidoRestController {
     ) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
+        System.out.println("Usuario autenticado: " + username);
 
-        Optional<User> userOpt = userRepository.findByUsername(username);
+        Optional<User> userOpt = userRepository.findByEmail(username);
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -68,18 +70,27 @@ public class PartidoRestController {
     }
 
     // Crear partido desde formulario (x-www-form-urlencoded)
+
     @PostMapping(value = "/crear", consumes = "application/x-www-form-urlencoded")
     public String crearPartidoDesdeFormulario(@Valid CrearPartidoRequestDTO requestDTO) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String username = auth.getName();
-        Optional<User> userOpt = userRepository.findByUsername(username);
+        JwtUserDetails userDetails = (JwtUserDetails) auth.getPrincipal();
+        String email = userDetails.username();
+        System.out.println("Email extraído: " + email);
 
+        Optional<User> userOpt = userRepository.findByEmail(email);
         if (userOpt.isEmpty()) {
             return "redirect:/login";
         }
 
         User organizador = userOpt.get();
-
+        System.out.println("hola");
+        System.out.println("canchaId: " + requestDTO.canchaId());
+        System.out.println("fecha: " + requestDTO.fecha());
+        System.out.println("horaInicio: " + requestDTO.horaInicio());
+        System.out.println("minJugadores: " + requestDTO.minJugadores());
+        System.out.println("maxJugadores: " + requestDTO.maxJugadores());
+        System.out.println("organizadorId: " + organizador.getId());
         CrearPartidoRequestDTO dtoConOrganizador = new CrearPartidoRequestDTO(
                 requestDTO.canchaId(),
                 requestDTO.fecha(),
@@ -88,11 +99,12 @@ public class PartidoRestController {
                 requestDTO.maxJugadores(),
                 organizador.getId()
         );
-
         partidoService.crearReserva(dtoConOrganizador);
-        return "redirect:/partidos/lista";
+        return "listarPartidosAbiertos";
     }
 
+
+    //hola
     // Inscribirse a partido
     @PostMapping("/{partidoId}/inscribirse/{usuarioId}")
     @Operation(summary = "Inscribirse a un partido abierto")
@@ -101,6 +113,7 @@ public class PartidoRestController {
             @PathVariable Long usuarioId) {
 
         Optional<User> userOpt = userRepository.findById(usuarioId);
+        System.out.println("Usuario autenticado3: " + userOpt);
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado");
         }

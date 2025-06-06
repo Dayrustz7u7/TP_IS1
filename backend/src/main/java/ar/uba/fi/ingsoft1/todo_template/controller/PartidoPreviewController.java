@@ -61,6 +61,7 @@ public class PartidoPreviewController {
 
         model.addAttribute("partido", dto);
         model.addAttribute("canchaNombre", cancha.getNombre());
+        model.addAttribute("fecha", partido.getFecha().toString());
         model.addAttribute("zona", cancha.getZona());
         model.addAttribute("horaInicio", partido.getHoraInicio());
         model.addAttribute("canchaId", cancha.getId());
