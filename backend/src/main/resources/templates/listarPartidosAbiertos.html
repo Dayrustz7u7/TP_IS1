@@ -86,33 +86,7 @@
 </div>
 
 <script>
-    const partidosFallback = [
-        {
-            id: 1,
-            cancha: { nombre: "Cancha Central", zona: "Palermo", tipoCesped: "Sintético", techada: true },
-            fecha: "2025-06-10",
-            hora: "18:00",
-            jugadores: new Array(5),
-            maxJugadores: 12
-        },
-        {
-            id: 2,
-            cancha: { nombre: "Cancha Norte", zona: "Belgrano", tipoCesped: "Natural", techada: false },
-            fecha: "2025-06-11",
-            hora: "20:00",
-            jugadores: new Array(8),
-            maxJugadores: 12
-        },
-        {
-            id: 3,
-            cancha: { nombre: "Cancha Sur", zona: "Belgrano", tipoCesped: "Sintético", techada: false },
-            fecha: "2025-06-11",
-            hora: "22:00",
-            jugadores: new Array(8),
-            maxJugadores: 8
-        }
-    ];
-
+    const token = localStorage.getItem("accessToken");
     let todosLosPartidos = [];
 
     async function cargarPartidos() {
@@ -132,7 +106,7 @@
         mostrarPartidos(todosLosPartidos);
     }
 
-    function mostrarPartidos(partidos) {
+    async function mostrarPartidos(partidos) {
         const container = document.getElementById("partidos-container");
         container.innerHTML = "";
 
@@ -142,29 +116,36 @@
         }
 
         partidos.forEach(partido => {
-            const faltantes = (partido.maxJugadores ?? partido.maxCantidadJugadores) - (partido.jugadores?.length ?? partido.jugadoresInscriptos ?? 0);
+            const cancha = partido.cancha || {};
+            const jugadores = partido.jugadores || partido.jugadoresInscriptos || [];
+            const maxJugadores = partido.maxJugadores ?? partido.maxCantidadJugadores ?? 0;
+            const faltantes = maxJugadores - jugadores.length;
+
             const div = document.createElement("div");
             div.className = "partido-card";
+
             div.innerHTML = `
-                <h5>${partido.cancha?.nombre || "Cancha no especificada"}</h5>
-                <p><strong>Zona:</strong> ${partido.cancha?.zona ?? "-"}</p>
-                <p><strong>Fecha:</strong> ${partido.fecha}</p>
-                <p><strong>Hora:</strong> ${partido.hora || partido.horaInicio}</p>
-                <p><strong>Jugadores inscritos:</strong> ${(partido.jugadores?.length ?? partido.jugadoresInscriptos ?? 0)}</p>
-                <p><strong>Faltan:</strong> ${faltantes} jugadores</p>
-            `;
+            <h5>${cancha.nombre || "Cancha no especificada"}</h5>
+            <p><strong>Zona:</strong> ${cancha.zona || "-"}</p>
+            <p><strong>Fecha:</strong> ${partido.fecha}</p>
+            <p><strong>Hora:</strong> ${partido.hora || partido.horaInicio || "-"}</p>
+            <p><strong>Jugadores inscriptos:</strong> ${jugadores.length}</p>
+            <p><strong>Faltan:</strong> ${faltantes} jugadores</p>
+        `;
 
             if (faltantes > 0) {
                 const boton = document.createElement("button");
                 boton.textContent = "Inscribirme";
                 boton.classList.add("btn", "btn-danger", "mt-2");
-
+                console.log("Inscribiendo con token:", token);
                 boton.onclick = async () => {
-                    const usuarioId = 1; // ⚠️ Reemplazá esto cuando tengas el usuario logueado
-
                     try {
-                        const response = await fetch(`http://localhost:8080/partidos/${partido.id}/inscribirse/${usuarioId}`, {
-                            method: "POST"
+                        const response = await fetch(`http://localhost:8080/partidos/${partido.id}/inscribirse`, {
+                            method: "POST",
+                            headers: {
+                                "Authorization": "Bearer " + token,
+                                "Content-Type": "application/json"
+                            }
                         });
 
                         if (response.ok) {
@@ -174,8 +155,8 @@
                             const mensaje = await response.text();
                             alert("Error al inscribirse: " + mensaje);
                         }
-                    } catch (e) {
-                        alert("Error en la inscripción: " + e.message);
+                    } catch (error) {
+                        alert("Error en la inscripción: " + error.message);
                     }
                 };
 

@@ -16,7 +16,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -94,16 +96,19 @@ public class PartidoRestController {
         return "listarPartidosAbiertos";
     }
 
-
-    //hola
     // Inscribirse a partido
-    @PostMapping("/{partidoId}/inscribirse/{usuarioId}")
+    @PostMapping("/{partidoId}/inscribirse")
     @Operation(summary = "Inscribirse a un partido abierto")
     public ResponseEntity<String> inscribirse(
             @PathVariable Long partidoId,
-            @PathVariable Long usuarioId) {
+            Authentication auth) {
 
-        Optional<User> userOpt = userRepository.findById(usuarioId);
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("No autenticado");
+        }
+
+        // Usamos el username/email del userDetails
+        Optional<User> userOpt = userRepository.findByEmail(userDetails.username());
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado");
         }
