@@ -46,7 +46,6 @@ public class PartidoRestController {
     ) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String username = auth.getName();
-        System.out.println("Usuario autenticado: " + username);
 
         Optional<User> userOpt = userRepository.findByEmail(username);
         if (userOpt.isEmpty()) {
@@ -76,7 +75,6 @@ public class PartidoRestController {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         JwtUserDetails userDetails = (JwtUserDetails) auth.getPrincipal();
         String email = userDetails.username();
-        System.out.println("Email extraído: " + email);
 
         Optional<User> userOpt = userRepository.findByEmail(email);
         if (userOpt.isEmpty()) {
@@ -84,13 +82,6 @@ public class PartidoRestController {
         }
 
         User organizador = userOpt.get();
-        System.out.println("hola");
-        System.out.println("canchaId: " + requestDTO.canchaId());
-        System.out.println("fecha: " + requestDTO.fecha());
-        System.out.println("horaInicio: " + requestDTO.horaInicio());
-        System.out.println("minJugadores: " + requestDTO.minJugadores());
-        System.out.println("maxJugadores: " + requestDTO.maxJugadores());
-        System.out.println("organizadorId: " + organizador.getId());
         CrearPartidoRequestDTO dtoConOrganizador = new CrearPartidoRequestDTO(
                 requestDTO.canchaId(),
                 requestDTO.fecha(),
@@ -113,7 +104,6 @@ public class PartidoRestController {
             @PathVariable Long usuarioId) {
 
         Optional<User> userOpt = userRepository.findById(usuarioId);
-        System.out.println("Usuario autenticado3: " + userOpt);
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado");
         }
