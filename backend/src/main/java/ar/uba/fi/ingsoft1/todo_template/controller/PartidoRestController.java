@@ -1,0 +1,125 @@
+package ar.uba.fi.ingsoft1.todo_template.controller;
+
+import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoResponseDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
+import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
+import ar.uba.fi.ingsoft1.todo_template.Model.User;
+import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
+import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/partidos")
+@Tag(name = "3 - Partidos")
+public class PartidoRestController {
+
+    private final PartidoService partidoService;
+    private final UserRepository userRepository;
+
+    @Autowired
+    public PartidoRestController(PartidoService partidoService, UserRepository userRepository) {
+        this.partidoService = partidoService;
+        this.userRepository = userRepository;
+    }
+
+    // Crear partido desde JSON
+    @PostMapping(value = "/crear", produces = "application/json")
+    @Operation(summary = "Crear una reserva de partido abierto")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<PartidoResponseDTO> crearReserva(
+            @Valid @RequestBody CrearPartidoRequestDTO partidoRequestDTO
+    ) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = auth.getName();
+
+        Optional<User> userOpt = userRepository.findByUsername(username);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        User organizador = userOpt.get();
+
+        CrearPartidoRequestDTO dtoConOrganizador = new CrearPartidoRequestDTO(
+                partidoRequestDTO.canchaId(),
+                partidoRequestDTO.fecha(),
+                partidoRequestDTO.horaInicio(),
+                partidoRequestDTO.minJugadores(),
+                partidoRequestDTO.maxJugadores(),
+                organizador.getId()
+        );
+
+        return partidoService.crearReserva(dtoConOrganizador)
+                .map(partido -> ResponseEntity.status(HttpStatus.CREATED).body(new PartidoResponseDTO(partido)))
+                .orElse(ResponseEntity.status(HttpStatus.BAD_REQUEST).build());
+    }
+
+    // Crear partido desde formulario (x-www-form-urlencoded)
+    @PostMapping(value = "/crear", consumes = "application/x-www-form-urlencoded")
+    public String crearPartidoDesdeFormulario(@Valid CrearPartidoRequestDTO requestDTO) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String username = auth.getName();
+        Optional<User> userOpt = userRepository.findByUsername(username);
+
+        if (userOpt.isEmpty()) {
+            return "redirect:/login";
+        }
+
+        User organizador = userOpt.get();
+
+        CrearPartidoRequestDTO dtoConOrganizador = new CrearPartidoRequestDTO(
+                requestDTO.canchaId(),
+                requestDTO.fecha(),
+                requestDTO.horaInicio(),
+                requestDTO.minJugadores(),
+                requestDTO.maxJugadores(),
+                organizador.getId()
+        );
+
+        partidoService.crearReserva(dtoConOrganizador);
+        return "redirect:/partidos/lista";
+    }
+
+    // Inscribirse a partido
+    @PostMapping("/{partidoId}/inscribirse/{usuarioId}")
+    @Operation(summary = "Inscribirse a un partido abierto")
+    public ResponseEntity<String> inscribirse(
+            @PathVariable Long partidoId,
+            @PathVariable Long usuarioId) {
+
+        Optional<User> userOpt = userRepository.findById(usuarioId);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado");
+        }
+
+        boolean resultado = partidoService.inscribirseAPartido(partidoId, userOpt.get());
+
+        if (resultado) {
+            return ResponseEntity.ok("Inscripción exitosa");
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("No se pudo inscribir al usuario");
+        }
+    }
+
+    // Obtener partidos abiertos como JSON (para JS)
+    @GetMapping("/abiertos")
+    public List<PartidoAbiertoDTO> obtenerPartidosAbiertos() {
+        return partidoService.obtenerPartidosConCupoDisponible()
+                .stream()
+                .map(PartidoAbiertoDTO::new)
+                .collect(Collectors.toList());
+    }
+}
