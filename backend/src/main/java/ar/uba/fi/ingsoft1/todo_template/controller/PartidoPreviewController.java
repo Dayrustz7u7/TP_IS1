@@ -61,6 +61,7 @@ public class PartidoPreviewController {
 
         model.addAttribute("partido", dto);
         model.addAttribute("canchaNombre", cancha.getNombre());
+        model.addAttribute("fecha", partido.getFecha().toString());
         model.addAttribute("zona", cancha.getZona());
         model.addAttribute("horaInicio", partido.getHoraInicio());
         model.addAttribute("canchaId", cancha.getId());
@@ -72,7 +73,10 @@ public class PartidoPreviewController {
     @GetMapping("/listar_abiertos")
     public String mostrarPartidosAbiertos(Model model) {
         List<Partido> partidos = partidoService.obtenerPartidosConCupoDisponible();
-        System.out.println("Partidos abiertos encontrados: " + partidos.size());
+        for (Partido partido : partidos) {
+            System.out.println(partido.getCancha().getNombre());
+        }
+        System.out.println("Partidos abiertos: " + partidos);
         model.addAttribute("partidos", partidos);
         return "listarPartidosAbiertos";
     }

@@ -391,7 +391,8 @@
         const fecha = $('#reservaFecha').text();
         const hora = $('#reservaHora').text();
         const canchaId = window.location.pathname.split('/').pop();
-
+        console.log('Fecha a enviar:', fecha);
+        console.log('Hora a enviar:', hora);
         // Redirigir al formulario de reserva (puede ser una nueva vista o modal)
         window.location.href = `/partidos/crear?canchaId=${canchaId}&fecha=${fecha}&hora=${hora}`;
     }

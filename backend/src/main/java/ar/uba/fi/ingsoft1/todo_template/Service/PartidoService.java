@@ -106,7 +106,7 @@ public class PartidoService {
 
         return true;
     }
-
+    @Transactional
     public List<Partido> obtenerPartidosConCupoDisponible() {
         return partidoRepository.findAll()
                 .stream()
