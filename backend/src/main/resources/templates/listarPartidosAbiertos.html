@@ -106,7 +106,7 @@
         mostrarPartidos(todosLosPartidos);
     }
 
-    async function mostrarPartidos(partidos) {
+    function mostrarPartidos(partidos) {
         const container = document.getElementById("partidos-container");
         container.innerHTML = "";
 
@@ -116,28 +116,24 @@
         }
 
         partidos.forEach(partido => {
-            const cancha = partido.cancha || {};
-            const jugadores = partido.jugadores || partido.jugadoresInscriptos || [];
-            const maxJugadores = partido.maxJugadores ?? partido.maxCantidadJugadores ?? 0;
-            const faltantes = maxJugadores - jugadores.length;
-
+            console.log("Partido recibido:", partido);
+            const inscriptos = partido.jugadoresInscriptos ?? partido.jugadores?.length ?? 0;
+            const faltantes = (partido.maxJugadores ?? partido.maxCantidadJugadores) - inscriptos;
             const div = document.createElement("div");
             div.className = "partido-card";
-
             div.innerHTML = `
-            <h5>${cancha.nombre || "Cancha no especificada"}</h5>
-            <p><strong>Zona:</strong> ${cancha.zona || "-"}</p>
-            <p><strong>Fecha:</strong> ${partido.fecha}</p>
-            <p><strong>Hora:</strong> ${partido.hora || partido.horaInicio || "-"}</p>
-            <p><strong>Jugadores inscriptos:</strong> ${jugadores.length}</p>
-            <p><strong>Faltan:</strong> ${faltantes} jugadores</p>
-        `;
+                <h5>${partido.canchaNombre || "Cancha no especificada"}</h5>
+                <p><strong>Zona:</strong> ${partido.zona ?? "-"}</p>
+                <p><strong>Fecha:</strong> ${partido.fecha}</p>
+                <p><strong>Hora:</strong> ${partido.hora || partido.horaInicio}</p>
+                <p><strong>Jugadores inscritos:</strong> ${inscriptos}</p>
+                <p><strong>Faltan:</strong> ${faltantes} jugadores</p>
+            `;
 
             if (faltantes > 0) {
                 const boton = document.createElement("button");
                 boton.textContent = "Inscribirme";
                 boton.classList.add("btn", "btn-danger", "mt-2");
-                console.log("Inscribiendo con token:", token);
                 boton.onclick = async () => {
                     try {
                         const response = await fetch(`http://localhost:8080/partidos/${partido.id}/inscribirse`, {
