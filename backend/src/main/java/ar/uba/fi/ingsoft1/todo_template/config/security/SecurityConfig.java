@@ -1,6 +1,5 @@
 package ar.uba.fi.ingsoft1.todo_template.config.security;
 
-import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,8 +9,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -25,7 +22,7 @@ import java.util.List;
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions","/register","/verify","/users/verify","/login","/users/login", "/partidos/abiertos","/","/password/**","/password-recovery","/canchas","/canchas/**","/canchaForm","/me", "/equipos"};
+    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions","/register","/verify","/users/verify","/login","/users/login", "/partidos/abiertos", "/partidos/buscar_abiertos", "/partidos/listar_abiertos","/","/password/**","/password-recovery","/canchas","/canchas/**","/canchaForm","/me","/admin/canchas","/canchas/admin/my-canchas", "/partidos/crear"};
 
     private final JwtAuthFilter authFilter;
 
@@ -40,12 +37,6 @@ public class SecurityConfig {
     }
 
     @Bean
-    public UserDetailsService userDetailsService(UserRepository userRepository) {
-        return username -> userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
-    }
-
-    @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
@@ -57,6 +48,7 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                        .requestMatchers("/partidos/*/inscribirse/*").authenticated()
                         .requestMatchers("/users/me").authenticated()
                         .anyRequest().authenticated())
                 .sessionManagement(sessionManager -> sessionManager

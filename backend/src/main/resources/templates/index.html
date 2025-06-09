@@ -17,7 +17,6 @@
 		<article class="box post post-excerpt">
 			<header>
 				<h2><a href="#">Bienvenido a Golazo!</a></h2>
-				<p>A free, fully responsive HTML5 site template by HTML5 UP</p>
 			</header>
 			<div class="info">
 				<span class="date"><span class="month">Jul<span>y</span></span> <span class="day">14</span><span class="year">, 2014</span></span>
@@ -93,6 +92,7 @@
 		<ul>
 			<li class="current"><a href="#">Latest Post</a></li>
 			<li><a href="/canchas">Canchas</a></li>
+			<li><a href="/partidos/listar_abiertos">Partidos Abiertos</a></li>
 			<li><a href="#">Nosotros</a></li>
 			<li><a href="#">Torneos</a></li>
 			<li><a href="/login" id="loginLink">Iniciar sesión</a></li>
@@ -216,15 +216,14 @@
 <script>
 	$(document).ready(function() {
 		const token = localStorage.getItem("accessToken");
-		console.log("Token:", token);
+
+		// Mostrar / ocultar links
 		if(token) {
-			console.log("Usuario logueado");
 			$('#loginLink').hide();
 			$('#registerLink').hide();
 			$('#profileLink').show();
 			$('#logoutLink').show();
 		} else {
-			console.log("Usuario NO logueado");
 			$('#loginLink').show();
 			$('#registerLink').show();
 			$('#profileLink').hide();
