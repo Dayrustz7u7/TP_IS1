@@ -1,5 +1,5 @@
 <!DOCTYPE HTML>
-<html>
+<html lang="es">
 <head>
     <title>Crear Equipo - Golazo</title>
     <meta charset="utf-8" />
@@ -53,7 +53,7 @@
                     <input type="text" id="nombreEquipo" name="nombre" required>
 
                     <h4>Miembros</h4>
-                    <input type="text" id="nuevoMiembro" placeholder="Nombre de usuario">
+                    <label for="nuevoMiembro"></label><input type="text" id="nuevoMiembro" placeholder="Nombre de usuario">
                     <button type="button" id="agregarMiembroBtn">Agregar miembro</button>
 
                     <ul id="listaMiembros"></ul>
@@ -81,6 +81,36 @@
     </div>
 </div>
 <script>
+    const token = localStorage.getItem("accessToken");
+
+    if (!token) {
+        alert("Debes iniciar sesión para crear un equipo.");
+        window.location.href = "/login";
+    }
+
+    fetch("/users/me", {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + token
+        }
+    })
+        .then(res => {
+            if (!res.ok) throw new Error("No autorizado");
+            return res.json();
+        })
+        .then(user => {
+            if (!user.email) {
+                throw new Error("Usuario inválido (sin email)");
+            }
+            console.log("Usuario logueado con email:", user.email);
+            // Podés usar user.email si querés mostrarlo o enviarlo con el equipo
+        })
+        .catch(err => {
+            alert("Sesión inválida o expirada. Serás redirigido al login.");
+            localStorage.removeItem("accessToken");
+            window.location.href = "/login";
+        });
+
     MAX_JUGADORES = 5;
     let miembros = [];
 
