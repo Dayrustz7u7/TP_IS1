@@ -5,6 +5,7 @@ import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
+import ar.uba.fi.ingsoft1.todo_template.Service.HorarioService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -17,8 +18,10 @@ import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.CanchaEditException;
 import jakarta.validation.Valid;
 
+import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
@@ -31,6 +34,9 @@ public class CanchaRestController {
 
     @Autowired
     private CanchaRepository canchaRepository;
+
+    @Autowired
+    private HorarioService horarioService;
 
     @GetMapping(produces = "application/json")
     @Operation(summary = "Obtener listado de canchas con filtros")
@@ -57,12 +63,19 @@ public class CanchaRestController {
     @GetMapping(value = "/{id}/horarios", produces = "application/json")
     @Operation(summary = "Obtener horarios disponibles de una cancha")
     public ResponseEntity<List<String>> obtenerHorariosDisponibles(@PathVariable Long id) {
-        List<String> horarios = Arrays.asList(
-                "08:00", "09:00", "10:00", "11:00",
-                "14:00", "15:00", "16:00", "17:00",
-                "18:00", "19:00", "20:00", "21:00"
-        );
+        Optional<Cancha> canchaOpt = canchaRepository.findById(id);
+        if (canchaOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        Cancha cancha = canchaOpt.get();
+
+        LocalTime inicio = cancha.getHoraApertura();
+        LocalTime fin = cancha.getHoraCierre();
+
+        List<String> horarios = horarioService.generarHorariosDisponibles(inicio, fin);
+        System.out.println("Los horarios son: " + horarios);
         return ResponseEntity.ok(horarios);
+
     }
 
     @GetMapping(value = "/admin/my-canchas", produces = "application/json")

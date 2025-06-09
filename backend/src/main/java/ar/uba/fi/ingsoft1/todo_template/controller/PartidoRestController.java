@@ -60,6 +60,7 @@ public class PartidoRestController {
                 partidoRequestDTO.canchaId(),
                 partidoRequestDTO.fecha(),
                 partidoRequestDTO.horaInicio(),
+                partidoRequestDTO.horaFin(),
                 partidoRequestDTO.minJugadores(),
                 partidoRequestDTO.maxJugadores(),
                 organizador.getId()
@@ -88,6 +89,7 @@ public class PartidoRestController {
                 requestDTO.canchaId(),
                 requestDTO.fecha(),
                 requestDTO.horaInicio(),
+                requestDTO.horaFin(),
                 requestDTO.minJugadores(),
                 requestDTO.maxJugadores(),
                 organizador.getId()

@@ -60,89 +60,150 @@
 
         <hr />
 
-        <h5 class="text-center mb-3 text-danger fw-semibold">Historial de Partidos</h5>
+        <div class="d-flex justify-content-center gap-3 mb-3">
+            <button id="btnVerPartidos" class="btn btn-outline-danger">Ver Partidos</button>
+            <button id="btnVerReservas" class="btn btn-outline-secondary">Ver Reservas</button>
+        </div>
+
+        <h5 class="text-center mb-3 text-danger fw-semibold">Historial</h5>
         <ul class="list-group" id="matchesHistory">
             <li class="list-group-item text-center text-muted">Cargando...</li>
         </ul>
+
     </div>
 
 </div>
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-    $('#backButton').click(() => {
-        window.location.href = "/";
-    });
-
     const token = localStorage.getItem("accessToken");
 
+    // Redirige si no hay token (no logueado)
     if (!token) {
         alert("Debes iniciar sesión primero");
         window.location.href = "/login";
     }
 
-    fetch("/users/me", {
-        method: "GET",
-        headers: {
-            "Authorization": "Bearer " + token
-        }
-    })
-        .then(response => {
-            if (!response.ok) throw new Error("No autorizado");
-            return response.json();
-        })
-        .then(userProfile => {
-            $('#profileUsername').text(userProfile.username);
-            $('#profileEmail').text(userProfile.email);
-            $('#profileSurname').text(userProfile.surname);
-            $('#profileGenre').text(userProfile.genre);
-            $('#profileZone').text(userProfile.zone);
-            $('#profileAge').text(userProfile.age);
+    // Botón de volver al inicio
+    $('#backButton').click(() => {
+        window.location.href = "/";
+    });
 
-            // Verificación imagen
-            const testImage = new Image();
-            testImage.onload = function () {
-                $('#profilePicture').attr('src', userProfile.picture);
-            };
-            testImage.onerror = function () {
-                $('#profilePicture').attr('src', 'https://via.placeholder.com/130');
-            };
-            testImage.src = userProfile.picture;
-
-            // Ahora hacer fetch para traer los partidos del usuario
-            return fetch("/users/me/matches", {
-                method: "GET",
-                headers: {
-                    "Authorization": "Bearer " + token
-                }
-            });
-        })
-        .then(response => {
-            if (!response.ok) throw new Error("No autorizado para partidos");
-            return response.json();
-        })
-        .then(matches => {
-            $('#matchesHistory').empty();
-            if (matches.length === 0) {
-                $('#matchesHistory').append('<li class="list-group-item text-center text-muted">No hay partidos aún.</li>');
-            } else {
-                matches.forEach(match => {
-                    $('#matchesHistory').append(
-                        `<li class="list-group-item">
-                    Partido en <strong>${match.zona}</strong> el <strong>${match.fecha}</strong> de ${match.horaInicio} a ${match.horaFin}.
-                    (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
-                </li>`
-                    );
-                });
+    // Cargar perfil del usuario
+    function cargarPerfil() {
+        fetch("/users/me", {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token
             }
         })
-        .catch(error => {
-            console.error("Error:", error);
-            alert("No se pudo cargar el perfil o partidos. Serás redirigido al login.");
-            localStorage.removeItem("accessToken");
-            window.location.href = "/login";
-        });
+            .then(response => {
+                if (!response.ok) throw new Error("No autorizado");
+                return response.json();
+            })
+            .then(user => {
+                $('#profileUsername').text(user.username);
+                $('#profileEmail').text(user.email);
+                $('#profileSurname').text(user.surname);
+                $('#profileGenre').text(user.genre);
+                $('#profileZone').text(user.zone);
+                $('#profileAge').text(user.age);
+
+                // Intentar cargar imagen de perfil, fallback si falla
+                const img = new Image();
+                img.onload = () => $('#profilePicture').attr('src', user.picture);
+                img.onerror = () => $('#profilePicture').attr('src', 'https://via.placeholder.com/130');
+                img.src = user.picture;
+
+                // Cargar partidos por defecto
+                cargarPartidos();
+            })
+            .catch(error => {
+                console.error("Error cargando perfil:", error);
+                alert("No se pudo cargar el perfil. Serás redirigido al login.");
+                localStorage.removeItem("accessToken");
+                window.location.href = "/login";
+            });
+    }
+
+    // Cargar historial de partidos
+    function cargarPartidos() {
+        fetch("/users/me/matches", {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        })
+            .then(response => {
+                if (!response.ok) throw new Error("Error al obtener partidos");
+                return response.json();
+            })
+            .then(matches => {
+                $('#matchesHistory').empty();
+                if (matches.length === 0) {
+                    $('#matchesHistory').append('<li class="list-group-item text-center text-muted">No hay partidos aún.</li>');
+                } else {
+                    matches.forEach(match => {
+                        $('#matchesHistory').append(`
+                        <li class="list-group-item">
+                            Partido en <strong>${match.zona}</strong> el <strong>${match.fecha}</strong>
+                            de ${match.horaInicio} a ${match.horaFin}.
+                            (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
+                        </li>
+                    `);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error("Error al cargar partidos:", error);
+                alert("No se pudieron cargar los partidos.");
+            });
+    }
+
+    // Cargar historial de reservas
+    function cargarReservas() {
+        fetch("/users/me/reservas", {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        })
+            .then(response => {
+                if (!response.ok) throw new Error("Error al obtener reservas");
+                return response.json();
+            })
+            .then(reservas => {
+                $('#matchesHistory').empty();
+                if (reservas.length === 0) {
+                    $('#matchesHistory').append('<li class="list-group-item text-center text-muted">No hay reservas aún.</li>');
+                } else {
+                    reservas.forEach(r => {
+                        $('#matchesHistory').append(`
+                        <li class="list-group-item">
+                            Reserva en <strong>${r.zona}</strong> el <strong>${r.fecha}</strong>
+                            de ${r.horaInicio} a ${r.horaFin}.
+                            Modalidad: <strong>${r.modalidad}</strong>
+                        </li>
+                    `);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error("Error al cargar reservas:", error);
+                alert("No se pudieron cargar las reservas.");
+            });
+    }
+
+    // Eventos de botones
+    $('#btnVerPartidos').click(cargarPartidos);
+    $('#btnVerReservas').click(cargarReservas);
+
+    // Ejecutar todo cuando carga la página
+    $(document).ready(() => {
+        cargarPerfil();
+    });
 </script>
+
 
 </body>
 </html>
