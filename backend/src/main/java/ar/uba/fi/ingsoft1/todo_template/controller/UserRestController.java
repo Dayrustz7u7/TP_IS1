@@ -1,18 +1,17 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
-import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.UserCreateDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.UserLoginDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.UserProfileDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.*;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
+import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
 import ar.uba.fi.ingsoft1.todo_template.Service.UserService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.todo_template.DTO.EquipoDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -37,18 +36,21 @@ public class UserRestController {
     private final VerificationTokenRepository verificationTokenRepository;
     private final UserRepository userRepository;
     private final PartidoRepository partidoRepository;
+    private final EquipoRepository equipoRepository;
 
     @Autowired
     public UserRestController(
             UserService userService,
             VerificationTokenRepository verificationTokenRepository,
             UserRepository userRepository,
-            PartidoRepository partidoRepository
+            PartidoRepository partidoRepository,
+            EquipoRepository equipoRepository
     ) {
         this.userService = userService;
         this.verificationTokenRepository = verificationTokenRepository;
         this.userRepository = userRepository;
         this.partidoRepository = partidoRepository;
+        this.equipoRepository = equipoRepository;
     }
 
     @PostMapping(produces = "application/json")
@@ -157,5 +159,20 @@ public class UserRestController {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
+    @GetMapping("/me/equipos")
+    public ResponseEntity<List<EquipoDTO>> getMisEquipos(Authentication auth) {
+        System.out.println("auth equipos = " + auth); // Verificación
+        if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
+            System.out.println("Entre IF\n");
+            String email = userDetails.username();
+            return userRepository.findByEmail(email)
+                    .map(user -> equipoRepository.findByMiembro(user).stream()
+                            .map(EquipoDTO::new)
+                            .toList())
+                    .map(ResponseEntity::ok)
+                    .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
 }
 

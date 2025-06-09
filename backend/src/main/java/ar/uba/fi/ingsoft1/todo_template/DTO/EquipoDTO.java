@@ -9,11 +9,13 @@ import java.util.stream.Collectors;
 public class EquipoDTO {
     private String nombre;
     private List<String> miembrosUsernames;
+    private Long id;
 
     public EquipoDTO() {}
 
-    public void EquipoDTOCreate(Equipo equipo) {
+    public EquipoDTO(Equipo equipo) {
         this.nombre = equipo.getNombre();
+        this.id = equipo.getId();
         if (equipo.getMiembros() != null) {
             this.miembrosUsernames = equipo.getMiembros().stream()
                     .map(User::getUsername)
@@ -25,6 +27,8 @@ public class EquipoDTO {
     public void setNombre(String nombre) {this.nombre = nombre;}
     public List<String> getMiembrosUsernames() {return miembrosUsernames;}
     public void setMiembrosUsernames(List<String> miembrosUsernames) {this.miembrosUsernames = miembrosUsernames;}
+    public void setId(Long id) {this.id = id;}
+    public Long getId() {return id;}
 }
 
 
