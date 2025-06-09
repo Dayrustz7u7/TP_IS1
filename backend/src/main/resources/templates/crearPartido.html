@@ -70,6 +70,13 @@
       <input type="time" id="horaInicio" name="horaInicio" class="form-control" th:value="${horaInicio}" readonly />
     </div>
 
+    <!-- Hora Fin (no editable) -->
+    <div class="mb-3">
+      <label for="horaFin" class="form-label">Hora de Fin</label>
+      <input type="time" id="horaFin" name="horaFin" class="form-control" th:value="${horaFin}" readonly />
+    </div>
+
+
     <!-- Mínimo Jugadores (editable) -->
     <div class="mb-3">
       <label for="minJugadores" class="form-label">Cantidad Mínima de Jugadores</label>
@@ -115,8 +122,13 @@
       if (response.ok) {
         window.location.href = "/partidos/listar_abiertos";
       } else {
-        alert("Error al crear el partido");
+        response.text().then(text => {
+          console.error("Error response body:", text);
+          alert("Error al crear el partido");
+        });
       }
+    }).catch(error => {
+      console.error("Fetch failed:", error);
     });
   });
 </script>

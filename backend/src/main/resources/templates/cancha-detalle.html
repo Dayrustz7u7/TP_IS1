@@ -330,7 +330,7 @@
         if (!fecha) return;
 
         $.ajax({
-            url: `/canchas/${canchaId}/horarios`,
+            url: `/canchas/${canchaId}/horarios?fecha=${fecha}`, // <--- PASAR LA FECHA
             method: 'GET',
             dataType: 'json',
             success: function(horarios) {
@@ -387,14 +387,25 @@
 
     function continuarConReserva() {
         const fecha = $('#reservaFecha').text();
-        const hora = $('#reservaHora').text();
+        const hora = $('#reservaHora').text(); // formato HH:mm
         const canchaId = window.location.pathname.split('/').pop();
-        console.log('Fecha a enviar:', fecha);
-        console.log('Hora a enviar:', hora);
-        // Redirigir al formulario de reserva (puede ser una nueva vista o modal)
-        window.location.href = `/partidos/crear?canchaId=${canchaId}&fecha=${fecha}&hora=${hora}`;
-    }
 
+        const [horas, minutos] = hora.split(':').map(Number);
+        let horaFinHoras = horas + 1;
+        let horaFinMinutos = minutos;
+
+        if (horaFinHoras >= 24) {
+            horaFinHoras = 0;
+        }
+
+        const horaFin = `${horaFinHoras.toString().padStart(2, '0')}:${horaFinMinutos.toString().padStart(2, '0')}`;
+
+        console.log('Fecha a enviar:', fecha);
+        console.log('Hora inicio:', hora);
+        console.log('Hora fin:', horaFin);
+
+        window.location.href = `/partidos/crear?canchaId=${canchaId}&fecha=${fecha}&horaInicio=${hora}&horaFin=${horaFin}`;
+    }
 
     // Manejo del formulario de comentarios
     $('#comentarioForm').on('submit', function(e) {

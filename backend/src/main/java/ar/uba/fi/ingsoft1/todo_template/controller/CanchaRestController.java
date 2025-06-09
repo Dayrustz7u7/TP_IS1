@@ -3,13 +3,16 @@ package ar.uba.fi.ingsoft1.todo_template.controller;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaAdminDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
+import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
 import ar.uba.fi.ingsoft1.todo_template.Service.HorarioService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +21,7 @@ import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.CanchaEditException;
 import jakarta.validation.Valid;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
@@ -37,6 +41,9 @@ public class CanchaRestController {
 
     @Autowired
     private HorarioService horarioService;
+
+    @Autowired
+    private PartidoRepository partidoRepository;
 
     @GetMapping(produces = "application/json")
     @Operation(summary = "Obtener listado de canchas con filtros")
@@ -62,21 +69,36 @@ public class CanchaRestController {
 
     @GetMapping(value = "/{id}/horarios", produces = "application/json")
     @Operation(summary = "Obtener horarios disponibles de una cancha")
-    public ResponseEntity<List<String>> obtenerHorariosDisponibles(@PathVariable Long id) {
+    public ResponseEntity<List<String>> obtenerHorariosDisponibles(
+            @PathVariable Long id,
+            @RequestParam("fecha") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
+
         Optional<Cancha> canchaOpt = canchaRepository.findById(id);
         if (canchaOpt.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
+
         Cancha cancha = canchaOpt.get();
 
-        LocalTime inicio = cancha.getHoraApertura();
-        LocalTime fin = cancha.getHoraCierre();
+        // 1. Horarios posibles
+        List<String> todosHorarios = horarioService.generarHorariosDisponibles(cancha.getHoraApertura(), cancha.getHoraCierre());
 
-        List<String> horarios = horarioService.generarHorariosDisponibles(inicio, fin);
-        System.out.println("Los horarios son: " + horarios);
-        return ResponseEntity.ok(horarios);
+        // 2. Buscar partidos para esa cancha y fecha
+        List<Partido> partidosDelDia = partidoRepository.findByCanchaAndFecha(cancha, fecha);
 
+        // 3. Convertir los partidos en horarios ocupados
+        List<String> horariosOcupados = partidosDelDia.stream()
+                .map(partido -> partido.getHoraInicio().toString())
+                .toList();
+
+        // 4. Filtrar los horarios disponibles
+        List<String> horariosDisponibles = todosHorarios.stream()
+                .filter(horario -> !horariosOcupados.contains(horario))
+                .toList();
+
+        return ResponseEntity.ok(horariosDisponibles);
     }
+
 
     @GetMapping(value = "/admin/my-canchas", produces = "application/json")
     @Operation(summary = "Get admin canchas for management panel")
