@@ -20,7 +20,7 @@
             width: 130px;
             height: 130px;
             object-fit: cover;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
         .profile-info p {
             font-size: 1.05rem;
@@ -30,8 +30,7 @@
             margin-right: 8px;
         }
         #backButton {
-            margin-top: 20px;
-            margin-bottom: 10px;
+            margin: 20px 0 10px;
         }
         #matchesHistory li {
             font-size: 0.95rem;
@@ -41,12 +40,11 @@
 <body>
 
 <div class="container">
-
     <button id="backButton" class="btn btn-outline-danger">&larr; Volver al inicio</button>
 
     <div class="card shadow profile-card p-4 bg-white">
         <div class="text-center mb-4">
-            <img id="profilePicture" src="https://via.placeholder.com/130" alt="Foto de perfil" class="rounded-circle profile-picture" />
+            <img id="profilePicture" src="https://via.placeholder.com/130" alt="Foto de perfil del usuario" class="rounded-circle profile-picture" />
             <h3 id="profileUsername" class="mt-3 mb-1 fw-bold">Nombre de Usuario</h3>
             <p id="profileEmail" class="text-muted fst-italic">Correo Electrónico</p>
         </div>
@@ -69,37 +67,26 @@
         <ul class="list-group" id="matchesHistory">
             <li class="list-group-item text-center text-muted">Cargando...</li>
         </ul>
-
     </div>
-
 </div>
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
     const token = localStorage.getItem("accessToken");
+    const headers = { "Authorization": "Bearer " + token };
 
-    // Redirige si no hay token (no logueado)
     if (!token) {
         alert("Debes iniciar sesión primero");
         window.location.href = "/login";
     }
 
-    // Botón de volver al inicio
-    $('#backButton').click(() => {
-        window.location.href = "/";
-    });
+    $('#backButton').click(() => window.location.href = "/");
 
-    // Cargar perfil del usuario
     function cargarPerfil() {
-        fetch("/users/me", {
-            method: "GET",
-            headers: {
-                "Authorization": "Bearer " + token
-            }
-        })
-            .then(response => {
-                if (!response.ok) throw new Error("No autorizado");
-                return response.json();
+        fetch("/users/me", { headers })
+            .then(res => {
+                if (!res.ok) throw new Error("No autorizado");
+                return res.json();
             })
             .then(user => {
                 $('#profileUsername').text(user.username);
@@ -109,13 +96,11 @@
                 $('#profileZone').text(user.zone);
                 $('#profileAge').text(user.age);
 
-                // Intentar cargar imagen de perfil, fallback si falla
                 const img = new Image();
                 img.onload = () => $('#profilePicture').attr('src', user.picture);
                 img.onerror = () => $('#profilePicture').attr('src', 'https://via.placeholder.com/130');
                 img.src = user.picture;
 
-                // Cargar partidos por defecto
                 cargarPartidos();
             })
             .catch(error => {
@@ -126,33 +111,26 @@
             });
     }
 
-    // Cargar historial de partidos
     function cargarPartidos() {
-        fetch("/users/me/matches", {
-            method: "GET",
-            headers: {
-                "Authorization": "Bearer " + token
-            }
-        })
-            .then(response => {
-                if (!response.ok) throw new Error("Error al obtener partidos");
-                return response.json();
+        fetch("/users/me/matches", { headers })
+            .then(res => {
+                if (!res.ok) throw new Error("Error al obtener partidos");
+                return res.json();
             })
             .then(matches => {
                 $('#matchesHistory').empty();
                 if (matches.length === 0) {
                     $('#matchesHistory').append('<li class="list-group-item text-center text-muted">No hay partidos aún.</li>');
-                } else {
-                    matches.forEach(match => {
-                        $('#matchesHistory').append(`
+                    return;
+                }
+                matches.forEach(match => {
+                    $('#matchesHistory').append(`
                         <li class="list-group-item">
                             Partido en <strong>${match.zona}</strong> el <strong>${match.fecha}</strong>
                             de ${match.horaInicio} a ${match.horaFin}.
                             (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
-                        </li>
-                    `);
-                    });
-                }
+                        </li>`);
+                });
             })
             .catch(error => {
                 console.error("Error al cargar partidos:", error);
@@ -160,33 +138,25 @@
             });
     }
 
-    // Cargar historial de reservas
     function cargarReservas() {
-        fetch("/users/me/reservas", {
-            method: "GET",
-            headers: {
-                "Authorization": "Bearer " + token
-            }
-        })
-            .then(response => {
-                if (!response.ok) throw new Error("Error al obtener reservas");
-                return response.json();
+        fetch("/users/me/reservas", { headers })
+            .then(res => {
+                if (!res.ok) throw new Error("Error al obtener reservas");
+                return res.json();
             })
             .then(reservas => {
                 $('#matchesHistory').empty();
                 if (reservas.length === 0) {
                     $('#matchesHistory').append('<li class="list-group-item text-center text-muted">No hay reservas aún.</li>');
-                } else {
-                    reservas.forEach(r => {
-                        $('#matchesHistory').append(`
+                    return;
+                }
+                reservas.forEach(r => {
+                    $('#matchesHistory').append(`
                         <li class="list-group-item">
                             Reserva en <strong>${r.zona}</strong> el <strong>${r.fecha}</strong>
-                            de ${r.horaInicio} a ${r.horaFin}.
-                            Modalidad: <strong>${r.modalidad}</strong>
-                        </li>
-                    `);
-                    });
-                }
+                            de ${r.horaInicio} a ${r.horaFin}. Modalidad: <strong>${r.modalidad}</strong>
+                        </li>`);
+                });
             })
             .catch(error => {
                 console.error("Error al cargar reservas:", error);
@@ -194,18 +164,14 @@
             });
     }
 
-    // Eventos de botones
     $('#btnVerPartidos').click(cargarPartidos);
     $('#btnVerReservas').click(cargarReservas);
 
-    // Ejecutar todo cuando carga la página
-    $(document).ready(() => {
-        cargarPerfil();
-    });
+    $(document).ready(cargarPerfil);
 </script>
-
 
 </body>
 </html>
+
 
 
