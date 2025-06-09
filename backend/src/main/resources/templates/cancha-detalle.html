@@ -345,23 +345,21 @@
     function mostrarHorarios(horarios) {
         let horariosHtml = '';
 
-        horarios.forEach(function(horario, index) {
-            // Simular algunos horarios como ocupados aleatoriamente
-            const ocupado = Math.random() < 0.3; // 30% de probabilidad de estar ocupado
-            const claseDisponibilidad = ocupado ? 'horario-ocupado' : 'horario-disponible';
-            const textoDisponibilidad = ocupado ? 'Ocupado' : 'Disponible';
-            const onclick = ocupado ? '' : `onclick="seleccionarHorario('${horario}')"`;
+        horarios.forEach(function(horario) {
+            const claseDisponibilidad = 'horario-disponible';
+            const textoDisponibilidad = 'Disponible';
+            const onclick = `onclick="seleccionarHorario('${horario}')"`; // todos están disponibles por ahora
 
             horariosHtml += `
-                <div class="col-md-3 col-sm-4 col-6 mb-3">
-                    <div class="card horario-card ${claseDisponibilidad}" ${onclick}>
-                        <div class="card-body text-center py-2">
-                            <h6 class="mb-1">${horario}</h6>
-                            <small class="text-muted">${textoDisponibilidad}</small>
-                        </div>
+            <div class="col-md-3 col-sm-4 col-6 mb-3">
+                <div class="card horario-card ${claseDisponibilidad}" ${onclick}>
+                    <div class="card-body text-center py-2">
+                        <h6---- class="mb-1">${horario}</h6---->
+                        <small class="text-muted">${textoDisponibilidad}</small>
                     </div>
                 </div>
-            `;
+            </div>
+        `;
         });
 
         $('#horariosContainer').html(horariosHtml);
