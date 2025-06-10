@@ -9,7 +9,6 @@ import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
 import java.util.List;
 
 @Service
@@ -38,7 +37,11 @@ public class EquipoService {
 
         Equipo equipo = new Equipo();
         equipo.setNombre(request.getNombre());
-        equipo.setMiembros(new HashSet<>(miembros));
+        equipo.setMiembros(miembros);
+        /*equipo.setLogo(request.getLogo());
+        equipo.setColorPrincipal(request.getColorPrincipal());
+        equipo.setColorSecundario(request.getColorSecundario());
+        equipo.setNivel(request.getNivel());*/
 
         return new EquipoDTOResponse(equipoRepository.save(equipo));
     }

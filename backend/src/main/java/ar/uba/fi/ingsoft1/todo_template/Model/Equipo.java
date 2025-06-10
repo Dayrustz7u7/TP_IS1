@@ -1,9 +1,7 @@
 package ar.uba.fi.ingsoft1.todo_template.Model;
 
 import jakarta.persistence.*;
-
-import java.util.HashSet;
-import java.util.Set;
+import java.util.List;
 
 @Entity
 public class Equipo {
@@ -21,7 +19,19 @@ public class Equipo {
             joinColumns = @JoinColumn(name = "equipo_id"),
             inverseJoinColumns = @JoinColumn(name = "user_id")
     )
-    private Set<User> miembros = new HashSet<>();
+    private List<User> miembros;
+/*
+    @Column
+    private String logo;
+
+    @Column
+    private String colorPrincipal;
+
+    @Column
+    private String colorSecundario;
+
+    @Column
+    private int nivel;*/
 
     @ManyToOne
     @JoinColumn(name = "creador_id")
@@ -45,10 +55,17 @@ public class Equipo {
 
     public void setNombre(String nombre) {this.nombre = nombre;}
 
-    public Set<User> getMiembros() {return miembros;}
-    public void setMiembros(Set<User> miembros) {this.miembros = miembros;}
+    public List<User> getMiembros() {return miembros;}
+    public void setMiembros(List<User> miembros) {this.miembros = miembros;}
 
     public User getCreador(){return creador;}
     public void setCreador(User creador){this.creador = creador;}
+   /* public String getLogo(){return this.logo;}
+    public void setLogo(String logo){this.logo = logo;}
+    public String getColorPrincipal(){return this.colorPrincipal;}
+    public void setColorPrincipal(String colorPrincipal){this.colorPrincipal = colorPrincipal;}
+    public String getColorSecundario(){return this.colorSecundario;}
+    public void setColorSecundario(String colorSecundario){this.colorSecundario = colorSecundario;}
+    public int getNivel(){return this.nivel;}
+    public void setNivel(int nivel){this.nivel = nivel;}*/
 }
-

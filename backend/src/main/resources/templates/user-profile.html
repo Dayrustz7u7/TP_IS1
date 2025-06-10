@@ -145,9 +145,6 @@
                 });
             }
 
-            const token = localStorage.getItem("accessToken");
-            console.log("Token:", token); // <-- esto debería mostrar un JWT
-
             return fetch("/users/me/equipos", {
                 method: "GET",
                 headers: {

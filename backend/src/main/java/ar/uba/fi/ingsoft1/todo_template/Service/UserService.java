@@ -1,21 +1,12 @@
 package ar.uba.fi.ingsoft1.todo_template.Service;
 
-import ar.uba.fi.ingsoft1.todo_template.DTO.RefreshDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.TokenDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.UserCreateDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.UserProfileDTO;
-import ar.uba.fi.ingsoft1.todo_template.Model.RefreshToken;
-import ar.uba.fi.ingsoft1.todo_template.Model.User;
-import ar.uba.fi.ingsoft1.todo_template.Model.UserCredentials;
-import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
+import ar.uba.fi.ingsoft1.todo_template.DTO.*;
+import ar.uba.fi.ingsoft1.todo_template.Model.*;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
-import ar.uba.fi.ingsoft1.todo_template.Service.VerificationTokenService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.token.TokenService;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -24,9 +15,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -118,4 +111,13 @@ public class UserService implements UserDetailsService {
         return new TokenDTO(accessToken, refreshToken.value());
     }
 
+    public List<EquipoDTO> obtenerEquiposDelUsuario(Long userId) {
+        User user = userRepository.findById(userId).orElseThrow();
+        List<Equipo> equipos = user.getEquipos();  // Esto accede a la lista ManyToMany
+        return equipos.stream().map(this::mapToDto).collect(Collectors.toList());
+    }
+
+    private EquipoDTO mapToDto(Equipo equipo) {
+        return new EquipoDTO(equipo);
+    }
 }

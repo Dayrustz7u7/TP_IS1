@@ -160,18 +160,21 @@ public class UserRestController {
     }
 
     @GetMapping("/me/equipos")
-    public ResponseEntity<List<EquipoDTO>> getMisEquipos(Authentication auth) {
-        System.out.println("auth equipos = " + auth); // Verificación
+    public ResponseEntity<List<EquipoDTO>> obtenerMisEquipos(Authentication auth) {
+        if (auth == null || auth.getPrincipal() == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
         if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
-            System.out.println("Entre IF\n");
-            String email = userDetails.username();
+            String email = userDetails.username(); // obtenemos el email
             return userRepository.findByEmail(email)
-                    .map(user -> equipoRepository.findByMiembro(user).stream()
-                            .map(EquipoDTO::new)
-                            .toList())
-                    .map(ResponseEntity::ok)
+                    .map(user -> {
+                        List<EquipoDTO> equipos = userService.obtenerEquiposDelUsuario(user.getId());
+                        return ResponseEntity.ok(equipos);
+                    })
                     .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
         }
+
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 }
