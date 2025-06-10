@@ -20,7 +20,7 @@ public class EquipoService {
     @Autowired
     private UserRepository userRepository;
 
-    public EquipoDTOResponse crearEquipo(EquipoDTO request) {
+    public EquipoDTOResponse crearEquipo(EquipoDTO request, User creador) {
         if (request.getMiembrosUsernames() == null || request.getMiembrosUsernames().isEmpty()) {
             throw new IllegalArgumentException("El equipo debe tener al menos un miembro.");
         }
@@ -42,9 +42,11 @@ public class EquipoService {
         equipo.setColorPrincipal(request.getColorPrincipal());
         equipo.setColorSecundario(request.getColorSecundario());
         equipo.setNivel(request.getNivel());
+        equipo.setCreador(creador);
 
         return new EquipoDTOResponse(equipoRepository.save(equipo));
     }
+
 
     public boolean deleteById(Long id) {
         if (equipoRepository.existsById(id)) {
