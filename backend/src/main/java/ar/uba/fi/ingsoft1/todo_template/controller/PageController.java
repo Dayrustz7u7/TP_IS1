@@ -66,7 +66,8 @@ public class PageController {
                         p.getHoraInicio(),
                         p.getHoraFin(),
                         p.isEsPartidoAbierto(),
-                        p.getEstado()
+                        p.getEstado(),
+                        p.getOrganizador().getUsername()
                 )).toList();
         model.addAttribute("reservas", reservas);
         return "dashboard-reservas";

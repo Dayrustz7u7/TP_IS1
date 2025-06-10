@@ -147,7 +147,8 @@ public class PartidoRestController {
                         p.getHoraInicio(),
                         p.getHoraFin(),
                         p.isEsPartidoAbierto(),
-                        p.getEstado()
+                        p.getEstado(),
+                        p.getOrganizador().getUsername()
                 )).toList();
 
         return ResponseEntity.ok(resultado);

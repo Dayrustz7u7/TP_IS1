@@ -12,8 +12,10 @@ public class ReservaDashboardDTO {
     public LocalTime horaFin;
     public boolean esPartidoAbierto;
     public EstadoPartido estado;
+    private String nombreOrganizador;
 
-    public ReservaDashboardDTO(Long id, String canchaNombre, LocalDate fecha, LocalTime horaInicio, LocalTime horaFin, boolean esPartidoAbierto, EstadoPartido estado) {
+
+    public ReservaDashboardDTO(Long id, String canchaNombre, LocalDate fecha, LocalTime horaInicio, LocalTime horaFin, boolean esPartidoAbierto, EstadoPartido estado, String nombreOrganizador) {
         this.id = id;
         this.canchaNombre = canchaNombre;
         this.fecha = fecha;
@@ -21,5 +23,10 @@ public class ReservaDashboardDTO {
         this.horaFin = horaFin;
         this.esPartidoAbierto = esPartidoAbierto;
         this.estado = estado;
+        this.nombreOrganizador = nombreOrganizador;
+    }
+
+    public String getNombreOrganizador() {
+        return nombreOrganizador;
     }
 }
