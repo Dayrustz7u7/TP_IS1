@@ -121,7 +121,9 @@ public class Partido {
     public User getOrganizador() {
         return organizador;
     }
-
+    public void setEstado(EstadoPartido estado) {
+        this.estado = estado;
+    }
 }
 
 

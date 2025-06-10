@@ -2,11 +2,13 @@ package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaAdminDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.EstadisticasOcupacionDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
+import ar.uba.fi.ingsoft1.todo_template.Service.EstadisticasService;
 import ar.uba.fi.ingsoft1.todo_template.Service.HorarioService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
@@ -169,6 +171,42 @@ public class CanchaRestController {
         } catch (CanchaEditException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
+    }
+    @Autowired
+    private EstadisticasService estadisticasService;
+
+    @GetMapping(value = "/estadisticas/ocupacion", produces = "application/json")
+    @Operation(summary = "Obtener estadísticas de ocupación por fecha")
+    public ResponseEntity<List<EstadisticasOcupacionDTO>> obtenerEstadisticasOcupacion(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            Authentication auth) {
+
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        List<EstadisticasOcupacionDTO> estadisticas = estadisticasService.obtenerEstadisticasPorFecha(fecha);
+        return ResponseEntity.ok(estadisticas);
+    }
+
+    @GetMapping(value = "/estadisticas/ocupacion-rango", produces = "application/json")
+    @Operation(summary = "Obtener estadísticas de ocupación por rango de fechas")
+    public ResponseEntity<List<EstadisticasOcupacionDTO>> obtenerEstadisticasOcupacionRango(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin,
+            Authentication auth) {
+
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        if (fechaInicio.isAfter(fechaFin)) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        List<EstadisticasOcupacionDTO> estadisticas = estadisticasService
+                .obtenerEstadisticasPorRangoFechas(fechaInicio, fechaFin);
+        return ResponseEntity.ok(estadisticas);
     }
 }
 
