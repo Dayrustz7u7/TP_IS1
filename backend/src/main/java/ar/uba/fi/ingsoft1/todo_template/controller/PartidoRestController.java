@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.todo_template.controller;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoResponseDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.ReservaDashboardDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
@@ -132,4 +133,24 @@ public class PartidoRestController {
                 .map(PartidoAbiertoDTO::new)
                 .collect(Collectors.toList());
     }
+
+    // DashBoard para Administrador
+    @GetMapping("/admin/dashboard-reservas")
+    @Operation(summary = "Dashboard de reservas para el administrador")
+    public ResponseEntity<List<ReservaDashboardDTO>> dashboardReservas() {
+        List<Partido> partidos = partidoService.obtenerTodos();
+        List<ReservaDashboardDTO> resultado = partidos.stream()
+                .map(p -> new ReservaDashboardDTO(
+                        p.getId(),
+                        p.getCancha().getNombre(),
+                        p.getFecha(),
+                        p.getHoraInicio(),
+                        p.getHoraFin(),
+                        p.isEsPartidoAbierto(),
+                        p.getEstado()
+                )).toList();
+
+        return ResponseEntity.ok(resultado);
+    }
+
 }

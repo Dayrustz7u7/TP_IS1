@@ -115,4 +115,9 @@ public class PartidoService {
                 .filter(p -> p.getJugadoresInscriptos().size() < p.getMaxJugadores())
                 .collect(Collectors.toList());
     }
+
+    public List<Partido> obtenerTodos() {
+        return partidoRepository.findAll();
+    }
+
 }
