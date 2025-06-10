@@ -30,10 +30,11 @@ public class DataInitializer implements CommandLineRunner {
 
             canchaRepository.save(new Cancha(
                     "Cancha River Plate",
-                    "Villa Crespo",
+                    "Nuñez",
                     "Natural",
                     false,
-                    "Av. Corrientes 5678",
+                    "Av. Pres. Figueroa Alcorta 7597" +
+                            "",
                     "Cancha al aire libre con césped natural bien mantenido",
                     "https://via.placeholder.com/400x300/228B22/FFFFFF?text=Cancha+2",
                     false

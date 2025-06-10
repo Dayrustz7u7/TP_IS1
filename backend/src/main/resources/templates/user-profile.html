@@ -123,13 +123,44 @@
                     $('#matchesHistory').append('<li class="list-group-item text-center text-muted">No hay partidos aún.</li>');
                     return;
                 }
+
                 matches.forEach(match => {
-                    $('#matchesHistory').append(`
-                        <li class="list-group-item">
-                            Partido en <strong>${match.zona}</strong> el <strong>${match.fecha}</strong>
-                            de ${match.horaInicio} a ${match.horaFin}.
-                            (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
-                        </li>`);
+                    const $li = $(`
+                    <li class="list-group-item">
+                        Partido en <strong>${match.zona}</strong> el <strong>${match.fecha}</strong>
+                        de ${match.horaInicio} a ${match.horaFin}.
+                        (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
+                        <br>
+                    </li>
+                `);
+
+                    const $boton = $('<button>')
+                        .text('Darme de baja')
+                        .addClass('btn btn-outline-danger mt-2')
+                        .on('click', async () => {
+                            try {
+                                const response = await fetch(`http://localhost:8080/partidos/${match.id}/baja-jugador`, {
+                                    method: "DELETE",
+                                    headers: {
+                                        "Authorization": "Bearer " + token,
+                                        "Content-Type": "application/json"
+                                    }
+                                });
+
+                                if (response.ok) {
+                                    alert("¡Te has dado de baja correctamente!");
+                                    cargarPartidos(); // recargar lista
+                                } else {
+                                    const mensaje = await response.text();
+                                    alert("Error al darse de baja: " + mensaje);
+                                }
+                            } catch (error) {
+                                alert("Error al intentar darte de baja: " + error.message);
+                            }
+                        });
+
+                    $li.append($boton); // ← Agregás el botón al li
+                    $('#matchesHistory').append($li); // ← Agregás el li con todo
                 });
             })
             .catch(error => {
@@ -137,6 +168,7 @@
                 alert("No se pudieron cargar los partidos.");
             });
     }
+
 
     function cargarReservas() {
         fetch("/users/me/reservas", { headers })

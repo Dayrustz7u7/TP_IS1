@@ -97,7 +97,6 @@ public class PartidoService {
             return false;
         }
 
-        System.out.println("No fallo todavía");
 
         if (partido.getJugadoresInscriptos().contains(jugador)) return false; // ya inscrito
         if (partido.getJugadoresInscriptos().size() >= partido.getMaxJugadores()) return false; // partido lleno
@@ -105,9 +104,42 @@ public class PartidoService {
         partido.getJugadoresInscriptos().add(jugador);
         partidoRepository.save(partido);
 
+        System.out.println("Se pudo inscribir");
+        return true;
+    }
+
+   @Transactional
+   public boolean darseDeBaja(Long partidoId, User user) {
+        Optional<Partido> partidoOpt = partidoRepository.findById(partidoId);
+        Optional<User> usuarioOpt = userRepository.findById(user.getId());
+
+        if (partidoOpt.isEmpty() || usuarioOpt.isEmpty()) return false;
+
+        Partido partido = partidoOpt.get();
+        User jugador = usuarioOpt.get();
+
+        if (!partido.getJugadoresInscriptos().contains(jugador)) {
+            return false; // no estaba inscrito
+        }
+
+        partido.getJugadoresInscriptos().remove(jugador);
+        partidoRepository.save(partido);
 
         return true;
     }
+
+    public boolean usuarioInscriptoEnPartido(Long partidoId, String username) {
+        Optional<Partido> partidoOpt = partidoRepository.findById(partidoId);
+        if (partidoOpt.isEmpty()) {
+            return false;
+        }
+
+        Partido partido = partidoOpt.get();
+
+        return partido.getJugadoresInscriptos().stream()
+                .anyMatch(j -> j.getUsername().equals(username));
+    }
+
     @Transactional
     public List<Partido> obtenerPartidosConCupoDisponible() {
         return partidoRepository.findAll()
