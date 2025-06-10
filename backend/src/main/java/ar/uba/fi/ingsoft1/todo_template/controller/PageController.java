@@ -41,5 +41,9 @@ public class PageController {
     public String equipoPage() {
         return "crear-equipo";
     }
+    @GetMapping("/editar-equipo")
+    public String equipoEditarPage() {
+        return "editar-equipo";
+    }
 }
 

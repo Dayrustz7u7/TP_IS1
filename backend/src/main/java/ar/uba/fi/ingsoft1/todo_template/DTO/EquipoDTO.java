@@ -25,10 +25,10 @@ public class EquipoDTO {
                     .map(User::getUsername)
                     .collect(Collectors.toList());
         }
-        /*this.logo = equipo.getLogo();
+        this.logo = equipo.getLogo();
         this.colorPrincipal = equipo.getColorPrincipal();
         this.colorSecundario = equipo.getColorSecundario();
-        this.nivel = equipo.getNivel();*/
+        this.nivel = equipo.getNivel();
     }
 
     public String getNombre() {return nombre;}

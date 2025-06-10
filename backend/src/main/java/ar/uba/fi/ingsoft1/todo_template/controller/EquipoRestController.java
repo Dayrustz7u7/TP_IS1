@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.EquipoDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.EquipoDTOResponse;
+import ar.uba.fi.ingsoft1.todo_template.Model.Equipo;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.EquipoService;
@@ -11,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ar.uba.fi.ingsoft1.todo_template.DTO.EquipoMapper;
 
 import java.util.Optional;
 
@@ -23,6 +25,8 @@ public class EquipoRestController {
 
     @Autowired
     private UserRepository userRepository;
+
+    private final EquipoMapper EquipoMapper = new EquipoMapper();
 
     @PostMapping("/login")
     public ResponseEntity<?> crearEquipo(@RequestBody EquipoDTO request, Authentication auth) {
@@ -43,7 +47,6 @@ public class EquipoRestController {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEquipo(@PathVariable Long id) {
         boolean deleted = equipoService.deleteById(id);
@@ -53,5 +56,39 @@ public class EquipoRestController {
             return ResponseEntity.notFound().build(); // 404
         }
     }
-}
 
+    @GetMapping("/{id}")
+    public ResponseEntity<EquipoDTO> obtenerEquipo(@PathVariable Long id) {
+        Optional<Equipo> equipo = equipoService.findByIdWithMiembros(id);
+
+        if (equipo.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        EquipoDTO dto = EquipoMapper.toDTO(equipo.get());
+        return ResponseEntity.ok(dto);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> editarEquipo(@PathVariable Long id, @RequestBody EquipoDTO dto) {
+        Optional<Equipo> equipoOptional = equipoService.findByIdWithMiembros(id);
+
+        if (equipoOptional.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Equipo equipo = equipoOptional.get();
+
+        System.out.println(equipo);
+
+        equipo.setNombre(dto.getNombre());
+        equipo.setLogo(dto.getLogo());
+        equipo.setColorPrincipal(dto.getColorPrincipal());
+        equipo.setColorSecundario(dto.getColorSecundario());
+        equipo.setNivel(dto.getNivel());
+
+        equipoService.save(equipo);
+
+        return ResponseEntity.ok("Equipo actualizado");
+    }
+}

@@ -22,7 +22,7 @@ import java.util.List;
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions","/register","/verify","/users/verify","/login","/users/login", "/partidos/abiertos", "/partidos/buscar_abiertos", "/partidos/listar_abiertos","/","/password/**","/password-recovery","/canchas","/canchas/**","/canchaForm","/me","/admin/canchas","/canchas/admin/my-canchas", "/partidos/crear", "/equipos/**", "users/me/equipos"};
+    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions","/register","/verify","/users/verify","/login","/users/login", "/partidos/abiertos", "/partidos/buscar_abiertos", "/partidos/listar_abiertos","/","/password/**","/password-recovery","/canchas","/canchas/**","/canchaForm","/me","/admin/canchas","/canchas/admin/my-canchas", "/partidos/crear", "/equipos/**", "/users/me/equipos", "/editar-equipo", "/equipos/editar/**"};
 
     private final JwtAuthFilter authFilter;
 
@@ -47,6 +47,7 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
+                        .requestMatchers("/equipos/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers("/partidos/*/inscribirse/*").authenticated()
                         .requestMatchers("/users/me").authenticated()

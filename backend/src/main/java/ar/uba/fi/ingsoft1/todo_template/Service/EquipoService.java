@@ -8,8 +8,10 @@ import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class EquipoService {
@@ -55,6 +57,16 @@ public class EquipoService {
         } else {
             return false;
         }
+    }
+
+    @Transactional()
+    public Optional<Equipo> findByIdWithMiembros(Long id) {
+        return equipoRepository.findByIdWithMiembros(id);
+    }
+
+    @Transactional()
+    public Equipo save(Equipo equipo) {
+        return equipoRepository.save(equipo);
     }
 }
 
