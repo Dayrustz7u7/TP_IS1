@@ -86,10 +86,8 @@
                 <li><a href="/canchas">Canchas</a></li>
                 <li><a href="#">Nosotros</a></li>
                 <li><a href="#">Torneos</a></li>
-                <li><a href="/login" id="loginLink">Iniciar sesión</a></li>
-                <li><a href="/register" id="registerLink">Registrarse</a></li>
-                <li style="display:none;" id="profileLink"><a href="/me">Mi Perfil</a></li>
-                <li style="display:none;" id="logoutLink"><a href="#" onclick="logout()">Cerrar sesión</a></li>
+                <li id="profileLink"><a href="/me">Mi Perfil</a></li>
+                <li id="logoutLink"><a href="#" onclick="logout()">Cerrar sesión</a></li>
             </ul>
         </nav>
     </div>
@@ -209,6 +207,7 @@
                 miembros = [];
                 document.getElementById('equipoForm').reset();
                 document.getElementById('listaMiembros').innerHTML = '';
+                window.location.href = "/me";
             })
             .catch(err => {
                 if (err.message.includes("ya existe")) {

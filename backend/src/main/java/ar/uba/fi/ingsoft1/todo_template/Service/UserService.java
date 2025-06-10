@@ -120,4 +120,8 @@ public class UserService implements UserDetailsService {
     private EquipoDTO mapToDto(Equipo equipo) {
         return new EquipoDTO(equipo);
     }
+
+    public Optional<User> findByUsername(String username) {
+        return userRepository.findByUsername(username);
+    }
 }

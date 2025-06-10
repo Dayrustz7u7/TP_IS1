@@ -68,4 +68,12 @@ public class Equipo {
     public void setColorSecundario(String colorSecundario){this.colorSecundario = colorSecundario;}
     public int getNivel(){return this.nivel;}
     public void setNivel(int nivel){this.nivel = nivel;}
+    public void agregarMiembro(User user) {
+        if (!miembros.contains(user)) {
+            miembros.add(user);
+        }
+    }
+    public void eliminarMiembro(User user) {
+        miembros.remove(user);
+    }
 }

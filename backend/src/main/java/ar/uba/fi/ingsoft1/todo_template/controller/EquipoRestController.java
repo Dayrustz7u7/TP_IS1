@@ -6,6 +6,7 @@ import ar.uba.fi.ingsoft1.todo_template.Model.Equipo;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.EquipoService;
+import ar.uba.fi.ingsoft1.todo_template.Service.UserService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -14,7 +15,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ar.uba.fi.ingsoft1.todo_template.DTO.EquipoMapper;
 
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/equipos")
@@ -22,6 +26,9 @@ public class EquipoRestController {
 
     @Autowired
     private EquipoService equipoService;
+
+    @Autowired
+    private UserService userService;
 
     @Autowired
     private UserRepository userRepository;
@@ -86,6 +93,14 @@ public class EquipoRestController {
         equipo.setColorPrincipal(dto.getColorPrincipal());
         equipo.setColorSecundario(dto.getColorSecundario());
         equipo.setNivel(dto.getNivel());
+
+        List<User> nuevosMiembros = dto.getMiembrosUsernames().stream()
+                .map(username -> userService.findByUsername(username).orElse(null))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
+
+        equipo.getMiembros().clear();
+        nuevosMiembros.forEach(equipo::agregarMiembro);
 
         equipoService.save(equipo);
 
