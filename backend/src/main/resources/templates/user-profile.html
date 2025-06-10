@@ -111,6 +111,7 @@
                 img.src = user.picture;
 
                 cargarPartidos();
+                cargarEquipos();
             })
             .catch(error => {
                 console.error("Error cargando perfil:", error);
@@ -140,14 +141,20 @@
                             (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
                         </li>`);
                 });
+            })
+            .catch(error => {
+                console.error("Error al cargar partidos:", error);
+                alert("No se pudieron cargar los partidos.");
+            });
+    }
 
-        return fetch("/users/me/equipos", {
+    function cargarEquipos() {
+        fetch("/users/me/equipos", {
             method: "GET",
             headers: {
                 "Authorization": "Bearer " + token
             }
-        });
-    })
+        })
     .then(response => {
         if (!response.ok) throw new Error("No autorizado para equipos");
         return response.json();
@@ -191,7 +198,8 @@
             alert("No se pudo cargar el perfil o partidos. Serás redirigido al login.");
             localStorage.removeItem("accessToken");
             window.location.href = "/login";
-        });}
+        });
+    }
     function cargarReservas() {
         fetch("/users/me/reservas", { headers })
             .then(res => {
