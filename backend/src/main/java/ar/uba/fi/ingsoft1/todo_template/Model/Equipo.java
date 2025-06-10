@@ -20,7 +20,7 @@ public class Equipo {
             inverseJoinColumns = @JoinColumn(name = "user_id")
     )
     private List<User> miembros;
-/*
+
     @Column
     private String logo;
 
@@ -31,7 +31,7 @@ public class Equipo {
     private String colorSecundario;
 
     @Column
-    private int nivel;*/
+    private int nivel;
 
     @ManyToOne
     @JoinColumn(name = "creador_id")
@@ -60,12 +60,12 @@ public class Equipo {
 
     public User getCreador(){return creador;}
     public void setCreador(User creador){this.creador = creador;}
-   /* public String getLogo(){return this.logo;}
+    public String getLogo(){return this.logo;}
     public void setLogo(String logo){this.logo = logo;}
     public String getColorPrincipal(){return this.colorPrincipal;}
     public void setColorPrincipal(String colorPrincipal){this.colorPrincipal = colorPrincipal;}
     public String getColorSecundario(){return this.colorSecundario;}
     public void setColorSecundario(String colorSecundario){this.colorSecundario = colorSecundario;}
     public int getNivel(){return this.nivel;}
-    public void setNivel(int nivel){this.nivel = nivel;}*/
+    public void setNivel(int nivel){this.nivel = nivel;}
 }

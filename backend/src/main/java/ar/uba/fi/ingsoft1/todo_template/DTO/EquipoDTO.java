@@ -10,10 +10,10 @@ public class EquipoDTO {
     private String nombre;
     private List<String> miembrosUsernames;
     private Long id;
-    /*private String logo;
+    private String logo;
     private String colorPrincipal;
     private String colorSecundario;
-    private int nivel;*/
+    private int nivel;
 
     public EquipoDTO() {}
 
@@ -37,14 +37,14 @@ public class EquipoDTO {
     public void setMiembrosUsernames(List<String> miembrosUsernames) {this.miembrosUsernames = miembrosUsernames;}
     public void setId(Long id) {this.id = id;}
     public Long getId() {return id;}
-    /*public String getLogo() {return logo;}
+    public String getLogo() {return logo;}
     public void setLogo(String logo) {this.logo = logo;}
     public String getColorPrincipal() {return colorPrincipal;}
     public void setColorPrincipal(String colorPrincipal) {this.colorPrincipal = colorPrincipal;}
     public String getColorSecundario() {return colorSecundario;}
     public void setColorSecundario(String colorSecundario) {this.colorSecundario = colorSecundario;}
     public int getNivel() {return nivel;}
-    public void setNivel(int nivel) {this.nivel = nivel;}*/
+    public void setNivel(int nivel) {this.nivel = nivel;}
 }
 
 

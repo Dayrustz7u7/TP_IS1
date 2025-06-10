@@ -51,7 +51,21 @@
                 <form id="equipoForm">
                     <label for="nombreEquipo">Nombre del equipo:</label>
                     <input type="text" id="nombreEquipo" name="nombre" required>
+                    <label for="logo">Logo (URL):</label>
+                    <input type="text" id="logo-equipo" name="logo" required>
 
+                    <label for="colorPrincipal">Color principal:</label>
+                    <input type="color" id="colorPrincipal" name="colorPrincipal" required>
+
+                    <label for="colorSecundario">Color secundario:</label>
+                    <input type="color" id="colorSecundario" name="colorSecundario" required>
+
+                    <label for="nivel">Nivel:</label>
+                    <select id="nivel" name="nivel" required>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
                     <h4>Miembros</h4>
                     <label for="nuevoMiembro"></label><input type="text" id="nuevoMiembro" placeholder="Nombre de usuario">
                     <button type="button" id="agregarMiembroBtn">Agregar miembro</button>
@@ -157,6 +171,10 @@
         e.preventDefault();
 
         const nombre = document.getElementById('nombreEquipo').value.trim();
+        const logo = document.getElementById('logo').value.trim();
+        const colorPrincipal = document.getElementById('colorPrincipal').value;
+        const colorSecundario = document.getElementById('colorSecundario').value;
+        const nivel = document.getElementById('nivel').value;
 
         if (miembros.length === 0) {
             alert("Debe agregar al menos un miembro.");
@@ -164,7 +182,7 @@
         }
         const token = localStorage.getItem("accessToken");
 
-        fetch('/equipos', {
+        fetch('/equipos/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -172,7 +190,11 @@
             },
             body: JSON.stringify({
                 nombre: nombre,
-                miembrosUsernames: miembros
+                miembrosUsernames: miembros,
+                logo: logo,
+                colorPrincipal: colorPrincipal,
+                colorSecundario: colorSecundario,
+                nivel: nivel
             })
         })
             .then(async res => {

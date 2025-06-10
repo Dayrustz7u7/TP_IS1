@@ -38,12 +38,21 @@ public class EquipoService {
         Equipo equipo = new Equipo();
         equipo.setNombre(request.getNombre());
         equipo.setMiembros(miembros);
-        /*equipo.setLogo(request.getLogo());
+        equipo.setLogo(request.getLogo());
         equipo.setColorPrincipal(request.getColorPrincipal());
         equipo.setColorSecundario(request.getColorSecundario());
-        equipo.setNivel(request.getNivel());*/
+        equipo.setNivel(request.getNivel());
 
         return new EquipoDTOResponse(equipoRepository.save(equipo));
+    }
+
+    public boolean deleteById(Long id) {
+        if (equipoRepository.existsById(id)) {
+            equipoRepository.deleteById(id);
+            return true;
+        } else {
+            return false;
+        }
     }
 }
 
