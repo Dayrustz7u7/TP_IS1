@@ -158,7 +158,6 @@ public class UserRestController {
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-
     @GetMapping("/me/equipos")
     public ResponseEntity<List<EquipoDTO>> obtenerMisEquipos(Authentication auth) {
         if (auth == null || auth.getPrincipal() == null) {
@@ -176,6 +175,28 @@ public class UserRestController {
         }
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
+
+    @Transactional
+    @GetMapping("/me/reservas")
+    public ResponseEntity<List<PartidoAbiertoDTO>> obtenerReservasUsuario(Authentication auth) {
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        Optional<User> userOpt = userRepository.findByEmail(userDetails.username());
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        User user = userOpt.get();
+        List<Partido> reservas = partidoRepository.findByOrganizador(user);
+        System.out.println("reservas = " + reservas.toString());
+        List<PartidoAbiertoDTO> response = reservas.stream()
+                .map(PartidoAbiertoDTO::new)
+                .toList();
+
+        return ResponseEntity.ok(response);
     }
 }
 
