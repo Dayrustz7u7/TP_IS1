@@ -4,8 +4,15 @@ import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
+import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
 import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
+import ar.uba.fi.ingsoft1.todo_template.Service.UserService;
+import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
+import io.swagger.v3.oas.annotations.Operation;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,6 +25,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/partidos")
@@ -25,10 +33,12 @@ public class PartidoPreviewController {
 
     private final CanchaService canchaService;
     private final PartidoService partidoService;
+    private final UserRepository userRepository;
 
-    public PartidoPreviewController(CanchaService canchaService, PartidoService partidoService) {
+    public PartidoPreviewController(CanchaService canchaService, PartidoService partidoService, UserRepository userRepository) {
         this.canchaService = canchaService;
         this.partidoService = partidoService;
+        this.userRepository = userRepository;
     }
 
 
@@ -88,5 +98,30 @@ public class PartidoPreviewController {
         System.out.println("API - Partidos abiertos encontrados: " + partidos.size());
         // Convertir a DTO para no exponer entidades directamente
         return partidos.stream().map(PartidoAbiertoDTO::new).toList();
+    }
+
+    @GetMapping("/usuario_reservas")
+    @Operation(summary = "Obtener reservas del usuario autenticado")
+    @ResponseBody
+    public ResponseEntity<List<PartidoAbiertoDTO>> obtenerReservasUsuario(@AuthenticationPrincipal JwtUserDetails userDetails) {
+        if (userDetails == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        String email = userDetails.username();
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        User user = userOpt.get();
+        List<Partido> partidos = partidoService.obtenerPartidosConCupoDisponible();
+        List<Partido> reservas = partidoService.partidosUsuarioInscripto(user, partidos);
+        List<PartidoAbiertoDTO> response = reservas.stream()
+                .map(PartidoAbiertoDTO::new)
+                .collect(Collectors.toList());
+
+        System.out.println("API - Cantidad de reservas del usuario: " + response.size());
+        return ResponseEntity.ok(response);
     }
 }

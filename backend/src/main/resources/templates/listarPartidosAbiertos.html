@@ -86,28 +86,39 @@
 </div>
 
 <script>
-    const token = localStorage.getItem("accessToken");
     let todosLosPartidos = [];
+    let partidosInscriptos = [];
+    const token = localStorage.getItem("accessToken");
 
     async function cargarPartidos() {
         const container = document.getElementById("partidos-container");
         container.innerHTML = "<p>Cargando partidos...</p>";
+
         try {
+            // Traer todos los partidos abiertos
             const response = await fetch("http://localhost:8080/partidos/buscar_abiertos");
-            if (!response.ok) throw new Error("Respuesta no OK");
+            if (!response.ok) throw new Error("Error al cargar partidos abiertos");
             todosLosPartidos = await response.json();
-            if (!Array.isArray(todosLosPartidos) || todosLosPartidos.length === 0) {
-                todosLosPartidos = partidosFallback;
+
+            // Traer partidos donde el usuario está inscripto
+            if (token) {
+                const response2 = await fetch("http://localhost:8080/partidos/usuario_reservas", {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+                if (!response2.ok) throw new Error("Error al cargar partidos inscriptos");
+                partidosInscriptos = await response2.json();
             }
         } catch (e) {
             console.error("Error al cargar partidos:", e);
-            todosLosPartidos = partidosFallback;
+            container.innerHTML = '<div class="alert alert-danger">Error cargando partidos. Intente nuevamente.</div>';
+            return;
         }
-        console.log("Mostrar partidos");
-        mostrarPartidos(todosLosPartidos);
+
+        mostrarPartidos(todosLosPartidos, partidosInscriptos);
     }
 
-    function mostrarPartidos(partidos) {
+
+    function mostrarPartidos(partidos, partidosInscripto) {
         const container = document.getElementById("partidos-container");
         container.innerHTML = "";
 
@@ -130,7 +141,8 @@
                 <p><strong>Jugadores inscritos:</strong> ${inscriptos}</p>
                 <p><strong>Faltan:</strong> ${faltantes} jugadores</p>
             `;
-            const yaInscripto = Array.isArray(partido.jugadoresInscriptos) && user?.username && partido.jugadoresInscriptos.some(j => j.username === user.username);
+
+            const yaInscripto = partidosInscripto.some(p => p.id === partido.id);
 
             if (yaInscripto) {
                 // botón "Darme de baja"

@@ -114,6 +114,7 @@ public class UserRestController {
     @Transactional
     @GetMapping("/me/matches")
     public ResponseEntity<List<PartidoAbiertoDTO>> getMisPartidos(Authentication auth) {
+        System.out.println("🔍 Entrando al endpoint /users/me/matches");
         if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
             String email = userDetails.username();
             return userRepository.findByEmail(email)
@@ -122,6 +123,7 @@ public class UserRestController {
                         List<PartidoAbiertoDTO> dtoList = partidosDelUsuario.stream()
                                 .map(PartidoAbiertoDTO::new)
                                 .toList();
+                        System.out.println("API - Cantidad partidos usuario inscripto: " + dtoList.size());
                         return ResponseEntity.ok(dtoList);
                     })
                     .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
@@ -175,6 +177,7 @@ public class UserRestController {
 
         return ResponseEntity.ok(response);
     }
+
 
 }
 

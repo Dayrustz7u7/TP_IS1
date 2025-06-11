@@ -154,9 +154,11 @@ public class PartidoRestController {
         }
     }
 
-    /*
+
+
+
     @GetMapping("/{id}/inscripto")
-    public ResponseEntity<?> verificarInscripcion(@PathVariable Long id, Authentication authentication) {
+    public ResponseEntity<?> partidosInscriptos(@PathVariable Long id, Authentication authentication) {
         String username = authentication.getName(); // obtiene el username desde el token JWT
 
         boolean inscripto = partidoService.usuarioInscriptoEnPartido(id, username);
@@ -164,7 +166,7 @@ public class PartidoRestController {
         Map<String, Boolean> response = new HashMap<>();
         response.put("inscripto", inscripto);
         return ResponseEntity.ok(response);
-    }*/
+    }
 
     // Obtener partidos abiertos como JSON (para JS)
     @GetMapping("/abiertos")

@@ -12,6 +12,7 @@ import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.Optional;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -102,6 +103,12 @@ public class PartidoService {
         if (partido.getJugadoresInscriptos().size() >= partido.getMaxJugadores()) return false; // partido lleno
 
         partido.getJugadoresInscriptos().add(jugador);
+        List<User> jugadoresInscriptos = partido.getJugadoresInscriptos();//DEBUG
+
+        for (User j : jugadoresInscriptos) {
+            System.out.println("Jugador inscrito: " + j.getUsername()); //DEBUG
+        }
+
         partidoRepository.save(partido);
 
         System.out.println("Se pudo inscribir");
@@ -145,6 +152,16 @@ public class PartidoService {
         return partidoRepository.findAll()
                 .stream()
                 .filter(p -> p.getJugadoresInscriptos().size() < p.getMaxJugadores())
+                .collect(Collectors.toList());
+    }
+
+    public List<Partido> partidosUsuarioInscripto(User user, List<Partido> partidos) {
+        if (user == null || partidos == null) {
+            return Collections.emptyList();
+        }
+        return partidos.stream()
+                .filter(partido -> partido.getJugadoresInscriptos().stream()
+                        .anyMatch(j -> j.getUsername().equals(user.getUsername())))
                 .collect(Collectors.toList());
     }
 }
