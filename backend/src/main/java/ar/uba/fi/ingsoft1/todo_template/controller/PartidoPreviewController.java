@@ -36,7 +36,8 @@ public class PartidoPreviewController {
     public String mostrarFormularioCrearPartido(
             @RequestParam Long canchaId,
             @RequestParam String fecha,
-            @RequestParam String hora,
+            @RequestParam String horaInicio,
+            @RequestParam String horaFin,
             Model model) {
 
         // Buscar cancha
@@ -51,7 +52,8 @@ public class PartidoPreviewController {
         Partido partido = new Partido();
         partido.setCancha(cancha);
         partido.setFecha(LocalDate.parse(fecha));
-        partido.setHoraInicio(LocalTime.parse(hora));
+        partido.setHoraInicio(LocalTime.parse(horaInicio));
+        partido.setHoraFin(LocalTime.parse(horaFin));
         partido.setMaxCantidadJugadores(12);
         partido.setMinCantidadJugadores(8);
         partido.setJugadoresInscriptos(new ArrayList<User>());
@@ -61,8 +63,10 @@ public class PartidoPreviewController {
 
         model.addAttribute("partido", dto);
         model.addAttribute("canchaNombre", cancha.getNombre());
+        model.addAttribute("fecha", partido.getFecha().toString());
         model.addAttribute("zona", cancha.getZona());
         model.addAttribute("horaInicio", partido.getHoraInicio());
+        model.addAttribute("horaFin", partido.getHoraFin());
         model.addAttribute("canchaId", cancha.getId());
 
         return "crearPartido"; // el nombre del .html de Thymeleaf
@@ -72,7 +76,10 @@ public class PartidoPreviewController {
     @GetMapping("/listar_abiertos")
     public String mostrarPartidosAbiertos(Model model) {
         List<Partido> partidos = partidoService.obtenerPartidosConCupoDisponible();
-        System.out.println("Partidos abiertos encontrados: " + partidos.size());
+        for (Partido partido : partidos) {
+            System.out.println(partido.getCancha().getNombre());
+        }
+        System.out.println("Partidos abiertos: " + partidos);
         model.addAttribute("partidos", partidos);
         return "listarPartidosAbiertos";
     }
