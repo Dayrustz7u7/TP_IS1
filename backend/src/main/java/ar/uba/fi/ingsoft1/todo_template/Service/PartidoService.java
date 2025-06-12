@@ -104,6 +104,11 @@ public class PartidoService {
         return Optional.of(partidoRepository.save(partido));
     }
 
+    public List<Equipo> obtenerEquiposDelUsuario(User user) {
+        return equipoRepository.findByMiembro(user);
+    }
+
+
 
     public List<PartidoAbiertoDTO> listarPartidosAbiertosConFiltros(String zona, LocalDate fecha) {
         List<Partido> partidos = partidoRepository.findByEsPartidoAbiertoTrue();

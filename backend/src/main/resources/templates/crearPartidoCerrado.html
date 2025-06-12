@@ -16,7 +16,7 @@
             background: white;
             padding: 30px;
             border-radius: 10px;
-            box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
         .form-header {
             border-bottom: 2px solid #0d6efd;
@@ -68,25 +68,26 @@
             <input type="time" id="horaFin" name="horaFin" class="form-control" th:value="${horaFin}" readonly />
         </div>
 
-        <!-- Tipo Partido (oculto pero fijo) -->
-        <input type="hidden" name="tipoPartido" value="CERRADO" />
-
         <!-- Equipos -->
         <div class="mb-3">
-            <label for="equipo1" class="form-label">Equipo 1</label>
-            <select id="equipo1" name="equipo1" class="form-select" required>
+            <label for="equipo1Id" class="form-label">Equipo 1</label>
+            <select id="equipo1Id" name="equipo1Id" class="form-select" required>
                 <option disabled selected>Seleccionar equipo</option>
-                <option value="1">Equipo Rojo</option>
-                <option value="2">Equipo Azul</option>
+                <option th:each="equipo : ${equiposDisponibles}"
+                        th:value="${equipo.id}"
+                        th:text="${equipo.nombre}">
+                </option>
             </select>
         </div>
 
         <div class="mb-3">
-            <label for="equipo2" class="form-label">Equipo 2</label>
-            <select id="equipo2" name="equipo2" class="form-select" required>
+            <label for="equipo2Id" class="form-label">Equipo 2</label>
+            <select id="equipo2Id" name="equipo2Id" class="form-select" required>
                 <option disabled selected>Seleccionar equipo</option>
-                <option value="3">Equipo Verde</option>
-                <option value="4">Equipo Negro</option>
+                <option th:each="equipo : ${equiposDisponibles}"
+                        th:value="${equipo.id}"
+                        th:text="${equipo.nombre}">
+                </option>
             </select>
         </div>
 
@@ -100,33 +101,45 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     document.getElementById("formCrearPartidoCerrado").addEventListener("submit", function(e) {
-        e.preventDefault();
+        const eq1 = document.getElementById("equipo1Id").value;
+        const eq2 = document.getElementById("equipo2Id").value;
 
+        if (eq1 === eq2) {
+            alert("No podés seleccionar el mismo equipo dos veces.");
+            e.preventDefault();
+            return;
+        }
+
+        // Si usás JWT y querés enviar manualmente el token (opcional)
         const token = localStorage.getItem("accessToken");
-        const formData = new FormData(e.target);
-        const data = new URLSearchParams(formData);
+        if (token) {
+            e.preventDefault(); // prevenir submit normal
+            const formData = new FormData(e.target);
+            const data = new URLSearchParams(formData);
 
-        fetch("/partidos/crear-cerrado", {
-            method: "POST",
-            headers: {
-                "Authorization": "Bearer " + token,
-                "Content-Type": "application/x-www-form-urlencoded"
-            },
-            body: data
-        }).then(response => {
-            if (response.ok) {
-                window.location.href = "/partidos/listar_cerrados";
-            } else {
-                response.text().then(text => {
-                    console.error("Error response body:", text);
-                    alert("Error al crear el partido cerrado");
-                });
-            }
-        }).catch(error => {
-            console.error("Fetch failed:", error);
-        });
+            fetch("/partidos/crear-cerrado", {
+                method: "POST",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: data
+            }).then(response => {
+                if (response.ok) {
+                    window.location.href = "/partidos/listar_cerrados";
+                } else {
+                    return response.text().then(text => {
+                        console.error("Error al crear partido:", text);
+                        alert("Error al crear el partido cerrado");
+                    });
+                }
+            }).catch(err => {
+                console.error("Fetch error:", err);
+            });
+        }
     });
 </script>
 
 </body>
 </html>
+

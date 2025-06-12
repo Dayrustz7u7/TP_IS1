@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Model.Equipo;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
@@ -83,6 +84,52 @@ public class PartidoPreviewController {
         return "crearPartido"; // el nombre del .html de Thymeleaf
     }
 
+    @GetMapping("/crear-cerrado")
+    public String mostrarFormularioCrearPartidoCerrado(
+            @RequestParam Long canchaId,
+            @RequestParam String fecha,
+            @RequestParam String horaInicio,
+            @RequestParam String horaFin,
+            Model model,
+            @AuthenticationPrincipal JwtUserDetails userDetails) {
+
+        Optional<Cancha> canchaOptional = canchaService.obtenerCanchaPorId(canchaId);
+        if (canchaOptional.isEmpty()) {
+            return "redirect:/error";
+        }
+
+        Cancha cancha = canchaOptional.get();
+
+        // Crear objeto Partido manual, como en abierto
+        Partido partido = new Partido();
+        partido.setCancha(cancha);
+        partido.setFecha(LocalDate.parse(fecha));
+        partido.setHoraInicio(LocalTime.parse(horaInicio));
+        partido.setHoraFin(LocalTime.parse(horaFin));
+        partido.setEquiposInscriptos(new ArrayList<>()); // vacíos todavía
+
+        PartidoCerradoDTO dto = new PartidoCerradoDTO(partido);
+
+        model.addAttribute("partido", dto);
+        model.addAttribute("canchaNombre", cancha.getNombre());
+        model.addAttribute("fecha", partido.getFecha().toString());
+        model.addAttribute("zona", cancha.getZona());
+        model.addAttribute("horaInicio", partido.getHoraInicio());
+        model.addAttribute("horaFin", partido.getHoraFin());
+        model.addAttribute("canchaId", cancha.getId());
+
+        // También podrías mostrar los equipos disponibles para selección
+        String email = userDetails.username();
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isPresent()) {
+            List<Equipo> equiposDelUsuario = partidoService.obtenerEquiposDelUsuario(userOpt.get());
+            model.addAttribute("equiposDisponibles", equiposDelUsuario);
+        } else {
+            model.addAttribute("equiposDisponibles", List.of());
+        }
+
+        return "crearPartidoCerrado"; // HTML distinto al abierto
+    }
 
     @GetMapping("/listar_abiertos")
     public String mostrarPartidosAbiertos(Model model) {
