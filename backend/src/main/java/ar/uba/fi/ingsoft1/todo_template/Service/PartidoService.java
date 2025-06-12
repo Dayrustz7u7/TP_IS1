@@ -2,13 +2,11 @@ package ar.uba.fi.ingsoft1.todo_template.Service;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
-import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
-import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
-import ar.uba.fi.ingsoft1.todo_template.Model.User;
+import ar.uba.fi.ingsoft1.todo_template.Model.*;
+import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
-import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 
 import jakarta.mail.Part;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
@@ -28,11 +26,13 @@ public class PartidoService {
     private PartidoRepository partidoRepository;
     private CanchaRepository canchaRepository;
     private UserRepository userRepository;
+    private EquipoRepository equipoRepository;
 
-    public PartidoService(PartidoRepository partidoRepository, CanchaRepository canchaRepository, UserRepository userRepository) {
+    public PartidoService(PartidoRepository partidoRepository, CanchaRepository canchaRepository, UserRepository userRepository,EquipoRepository equipoRepository) {
         this.partidoRepository = partidoRepository;
         this.canchaRepository = canchaRepository;
         this.userRepository = userRepository;
+        this.equipoRepository = equipoRepository;
     }
 
     public Optional<Partido> crearReserva(CrearPartidoRequestDTO dto) {
@@ -61,9 +61,19 @@ public class PartidoService {
         partido.setFecha(fecha);
         partido.setHoraInicio(horaInicio);
         partido.setHoraFin(horaFin);
-        partido.setMinCantidadJugadores(dto.minJugadores());
-        partido.setMaxCantidadJugadores(dto.maxJugadores());
-        partido.setPartidoAbierto();
+
+        if ("ABIERTO".equalsIgnoreCase(dto.tipoPartido())) {
+            partido.setPartidoAbierto();
+            partido.setMinCantidadJugadores(dto.minJugadores());
+            partido.setMaxCantidadJugadores(dto.maxJugadores());
+        } else {
+            partido.setPartidoCerrado();
+
+            Equipo eq1 = equipoRepository.findById(dto.equipo1Id()).orElseThrow();
+            Equipo eq2 = equipoRepository.findById(dto.equipo2Id()).orElseThrow();
+
+            //partido.setEquiposInscriptos(List.of(eq1, eq2));
+        }
 
         return Optional.of(partidoRepository.save(partido));
     }

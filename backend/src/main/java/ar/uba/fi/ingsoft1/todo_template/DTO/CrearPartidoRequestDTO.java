@@ -9,5 +9,9 @@ public record CrearPartidoRequestDTO(@NotNull Long canchaId,
                                       @NotNull String horaFin,
                                       @NotNull Integer minJugadores,
                                       @NotNull Integer maxJugadores,
-                                      Long organizadorId
+                                      Long organizadorId,
+                                      String tipoPartido, // "ABIERTO" o "CERRADO"
+                                      Long equipo1Id,
+                                      Long equipo2Id
 ) {}
+
