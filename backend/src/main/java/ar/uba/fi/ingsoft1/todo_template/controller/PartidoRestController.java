@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoResponseDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
@@ -176,4 +177,12 @@ public class PartidoRestController {
                 .map(PartidoAbiertoDTO::new)
                 .collect(Collectors.toList());
     }
+
+    @GetMapping("/cerrados")
+    @Operation(summary = "Obtener partidos cerrados")
+    public List<PartidoCerradoDTO> obtenerPartidosCerrados() {
+        return partidoService.obtenerPartidosCerrados();
+    }
+
+
 }

@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.todo_template.Service;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
@@ -183,4 +184,15 @@ public class PartidoService {
                         .anyMatch(j -> j.getUsername().equals(user.getUsername())))
                 .collect(Collectors.toList());
     }
+
+    @Transactional(readOnly = true)
+    public List<PartidoCerradoDTO> obtenerPartidosCerrados() {
+        return partidoRepository.findAll()
+                .stream()
+                .filter(p -> !p.isEsPartidoAbierto() || p.getEstado() != EstadoPartido.PENDIENTE)
+                .map(PartidoCerradoDTO::new)
+                .collect(Collectors.toList());
+    }
+
+
 }

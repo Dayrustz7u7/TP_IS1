@@ -76,20 +76,54 @@
       <input type="time" id="horaFin" name="horaFin" class="form-control" th:value="${horaFin}" readonly />
     </div>
 
-
-    <!-- Mínimo Jugadores (editable) -->
+    <!-- Tipo de Partido -->
     <div class="mb-3">
-      <label for="minJugadores" class="form-label">Cantidad Mínima de Jugadores</label>
-      <input type="number" id="minJugadores" name="minJugadores" class="form-control" min="1" required
-             th:value="${minJugadores ?: 8}" />
+      <label for="tipoPartido" class="form-label">Tipo de Partido</label>
+      <select id="tipoPartido" name="tipoPartido" class="form-select" required>
+        <option value="ABIERTO" selected>Abierto</option>
+        <option value="CERRADO">Cerrado</option>
+      </select>
     </div>
 
-    <!-- Máximo Jugadores (editable) -->
-    <div class="mb-3">
-      <label for="maxJugadores" class="form-label">Cantidad Máxima de Jugadores</label>
-      <input type="number" id="maxJugadores" name="maxJugadores" class="form-control" min="1" required
-             th:value="${maxJugadores ?: 12}" />
+    <!-- Selección de Equipos para Partido Cerrado (inicialmente oculto) -->
+    <div id="bloqueEquipos" style="display: none;">
+      <div class="mb-3">
+        <label for="equipo1" class="form-label">Equipo 1</label>
+        <select id="equipo1" name="equipo1" class="form-select">
+          <option disabled selected>Seleccionar equipo</option>
+          <!-- Opciones hardcodeadas por ahora -->
+          <option value="1">Equipo Rojo</option>
+          <option value="2">Equipo Azul</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="equipo2" class="form-label">Equipo 2</label>
+        <select id="equipo2" name="equipo2" class="form-select">
+          <option disabled selected>Seleccionar equipo</option>
+          <!-- Opciones hardcodeadas por ahora -->
+          <option value="3">Equipo Verde</option>
+          <option value="4">Equipo Negro</option>
+        </select>
+      </div>
     </div>
+
+    <!-- Jugadores mínimos y máximos (solo para partido abierto) -->
+    <div id="bloqueJugadores">
+      <!-- Mínimo Jugadores (editable) -->
+      <div class="mb-3">
+        <label for="minJugadores" class="form-label">Cantidad Mínima de Jugadores</label>
+        <input type="number" id="minJugadores" name="minJugadores" class="form-control" min="1" required
+               th:value="${minJugadores ?: 8}" />
+      </div>
+      <!-- Máximo Jugadores (editable) -->
+      <div class="mb-3">
+        <label for="maxJugadores" class="form-label">Cantidad Máxima de Jugadores</label>
+        <input type="number" id="maxJugadores" name="maxJugadores" class="form-control" min="1" required
+               th:value="${maxJugadores ?: 12}" />
+      </div>
+    </div>
+
 
     <div class="d-grid">
       <button type="submit" class="btn btn-danger btn-lg">Crear Partido</button>
@@ -131,6 +165,24 @@
       console.error("Fetch failed:", error);
     });
   });
+    document.getElementById("tipoPartido").addEventListener("change", function () {
+    const bloqueEquipos = document.getElementById("bloqueEquipos");
+    const bloqueJugadores = document.getElementById("bloqueJugadores");
+
+    if (this.value === "CERRADO") {
+    bloqueEquipos.style.display = "block";
+    bloqueJugadores.style.display = "none";
+  } else {
+    bloqueEquipos.style.display = "none";
+    bloqueJugadores.style.display = "block";
+  }
+  });
+
+    // Ejecutar una vez al cargar la página (por si el valor queda en "CERRADO" al volver atrás)
+    window.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("tipoPartido").dispatchEvent(new Event("change"));
+  });
+
 </script>
 
 </body>
