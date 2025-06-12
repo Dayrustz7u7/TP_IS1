@@ -400,34 +400,12 @@
 
         const horaFin = `${horaFinHoras.toString().padStart(2, '0')}:${horaFinMinutos.toString().padStart(2, '0')}`;
 
-        const token = localStorage.getItem("accessToken");
+        console.log('Fecha a enviar:', fecha);
+        console.log('Hora inicio:', hora);
+        console.log('Hora fin:', horaFin);
 
-        const url = `/partidos/crear?canchaId=${canchaId}&fecha=${fecha}&horaInicio=${hora}&horaFin=${horaFin}`;
-
-        fetch(url, {
-            method: "GET",
-            headers: {
-                "Authorization": "Bearer " + token,
-                "Accept": "text/html"
-            }
-        })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("No se pudo cargar el formulario");
-                }
-                return response.text();
-            })
-            .then(html => {
-                document.open();
-                document.write(html);
-                document.close();
-            })
-            .catch(error => {
-                console.error("Error:", error);
-                alert("Error al mostrar el formulario de reserva");
-            });
+        window.location.href = `/partidos/crear?canchaId=${canchaId}&fecha=${fecha}&horaInicio=${hora}&horaFin=${horaFin}`;
     }
-
 
     // Manejo del formulario de comentarios
     $('#comentarioForm').on('submit', function(e) {

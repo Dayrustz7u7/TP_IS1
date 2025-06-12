@@ -52,7 +52,7 @@ public class PartidoService {
 
         // Verificar que la franja horaria no esté ocupada
         boolean ocupada = partidoRepository.existsByCanchaAndFechaAndHoraInicioAndHoraFin(
-                cancha, fecha, horaInicio, horaFin);
+                cancha, fecha, horaInicio,horaFin);
 
         if (ocupada) return Optional.empty();
 
@@ -66,29 +66,13 @@ public class PartidoService {
             partido.setPartidoAbierto();
             partido.setMinCantidadJugadores(dto.minJugadores());
             partido.setMaxCantidadJugadores(dto.maxJugadores());
-
         } else {
             partido.setPartidoCerrado();
 
-            // Obtener ambos equipos
-            Optional<Equipo> equipo1Opt = equipoRepository.findByIdWithMiembros(dto.equipo1());
-            Optional<Equipo> equipo2Opt = equipoRepository.findByNombre(dto.equipo2());
+            Equipo eq1 = equipoRepository.findById(dto.equipo1Id()).orElseThrow();
+            Equipo eq2 = equipoRepository.findById(dto.equipo2Id()).orElseThrow();
 
-            if (equipo1Opt.isEmpty() || equipo2Opt.isEmpty()) {
-                return Optional.empty(); // uno de los equipos no existe
-            }
-
-            Equipo equipo1 = equipo1Opt.get();
-            Equipo equipo2 = equipo2Opt.get();
-
-            // Validar que el organizador pertenezca al equipo1
-            boolean pertenece = equipo1.getCreador().equals(organizador) ||
-                    equipo1.getMiembros().contains(organizador);
-            if (!pertenece) {
-                return Optional.empty(); // no puede crear partido con un equipo ajeno
-            }
-
-            partido.setEquiposInscriptos(List.of(equipo1, equipo2));
+            //partido.setEquiposInscriptos(List.of(eq1, eq2));
         }
 
         return Optional.of(partidoRepository.save(partido));

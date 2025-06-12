@@ -14,5 +14,4 @@ public interface EquipoRepository extends JpaRepository<Equipo, Long> {
     List<Equipo> findByMiembro(@Param("usuario") User usuario);
     @Query("SELECT e FROM Equipo e LEFT JOIN FETCH e.miembros WHERE e.id = :id")
     Optional<Equipo> findByIdWithMiembros(@Param("id") Long id);
-    Optional<Equipo> findByNombre(String nombre);
 }
