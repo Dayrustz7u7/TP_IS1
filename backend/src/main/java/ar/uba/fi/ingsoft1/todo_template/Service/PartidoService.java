@@ -9,6 +9,7 @@ import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 
+import jakarta.mail.Part;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -151,8 +152,16 @@ public class PartidoService {
     public List<PartidoAbiertoDTO> obtenerPartidosAbiertos() {
         return partidoRepository.findAll()
                 .stream()
-                .filter(Partido::isEsPartidoAbierto)
+                .filter(p -> p.isEsPartidoAbierto() && p.getEstado() == EstadoPartido.PENDIENTE)
                 .map(PartidoAbiertoDTO::new)  // transforma a DTO simple
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public List<Partido> obtenerPartidosAbiertosPendientes() {
+        return partidoRepository.findAll()
+                .stream()
+                .filter(p -> p.isEsPartidoAbierto() && p.getEstado() == EstadoPartido.PENDIENTE)
                 .collect(Collectors.toList());
     }
 
@@ -161,7 +170,7 @@ public class PartidoService {
     public List<Partido> obtenerPartidosConCupoDisponible() {
         return partidoRepository.findAll()
                 .stream()
-                .filter(p -> p.getJugadoresInscriptos().size() < p.getMaxJugadores())
+                .filter(p -> p.getJugadoresInscriptos().size() < p.getMaxJugadores() && p.getEstado() == EstadoPartido.PENDIENTE && p.isEsPartidoAbierto())
                 .collect(Collectors.toList());
     }
 

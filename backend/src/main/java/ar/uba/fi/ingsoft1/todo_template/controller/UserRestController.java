@@ -114,7 +114,6 @@ public class UserRestController {
     @Transactional
     @GetMapping("/me/matches")
     public ResponseEntity<List<PartidoAbiertoDTO>> getMisPartidos(Authentication auth) {
-        System.out.println("🔍 Entrando al endpoint /users/me/matches");
         if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
             String email = userDetails.username();
             return userRepository.findByEmail(email)

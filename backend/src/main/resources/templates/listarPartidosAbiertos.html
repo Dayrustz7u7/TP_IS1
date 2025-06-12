@@ -99,7 +99,7 @@
             // Traer todos los partidos abiertos
             const response = await fetch("http://localhost:8080/partidos/buscar_abiertos");
             if (!response.ok) throw new Error("Error al cargar partidos abiertos");
-            //partidosConCupo = await response.json();
+            partidosConCupo = await response.json();
 
             // Traer partidos donde el usuario está inscripto
             if (token) {
@@ -173,7 +173,7 @@
                 };
                 div.appendChild(boton);
 
-            } else if (!yaInscripto && faltantes > 0) {
+            } else if (!yaInscripto && partidosConCupo.some(p=> p.id === partido.id)) {
                 // botón "Inscribirme"
                 const boton = document.createElement("button");
                 boton.textContent = "Inscribirme";
