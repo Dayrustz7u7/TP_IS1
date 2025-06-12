@@ -85,7 +85,8 @@ public class PartidoPreviewController {
 
     @GetMapping("/listar_abiertos")
     public String mostrarPartidosAbiertos(Model model) {
-        List<Partido> partidos = partidoService.obtenerPartidosConCupoDisponible();
+        List<PartidoAbiertoDTO> partidos = partidoService.obtenerPartidosAbiertos();
+        System.out.println("Partidos abiertos encontrados: " + partidos.size());
         model.addAttribute("partidos", partidos);
         return "listarPartidosAbiertos";
     }

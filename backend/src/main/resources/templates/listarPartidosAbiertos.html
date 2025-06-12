@@ -85,8 +85,9 @@
     </div>
 </div>
 
-<script>
-    let todosLosPartidos = [];
+<script th:inline="javascript">
+    let todosLosPartidos = /*[[${partidos}]]*/ [];
+    let partidosConCupo = [];
     let partidosInscriptos = [];
     const token = localStorage.getItem("accessToken");
 
@@ -98,7 +99,7 @@
             // Traer todos los partidos abiertos
             const response = await fetch("http://localhost:8080/partidos/buscar_abiertos");
             if (!response.ok) throw new Error("Error al cargar partidos abiertos");
-            todosLosPartidos = await response.json();
+            //partidosConCupo = await response.json();
 
             // Traer partidos donde el usuario está inscripto
             if (token) {

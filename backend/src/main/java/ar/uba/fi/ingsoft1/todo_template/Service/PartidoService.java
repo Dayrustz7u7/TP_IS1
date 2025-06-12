@@ -147,6 +147,16 @@ public class PartidoService {
                 .anyMatch(j -> j.getUsername().equals(username));
     }
 
+    @Transactional(readOnly = true)
+    public List<PartidoAbiertoDTO> obtenerPartidosAbiertos() {
+        return partidoRepository.findAll()
+                .stream()
+                .filter(Partido::isEsPartidoAbierto)
+                .map(PartidoAbiertoDTO::new)  // transforma a DTO simple
+                .collect(Collectors.toList());
+    }
+
+
     @Transactional
     public List<Partido> obtenerPartidosConCupoDisponible() {
         return partidoRepository.findAll()
