@@ -35,7 +35,7 @@ public class Partido {
 
     public Partido(User organizador) {
         this.organizador = organizador;
-        this.estado = EstadoPartido.FINALIZADO;
+        this.estado = EstadoPartido.PENDIENTE;
         this.jugadoresInscriptos = new ArrayList<>();
     }
 

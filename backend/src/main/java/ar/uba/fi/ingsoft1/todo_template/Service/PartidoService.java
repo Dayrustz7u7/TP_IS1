@@ -9,10 +9,12 @@ import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 
+import jakarta.mail.Part;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.Optional;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -98,22 +100,89 @@ public class PartidoService {
             return false;
         }
 
-        System.out.println("No fallo todavía");
 
         if (partido.getJugadoresInscriptos().contains(jugador)) return false; // ya inscrito
         if (partido.getJugadoresInscriptos().size() >= partido.getMaxJugadores()) return false; // partido lleno
 
         partido.getJugadoresInscriptos().add(jugador);
+        List<User> jugadoresInscriptos = partido.getJugadoresInscriptos();//DEBUG
+
+        for (User j : jugadoresInscriptos) {
+            System.out.println("Jugador inscrito: " + j.getUsername()); //DEBUG
+        }
+
+        partidoRepository.save(partido);
+
+        System.out.println("Se pudo inscribir");
+        return true;
+    }
+
+   @Transactional
+   public boolean darseDeBaja(Long partidoId, User user) {
+        Optional<Partido> partidoOpt = partidoRepository.findById(partidoId);
+        Optional<User> usuarioOpt = userRepository.findById(user.getId());
+
+        if (partidoOpt.isEmpty() || usuarioOpt.isEmpty()) return false;
+
+        Partido partido = partidoOpt.get();
+        User jugador = usuarioOpt.get();
+
+        if (!partido.getJugadoresInscriptos().contains(jugador)) {
+            return false; // no estaba inscrito
+        }
+
+        partido.getJugadoresInscriptos().remove(jugador);
         partidoRepository.save(partido);
 
 
         return true;
     }
+
+    public boolean usuarioInscriptoEnPartido(Long partidoId, String username) {
+        Optional<Partido> partidoOpt = partidoRepository.findById(partidoId);
+        if (partidoOpt.isEmpty()) {
+            return false;
+        }
+
+        Partido partido = partidoOpt.get();
+
+        return partido.getJugadoresInscriptos().stream()
+                .anyMatch(j -> j.getUsername().equals(username));
+    }
+
+    @Transactional(readOnly = true)
+    public List<PartidoAbiertoDTO> obtenerPartidosAbiertos() {
+        return partidoRepository.findAll()
+                .stream()
+                .filter(p -> p.isEsPartidoAbierto() && p.getEstado() == EstadoPartido.PENDIENTE)
+                .map(PartidoAbiertoDTO::new)  // transforma a DTO simple
+                .collect(Collectors.toList());
+    }
+
+    @Transactional
+    public List<Partido> obtenerPartidosAbiertosPendientes() {
+        return partidoRepository.findAll()
+                .stream()
+                .filter(p -> p.isEsPartidoAbierto() && p.getEstado() == EstadoPartido.PENDIENTE)
+                .collect(Collectors.toList());
+    }
+
+
     @Transactional
     public List<Partido> obtenerPartidosConCupoDisponible() {
         return partidoRepository.findAll()
                 .stream()
-                .filter(p -> p.getJugadoresInscriptos().size() < p.getMaxJugadores())
+                .filter(p -> p.getJugadoresInscriptos().size() < p.getMaxJugadores() && p.getEstado() == EstadoPartido.PENDIENTE && p.isEsPartidoAbierto())
+                .collect(Collectors.toList());
+    }
+
+    public List<Partido> partidosUsuarioInscripto(User user, List<Partido> partidos) {
+        if (user == null || partidos == null) {
+            return Collections.emptyList();
+        }
+        return partidos.stream()
+                .filter(partido -> partido.getJugadoresInscriptos().stream()
+                        .anyMatch(j -> j.getUsername().equals(user.getUsername())))
                 .collect(Collectors.toList());
     }
 

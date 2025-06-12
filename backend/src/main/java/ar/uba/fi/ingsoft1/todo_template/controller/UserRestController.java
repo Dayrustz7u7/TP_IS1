@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.todo_template.DTO.*;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
+import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
@@ -34,18 +35,21 @@ public class UserRestController {
     private final VerificationTokenRepository verificationTokenRepository;
     private final UserRepository userRepository;
     private final PartidoRepository partidoRepository;
+    private final EquipoRepository equipoRepository;
 
     @Autowired
     public UserRestController(
             UserService userService,
             VerificationTokenRepository verificationTokenRepository,
             UserRepository userRepository,
-            PartidoRepository partidoRepository
+            PartidoRepository partidoRepository,
+            EquipoRepository equipoRepository
     ) {
         this.userService = userService;
         this.verificationTokenRepository = verificationTokenRepository;
         this.userRepository = userRepository;
         this.partidoRepository = partidoRepository;
+        this.equipoRepository = equipoRepository;
     }
 
     @PostMapping(produces = "application/json")
@@ -174,6 +178,25 @@ public class UserRestController {
                 .toList();
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/me/equipos")
+    public ResponseEntity<List<EquipoDTO>> obtenerMisEquipos(Authentication auth) {
+        if (auth == null || auth.getPrincipal() == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
+            String email = userDetails.username(); // obtenemos el email
+            return userRepository.findByEmail(email)
+                    .map(user -> {
+                        List<EquipoDTO> equipos = userService.obtenerEquiposDelUsuario(user.getId());
+                        return ResponseEntity.ok(equipos);
+                    })
+                    .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
+        }
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
 }

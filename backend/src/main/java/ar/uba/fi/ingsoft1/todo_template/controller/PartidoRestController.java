@@ -20,7 +20,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -121,6 +123,48 @@ public class PartidoRestController {
         } else {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("No se pudo inscribir al usuario");
         }
+    }
+
+    // Darse de baja de un partido
+    @DeleteMapping("/{partidoId}/baja-jugador")
+    @Operation(summary = "Darse de baja de un partido")
+    public ResponseEntity<String> darseDeBaja(
+            @PathVariable Long partidoId,
+            Authentication auth) {
+
+        System.out.println("Intentando darse de baja del partido con ID: " + partidoId);
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("No autenticado");
+        }
+
+        System.out.println("Buscando jugador con email: " + userDetails.username());
+        Optional<User> userOpt = userRepository.findByEmail(userDetails.username());
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado");
+        }
+        System.out.println("Se llama al Service para darse de baja del partido");
+        boolean resultado = partidoService.darseDeBaja(partidoId, userOpt.get());
+
+        System.out.println("Se llamo al Service para darse de baja del partido");
+        if (resultado) {
+            return ResponseEntity.ok("Baja exitosa");
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("No se pudo dar de baja al usuario");
+        }
+    }
+
+
+
+
+    @GetMapping("/{id}/inscripto")
+    public ResponseEntity<?> partidosInscriptos(@PathVariable Long id, Authentication authentication) {
+        String username = authentication.getName(); // obtiene el username desde el token JWT
+
+        boolean inscripto = partidoService.usuarioInscriptoEnPartido(id, username);
+
+        Map<String, Boolean> response = new HashMap<>();
+        response.put("inscripto", inscripto);
+        return ResponseEntity.ok(response);
     }
 
     // Obtener partidos abiertos como JSON (para JS)

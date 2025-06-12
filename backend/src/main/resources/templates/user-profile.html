@@ -32,7 +32,7 @@
         #backButton {
             margin: 20px 0 10px;
         }
-        #matchesHistory li {
+        #matchesHistory li, #teamsList li {
             font-size: 0.95rem;
         }
     </style>
@@ -47,6 +47,10 @@
             <img id="profilePicture" src="https://via.placeholder.com/130" alt="Foto de perfil del usuario" class="rounded-circle profile-picture" />
             <h3 id="profileUsername" class="mt-3 mb-1 fw-bold">Nombre de Usuario</h3>
             <p id="profileEmail" class="text-muted fst-italic">Correo Electrónico</p>
+
+            <a href="/equipos" class="btn btn-danger mt-3">
+                <i class="bi bi-plus-circle"></i> Crear equipo
+            </a>
         </div>
 
         <div class="profile-info px-3">
@@ -65,6 +69,12 @@
 
         <h5 class="text-center mb-3 text-danger fw-semibold">Historial</h5>
         <ul class="list-group" id="matchesHistory">
+            <li class="list-group-item text-center text-muted">Cargando...</li>
+        </ul>
+
+        <hr />
+        <h5 class="text-center mb-3 text-danger fw-semibold">Mis Equipos</h5>
+        <ul class="list-group" id="teamsList">
             <li class="list-group-item text-center text-muted">Cargando...</li>
         </ul>
     </div>
@@ -102,6 +112,7 @@
                 img.src = user.picture;
 
                 cargarPartidos();
+                cargarEquipos();
             })
             .catch(error => {
                 console.error("Error cargando perfil:", error);
@@ -123,13 +134,44 @@
                     $('#matchesHistory').append('<li class="list-group-item text-center text-muted">No hay partidos aún.</li>');
                     return;
                 }
+
                 matches.forEach(match => {
-                    $('#matchesHistory').append(`
-                        <li class="list-group-item">
-                            Partido en <strong>${match.zona}</strong> el <strong>${match.fecha}</strong>
-                            de ${match.horaInicio} a ${match.horaFin}.
-                            (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
-                        </li>`);
+                    const $li = $(`
+                    <li class="list-group-item">
+                        Partido en <strong>${match.zona}</strong> el <strong>${match.fecha}</strong>
+                        de ${match.horaInicio} a ${match.horaFin}.
+                        (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
+                        <br>
+                    </li>
+                `);
+
+                    const $boton = $('<button>')
+                        .text('Darme de baja')
+                        .addClass('btn btn-outline-danger mt-2')
+                        .on('click', async () => {
+                            try {
+                                const response = await fetch(`http://localhost:8080/partidos/${match.id}/baja-jugador`, {
+                                    method: "DELETE",
+                                    headers: {
+                                        "Authorization": "Bearer " + token,
+                                        "Content-Type": "application/json"
+                                    }
+                                });
+
+                                if (response.ok) {
+                                    alert("¡Te has dado de baja correctamente!");
+                                    cargarPartidos(); // recargar lista
+                                } else {
+                                    const mensaje = await response.text();
+                                    alert("Error al darse de baja: " + mensaje);
+                                }
+                            } catch (error) {
+                                alert("Error al intentar darte de baja: " + error.message);
+                            }
+                        });
+
+                    $li.append($boton); // ← Agregás el botón al li
+                    $('#matchesHistory').append($li); // ← Agregás el li con todo
                 });
             })
             .catch(error => {
@@ -137,6 +179,7 @@
                 alert("No se pudieron cargar los partidos.");
             });
     }
+
 
     function cargarReservas() {
         fetch("/users/me/reservas", { headers })
@@ -164,6 +207,48 @@
             });
     }
 
+    function cargarEquipos() {
+        fetch("/users/me/equipos", { headers })
+            .then(response => {
+                if (!response.ok) throw new Error("No autorizado para equipos");
+                return response.json();
+            })
+            .then(equipos => {
+                $('#teamsList').empty();
+                if (equipos.length === 0) {
+                    $('#teamsList').append('<li class="list-group-item text-center text-muted">No perteneces a ningún equipo aún.</li>');
+                } else {
+                    equipos.forEach(equipo => {
+                        const miembros = equipo.miembrosUsernames.map(username => `<li>${username}</li>`).join("");
+                        const equipoHTML = `
+                            <li class="list-group-item">
+                                <div class="d-flex align-items-center mb-2">
+                                    <img src="${equipo.logo}" alt="Logo del equipo" class="me-3" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                    <div>
+                                        <h5 class="mb-1 text-danger fw-semibold">${equipo.nombre}</h5>
+                                        <span class="badge me-1" style="background-color: ${equipo.colorPrincipal};">Principal</span>
+                                        <span class="badge" style="background-color: ${equipo.colorSecundario};">Secundario</span>
+                                        <p class="mb-0 mt-1 text-muted">Nivel: <strong>${equipo.nivel}</strong></p>
+                                    </div>
+                                    <a href="/editar-equipo?id=${equipo.id}" class="btn btn-sm btn-outline-danger ms-auto">
+                                        <i class="bi bi-pencil-square"></i> Editar
+                                    </a>
+                                </div>
+                                <div>
+                                    <p class="fw-semibold mb-1">Miembros:</p>
+                                    <ul class="mb-0">${miembros}</ul>
+                                </div>
+                            </li>`;
+                        $('#teamsList').append(equipoHTML);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("No se pudo cargar la información de equipos.");
+            });
+    }
+
     $('#btnVerPartidos').click(cargarPartidos);
     $('#btnVerReservas').click(cargarReservas);
 
@@ -172,6 +257,5 @@
 
 </body>
 </html>
-
 
 
