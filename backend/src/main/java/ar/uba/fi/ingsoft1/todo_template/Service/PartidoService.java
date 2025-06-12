@@ -11,6 +11,7 @@ import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 
 import jakarta.mail.Part;
+import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -134,6 +135,7 @@ public class PartidoService {
         partido.getJugadoresInscriptos().remove(jugador);
         partidoRepository.save(partido);
 
+
         return true;
     }
 
@@ -183,6 +185,35 @@ public class PartidoService {
                 .filter(partido -> partido.getJugadoresInscriptos().stream()
                         .anyMatch(j -> j.getUsername().equals(user.getUsername())))
                 .collect(Collectors.toList());
+    }
+
+    public List<Partido> obtenerTodos() {
+        return partidoRepository.findAll();
+    }
+    @Transactional
+    public boolean cancelarReserva(Long partidoId, String motivo) throws ItemNotFoundException {
+        Partido partido = partidoRepository.findById(partidoId)
+                .orElseThrow(() -> new ItemNotFoundException("Partido", partidoId));
+
+        if (partido.getEstado() == EstadoPartido.CANCELADO) {
+            return false;
+        }
+
+        if (partido.getEstado() == EstadoPartido.FINALIZADO) {
+            return false;
+        }
+
+        partido.setEstado(EstadoPartido.CANCELADO);
+        partidoRepository.save(partido);
+
+        return true;
+    }
+
+    public boolean puedeSerCancelado(Long partidoId) {
+        return partidoRepository.findById(partidoId)
+                .map(partido -> partido.getEstado() != EstadoPartido.CANCELADO &&
+                        partido.getEstado() != EstadoPartido.FINALIZADO)
+                .orElse(false);
     }
 
     @Transactional(readOnly = true)

@@ -2,13 +2,17 @@ package ar.uba.fi.ingsoft1.todo_template.Service;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
+import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
+import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.CanchaEditException;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -71,8 +75,15 @@ public class CanchaService {
         return canchaRepository.save(cancha);
     }
 
+    @Autowired
+    private PartidoRepository partidoRepository;
+
     private boolean tieneReservasFuturas(Cancha cancha) {
-        return false;
+        LocalDate hoy = LocalDate.now();
+        List<Partido> reservasFuturas = partidoRepository.findReservasFuturas(hoy, EstadoPartido.CANCELADO);
+
+        return reservasFuturas.stream()
+                .anyMatch(partido -> partido.getCancha().getId().equals(cancha.getId()));
     }
     @Transactional
     public Cancha cambiarEstadoCancha(Long id, boolean activa) throws ItemNotFoundException, CanchaEditException {

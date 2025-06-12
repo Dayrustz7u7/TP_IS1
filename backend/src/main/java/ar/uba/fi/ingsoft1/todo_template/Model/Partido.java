@@ -124,6 +124,13 @@ public class Partido {
         }
         this.jugadoresInscriptos.addAll(arrayList);
     }
+
+    public User getOrganizador() {
+        return organizador;
+    }
+    public void setEstado(EstadoPartido estado) {
+        this.estado = estado;
+    }
 }
 
 

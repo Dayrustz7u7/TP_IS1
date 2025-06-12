@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
+import ar.uba.fi.ingsoft1.todo_template.DTO.*;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoResponseDTO;
@@ -8,6 +9,7 @@ import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
+import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -185,4 +187,56 @@ public class PartidoRestController {
     }
 
 
+
+    // DashBoard para Administrador
+    @GetMapping("/admin/dashboard-reservas")
+    @Operation(summary = "Dashboard de reservas para el administrador")
+    public ResponseEntity<List<ReservaDashboardDTO>> dashboardReservas() {
+        List<Partido> partidos = partidoService.obtenerTodos();
+        List<ReservaDashboardDTO> resultado = partidos.stream()
+                .map(p -> new ReservaDashboardDTO(
+                        p.getId(),
+                        p.getCancha().getNombre(),
+                        p.getFecha(),
+                        p.getHoraInicio(),
+                        p.getHoraFin(),
+                        p.isEsPartidoAbierto(),
+                        p.getEstado(),
+                        p.getOrganizador().getUsername()
+                )).toList();
+
+        return ResponseEntity.ok(resultado);
+    }
+    @PatchMapping("/{partidoId}/cancelar")
+    @Operation(summary = "Cancelar una reserva (solo administradores)")
+    public ResponseEntity<String> cancelarReserva(
+            @PathVariable Long partidoId,
+            @Valid @RequestBody CancelacionReservaDTO cancelacionDTO,
+            Authentication auth) {
+
+        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("No autenticado");
+        }
+
+        try {
+            boolean cancelado = partidoService.cancelarReserva(partidoId, cancelacionDTO.getMotivo());
+
+            if (cancelado) {
+                return ResponseEntity.ok("Reserva cancelada exitosamente");
+            } else {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body("La reserva no puede ser cancelada");
+            }
+        } catch (ItemNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("Reserva no encontrada");
+        }
+    }
+
+    @GetMapping("/{partidoId}/puede-cancelar")
+    @Operation(summary = "Verificar si una reserva puede ser cancelada")
+    public ResponseEntity<Boolean> puedeCancelarReserva(@PathVariable Long partidoId) {
+        boolean puedeCancelar = partidoService.puedeSerCancelado(partidoId);
+        return ResponseEntity.ok(puedeCancelar);
+    }
 }
