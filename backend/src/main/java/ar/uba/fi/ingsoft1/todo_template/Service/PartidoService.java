@@ -69,8 +69,8 @@ public class PartidoService {
         } else {
             partido.setPartidoCerrado();
 
-            Equipo eq1 = equipoRepository.findById(dto.equipo1Id()).orElseThrow();
-            Equipo eq2 = equipoRepository.findById(dto.equipo2Id()).orElseThrow();
+            //Equipo eq1 = equipoRepository.findById(dto.equipo1Id()).orElseThrow();
+            //Equipo eq2 = equipoRepository.findById(dto.equipo2Id()).orElseThrow();
 
             //partido.setEquiposInscriptos(List.of(eq1, eq2));
         }
