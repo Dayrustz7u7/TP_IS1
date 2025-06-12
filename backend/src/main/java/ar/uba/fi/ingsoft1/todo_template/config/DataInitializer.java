@@ -177,7 +177,7 @@ public class DataInitializer implements CommandLineRunner {
                 partidoCompleto.setMinCantidadJugadores(10);
                 partidoCompleto.setMaxCantidadJugadores(14);
                 partidoCompleto.setJugadoresInscriptos(new ArrayList<>());
-                partidoCompleto.setEstado(EstadoPartido.COMPLETO);
+                partidoCompleto.setEstado(EstadoPartido.CONFIRMADO);
                 partidoRepository.save(partidoCompleto);
 
                 // 3. Partido CANCELADO (para ver cómo se ve)
@@ -228,7 +228,7 @@ public class DataInitializer implements CommandLineRunner {
                 partidoHoy2.setMinCantidadJugadores(10);
                 partidoHoy2.setMaxCantidadJugadores(14);
                 partidoHoy2.setJugadoresInscriptos(new ArrayList<>());
-                partidoHoy2.setEstado(EstadoPartido.COMPLETO);
+                partidoHoy2.setEstado(EstadoPartido.CONFIRMADO);
                 partidoRepository.save(partidoHoy2);
 
                 System.out.println("✅ Partidos de prueba creados:");

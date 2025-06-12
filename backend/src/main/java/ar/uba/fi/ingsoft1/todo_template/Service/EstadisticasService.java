@@ -51,7 +51,7 @@ public class EstadisticasService {
         int totalSlots = horariosDisponibles.size();
 
         long reservasConfirmadas = partidoRepository.countByCanchaAndFechaAndEstado(
-                cancha, fecha, EstadoPartido.COMPLETO);
+                cancha, fecha, EstadoPartido.CONFIRMADO);
         long reservasPendientes = partidoRepository.countByCanchaAndFechaAndEstado(
                 cancha, fecha, EstadoPartido.PENDIENTE);
         long reservasCanceladas = partidoRepository.countByCanchaAndFechaAndEstado(
@@ -81,7 +81,7 @@ public class EstadisticasService {
         var partidos = partidoRepository.findByCanchaAndFechaBetween(cancha, fechaInicio, fechaFin);
 
         long reservasConfirmadas = partidos.stream()
-                .filter(p -> p.getEstado() == EstadoPartido.COMPLETO)
+                .filter(p -> p.getEstado() == EstadoPartido.CONFIRMADO)
                 .count();
         long reservasPendientes = partidos.stream()
                 .filter(p -> p.getEstado() == EstadoPartido.PENDIENTE)
