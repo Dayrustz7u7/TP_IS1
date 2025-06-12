@@ -1,7 +1,7 @@
 package ar.uba.fi.ingsoft1.todo_template.Service;
+import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoCerradoRequestDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.*;
 import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
@@ -61,22 +61,49 @@ public class PartidoService {
         partido.setFecha(fecha);
         partido.setHoraInicio(horaInicio);
         partido.setHoraFin(horaFin);
-
-        if ("ABIERTO".equalsIgnoreCase(dto.tipoPartido())) {
-            partido.setPartidoAbierto();
-            partido.setMinCantidadJugadores(dto.minJugadores());
-            partido.setMaxCantidadJugadores(dto.maxJugadores());
-        } else {
-            partido.setPartidoCerrado();
-
-            //Equipo eq1 = equipoRepository.findById(dto.equipo1Id()).orElseThrow();
-            //Equipo eq2 = equipoRepository.findById(dto.equipo2Id()).orElseThrow();
-
-            //partido.setEquiposInscriptos(List.of(eq1, eq2));
-        }
+        partido.setMinCantidadJugadores(dto.minJugadores());
+        partido.setMaxCantidadJugadores(dto.maxJugadores());
+        partido.setPartidoAbierto();
 
         return Optional.of(partidoRepository.save(partido));
     }
+
+    public Optional<Partido> crearPartidoCerrado(CrearPartidoCerradoRequestDTO dto) {
+        Optional<Cancha> canchaOpt = canchaRepository.findById(dto.canchaId());
+        Optional<User> organizadorOpt = userRepository.findById(dto.organizadorId());
+        Optional<Equipo> equipo1Opt = equipoRepository.findById(dto.equipo1Id());
+        Optional<Equipo> equipo2Opt = equipoRepository.findById(dto.equipo2Id());
+
+        if (canchaOpt.isEmpty() || organizadorOpt.isEmpty()
+                || equipo1Opt.isEmpty() || equipo2Opt.isEmpty()) {
+            return Optional.empty(); // Alguno no existe
+        }
+
+        Cancha cancha = canchaOpt.get();
+        User organizador = organizadorOpt.get();
+        Equipo equipo1 = equipo1Opt.get();
+        Equipo equipo2 = equipo2Opt.get();
+
+        LocalDate fecha = LocalDate.parse(dto.fecha());
+        LocalTime horaInicio = LocalTime.parse(dto.horaInicio());
+        LocalTime horaFin = LocalTime.parse(dto.horaFin());
+
+        boolean ocupada = partidoRepository.existsByCanchaAndFechaAndHoraInicioAndHoraFin(
+                cancha, fecha, horaInicio, horaFin);
+
+        if (ocupada) return Optional.empty();
+
+        Partido partido = new Partido(organizador);
+        partido.setCancha(cancha);
+        partido.setFecha(fecha);
+        partido.setHoraInicio(horaInicio);
+        partido.setHoraFin(horaFin);
+        partido.setPartidoCerrado(); // método específico para marcarlo como cerrado
+        partido.setEquiposInscriptos(List.of(equipo1, equipo2));
+
+        return Optional.of(partidoRepository.save(partido));
+    }
+
 
     public List<PartidoAbiertoDTO> listarPartidosAbiertosConFiltros(String zona, LocalDate fecha) {
         List<Partido> partidos = partidoRepository.findByEsPartidoAbiertoTrue();
@@ -128,8 +155,8 @@ public class PartidoService {
         return true;
     }
 
-   @Transactional
-   public boolean darseDeBaja(Long partidoId, User user) {
+    @Transactional
+    public boolean darseDeBaja(Long partidoId, User user) {
         Optional<Partido> partidoOpt = partidoRepository.findById(partidoId);
         Optional<User> usuarioOpt = userRepository.findById(user.getId());
 
@@ -225,15 +252,4 @@ public class PartidoService {
                         partido.getEstado() != EstadoPartido.FINALIZADO)
                 .orElse(false);
     }
-
-    @Transactional(readOnly = true)
-    public List<PartidoCerradoDTO> obtenerPartidosCerrados() {
-        return partidoRepository.findAll()
-                .stream()
-                .filter(p -> !p.isEsPartidoAbierto() || p.getEstado() != EstadoPartido.PENDIENTE)
-                .map(PartidoCerradoDTO::new)
-                .collect(Collectors.toList());
-    }
-
-
 }

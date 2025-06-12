@@ -1,10 +1,6 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.*;
-import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoResponseDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
@@ -68,10 +64,7 @@ public class PartidoRestController {
                 partidoRequestDTO.horaFin(),
                 partidoRequestDTO.minJugadores(),
                 partidoRequestDTO.maxJugadores(),
-                organizador.getId(),
-                partidoRequestDTO.tipoPartido(),
-                partidoRequestDTO.equipo1Id(),
-                partidoRequestDTO.equipo2Id()
+                organizador.getId()
         );
 
         return partidoService.crearReserva(dtoConOrganizador)
@@ -100,14 +93,38 @@ public class PartidoRestController {
                 requestDTO.horaFin(),
                 requestDTO.minJugadores(),
                 requestDTO.maxJugadores(),
-                organizador.getId(),
-                requestDTO.tipoPartido(),
-                requestDTO.equipo1Id(),
-                requestDTO.equipo2Id()
+                organizador.getId()
         );
         partidoService.crearReserva(dtoConOrganizador);
         return "listarPartidosAbiertos";
     }
+
+    @PostMapping(value = "/crear-cerrado", consumes = "application/x-www-form-urlencoded")
+    public String crearPartidoCerradoDesdeFormulario(@Valid CrearPartidoCerradoRequestDTO requestDTO) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        JwtUserDetails userDetails = (JwtUserDetails) auth.getPrincipal();
+        String email = userDetails.username();
+
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            return "redirect:/login";
+        }
+
+        User organizador = userOpt.get();
+        CrearPartidoCerradoRequestDTO dtoConOrganizador = new CrearPartidoCerradoRequestDTO(
+                requestDTO.canchaId(),
+                requestDTO.fecha(),
+                requestDTO.horaInicio(),
+                requestDTO.horaFin(),
+                requestDTO.equipo1Id(),
+                requestDTO.equipo2Id(),
+                organizador.getId()
+        );
+
+        partidoService.crearPartidoCerrado(dtoConOrganizador);
+        return "listarPartidosCerrados"; // Asegurate que esta vista exista
+    }
+
 
     // Inscribirse a partido
     @PostMapping("/{partidoId}/inscribirse")
@@ -186,13 +203,6 @@ public class PartidoRestController {
                 .collect(Collectors.toList());
     }
 
-    @GetMapping("/cerrados")
-    @Operation(summary = "Obtener partidos cerrados")
-    public List<PartidoCerradoDTO> obtenerPartidosCerrados() {
-        return partidoService.obtenerPartidosCerrados();
-    }
-
-
     // DashBoard para Administrador
     @GetMapping("/admin/dashboard-reservas")
     @Operation(summary = "Dashboard de reservas para el administrador")
@@ -245,3 +255,4 @@ public class PartidoRestController {
         return ResponseEntity.ok(puedeCancelar);
     }
 }
+
