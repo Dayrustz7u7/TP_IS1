@@ -2,8 +2,10 @@ package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
+import ar.uba.fi.ingsoft1.todo_template.Model.Equipo;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
+import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
 import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
@@ -34,11 +36,13 @@ public class PartidoPreviewController {
     private final CanchaService canchaService;
     private final PartidoService partidoService;
     private final UserRepository userRepository;
+    private final EquipoRepository equipoRepository;
 
-    public PartidoPreviewController(CanchaService canchaService, PartidoService partidoService, UserRepository userRepository) {
+    public PartidoPreviewController(CanchaService canchaService, PartidoService partidoService, UserRepository userRepository, EquipoRepository equipoRepository) {
         this.canchaService = canchaService;
         this.partidoService = partidoService;
         this.userRepository = userRepository;
+        this.equipoRepository = equipoRepository;
     }
 
 
@@ -48,15 +52,26 @@ public class PartidoPreviewController {
             @RequestParam String fecha,
             @RequestParam String horaInicio,
             @RequestParam String horaFin,
+            @AuthenticationPrincipal JwtUserDetails userDetails,
             Model model) {
 
         // Buscar cancha
         Optional<Cancha> canchaOptional = canchaService.obtenerCanchaPorId(canchaId);
         if (canchaOptional.isEmpty()) {
-            return "redirect:/error"; // o mostrar un mensaje
+            return "redirect:/error";
         }
 
         Cancha cancha = canchaOptional.get();
+
+        // Obtener usuario autenticado
+        Optional<User> usuarioOpt = userRepository.findByEmail(userDetails.username());
+        if (usuarioOpt.isEmpty()) {
+            return "redirect:/error"; // o mostrar un error más descriptivo
+        }
+        User usuario = usuarioOpt.get();
+
+        // Obtener equipos del usuario
+        List<Equipo> equipos = equipoRepository.findByMiembro(usuario);
 
         // Crear objeto Partido manual
         Partido partido = new Partido();
@@ -66,21 +81,23 @@ public class PartidoPreviewController {
         partido.setHoraFin(LocalTime.parse(horaFin));
         partido.setMaxCantidadJugadores(12);
         partido.setMinCantidadJugadores(8);
-        partido.setJugadoresInscriptos(new ArrayList<User>());
+        partido.setJugadoresInscriptos(new ArrayList<>());
 
-        // Usar el constructor del DTO que ya tenés
-        PartidoAbiertoDTO dto = new PartidoAbiertoDTO(partido);
+        //PartidoAbiertoDTO dto = new PartidoAbiertoDTO(partido);
 
-        model.addAttribute("partido", dto);
+        // Agregar atributos al modelo para el form
+        model.addAttribute("partido", partido);
         model.addAttribute("canchaNombre", cancha.getNombre());
         model.addAttribute("fecha", partido.getFecha().toString());
         model.addAttribute("zona", cancha.getZona());
         model.addAttribute("horaInicio", partido.getHoraInicio());
         model.addAttribute("horaFin", partido.getHoraFin());
         model.addAttribute("canchaId", cancha.getId());
+        model.addAttribute("equipos", equipos); // <- Esto es lo que importa
 
-        return "crearPartido"; // el nombre del .html de Thymeleaf
+        return "crearPartido";
     }
+
 
 
     @GetMapping("/listar_abiertos")

@@ -70,8 +70,8 @@ public class PartidoRestController {
                 partidoRequestDTO.maxJugadores(),
                 organizador.getId(),
                 partidoRequestDTO.tipoPartido(),
-                partidoRequestDTO.equipo1Id(),
-                partidoRequestDTO.equipo2Id()
+                partidoRequestDTO.equipo1(),
+                partidoRequestDTO.equipo2()
         );
 
         return partidoService.crearReserva(dtoConOrganizador)
@@ -102,8 +102,8 @@ public class PartidoRestController {
                 requestDTO.maxJugadores(),
                 organizador.getId(),
                 requestDTO.tipoPartido(),
-                requestDTO.equipo1Id(),
-                requestDTO.equipo2Id()
+                requestDTO.equipo1(),
+                requestDTO.equipo2()
         );
         partidoService.crearReserva(dtoConOrganizador);
         return "listarPartidosAbiertos";

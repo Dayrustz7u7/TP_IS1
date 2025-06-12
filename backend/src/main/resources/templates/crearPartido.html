@@ -87,26 +87,26 @@
 
     <!-- Selección de Equipos para Partido Cerrado (inicialmente oculto) -->
     <div id="bloqueEquipos" style="display: none;">
+      <!-- Equipo 1: selección de tus equipos -->
       <div class="mb-3">
-        <label for="equipo1" class="form-label">Equipo 1</label>
-        <select id="equipo1" name="equipo1" class="form-select">
-          <option disabled selected>Seleccionar equipo</option>
-          <!-- Opciones hardcodeadas por ahora -->
-          <option value="1">Equipo Rojo</option>
-          <option value="2">Equipo Azul</option>
+        <label for="equipo1Id" class="form-label">Tu Equipo (Equipo 1)</label>
+        <select id="equipo1Id" name="equipo1Id" class="form-select" required>
+          <option value="" disabled selected>Seleccionar tu equipo</option>
+          <option th:each="equipo : ${equipos}"
+                  th:value="${equipo.id}"
+                  th:text="${equipo.nombre}">
+          </option>
         </select>
       </div>
 
+      <!-- Equipo 2: ingresar nombre del equipo rival -->
       <div class="mb-3">
-        <label for="equipo2" class="form-label">Equipo 2</label>
-        <select id="equipo2" name="equipo2" class="form-select">
-          <option disabled selected>Seleccionar equipo</option>
-          <!-- Opciones hardcodeadas por ahora -->
-          <option value="3">Equipo Verde</option>
-          <option value="4">Equipo Negro</option>
-        </select>
+        <label for="equipo2Nombre" class="form-label">Nombre del Equipo Rival (Equipo 2)</label>
+        <input type="text" id="equipo2Nombre" name="equipo2Nombre" class="form-control"
+               placeholder="Ej: Panteras Negras" />
       </div>
     </div>
+
 
     <!-- Jugadores mínimos y máximos (solo para partido abierto) -->
     <div id="bloqueJugadores">
