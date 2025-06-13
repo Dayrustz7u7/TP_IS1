@@ -117,12 +117,12 @@ public class PartidoRestController {
                 requestDTO.horaInicio(),
                 requestDTO.horaFin(),
                 requestDTO.equipo1Id(),
-                requestDTO.equipo2Id(),
+                requestDTO.equipo2Nombre(),
                 organizador.getId()
         );
 
         partidoService.crearPartidoCerrado(dtoConOrganizador);
-        return "listarPartidosCerrados"; // Asegurate que esta vista exista
+        return "listarPartidosCerrados";
     }
 
 

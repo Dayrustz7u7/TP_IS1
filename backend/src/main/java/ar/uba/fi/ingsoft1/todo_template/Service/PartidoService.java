@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.todo_template.Service;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoCerradoRequestDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.*;
 import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
@@ -71,12 +72,12 @@ public class PartidoService {
     public Optional<Partido> crearPartidoCerrado(CrearPartidoCerradoRequestDTO dto) {
         Optional<Cancha> canchaOpt = canchaRepository.findById(dto.canchaId());
         Optional<User> organizadorOpt = userRepository.findById(dto.organizadorId());
-        Optional<Equipo> equipo1Opt = equipoRepository.findById(dto.equipo1Id());
-        Optional<Equipo> equipo2Opt = equipoRepository.findById(dto.equipo2Id());
+        Optional<Equipo> equipo1Opt =  equipoRepository.findById(dto.equipo1Id());
+        Optional<Equipo> equipo2Opt = equipoRepository.findByNombre(dto.equipo2Nombre());
 
         if (canchaOpt.isEmpty() || organizadorOpt.isEmpty()
                 || equipo1Opt.isEmpty() || equipo2Opt.isEmpty()) {
-            return Optional.empty(); // Alguno no existe
+            return Optional.empty(); // algún recurso no existe
         }
 
         Cancha cancha = canchaOpt.get();
@@ -98,17 +99,11 @@ public class PartidoService {
         partido.setFecha(fecha);
         partido.setHoraInicio(horaInicio);
         partido.setHoraFin(horaFin);
-        partido.setPartidoCerrado(); // método específico para marcarlo como cerrado
+        partido.setPartidoCerrado(); // método específico para cerrarlo
         partido.setEquiposInscriptos(List.of(equipo1, equipo2));
 
         return Optional.of(partidoRepository.save(partido));
     }
-
-    public List<Equipo> obtenerEquiposDelUsuario(User user) {
-        return equipoRepository.findByMiembro(user);
-    }
-
-
 
     public List<PartidoAbiertoDTO> listarPartidosAbiertosConFiltros(String zona, LocalDate fecha) {
         List<Partido> partidos = partidoRepository.findByEsPartidoAbiertoTrue();
@@ -202,6 +197,20 @@ public class PartidoService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
+    public List<PartidoCerradoDTO> obtenerPartidosCerrados() {
+        return partidoRepository.findAll()
+                .stream()
+                .filter(p -> !p.isEsPartidoAbierto() && p.getEstado() == EstadoPartido.PENDIENTE)
+                .map(PartidoCerradoDTO::new)
+                .collect(Collectors.toList());
+    }
+
+    public List<Equipo> obtenerEquiposDelUsuario(User user) {
+        return equipoRepository.findByMiembro(user);
+    }
+
+
     @Transactional
     public List<Partido> obtenerPartidosAbiertosPendientes() {
         return partidoRepository.findAll()
@@ -209,6 +218,8 @@ public class PartidoService {
                 .filter(p -> p.isEsPartidoAbierto() && p.getEstado() == EstadoPartido.PENDIENTE)
                 .collect(Collectors.toList());
     }
+
+
 
 
     @Transactional

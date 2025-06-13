@@ -8,6 +8,6 @@ public record CrearPartidoCerradoRequestDTO(
         @NotNull String horaInicio,   // "HH:mm"
         @NotNull String horaFin,
         @NotNull Long equipo1Id,
-        @NotNull Long equipo2Id,
+        @NotNull String equipo2Nombre,
         Long organizadorId
 ) {}

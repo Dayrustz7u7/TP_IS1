@@ -173,4 +173,23 @@ public class PartidoPreviewController {
         System.out.println("API - Cantidad de reservas del usuario: " + response.size());
         return ResponseEntity.ok(response);
     }
+
+    // API JSON
+    @GetMapping("/buscar_cerrados")
+    @ResponseBody
+    public List<PartidoCerradoDTO> buscarPartidosCerrados() {
+        List<PartidoCerradoDTO> partidos = partidoService.obtenerPartidosCerrados();
+        System.out.println("API - Partidos cerrados encontrados: " + partidos.size());
+        return partidos;
+    }
+
+    // Vista Thymeleaf
+    @GetMapping("/listar_cerrados")
+    public String mostrarPartidosCerrados(Model model) {
+        List<PartidoCerradoDTO> partidos = partidoService.obtenerPartidosCerrados();
+        System.out.println("Partidos cerrados encontrados: " + partidos.size());
+        model.addAttribute("partidos", partidos);
+        return "listarPartidosCerrados";
+    }
+
 }

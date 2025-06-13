@@ -80,15 +80,10 @@
             </select>
         </div>
 
+        <!-- Equipo 2 por nombre (string) -->
         <div class="mb-3">
-            <label for="equipo2Id" class="form-label">Equipo 2</label>
-            <select id="equipo2Id" name="equipo2Id" class="form-select" required>
-                <option disabled selected>Seleccionar equipo</option>
-                <option th:each="equipo : ${equiposDisponibles}"
-                        th:value="${equipo.id}"
-                        th:text="${equipo.nombre}">
-                </option>
-            </select>
+            <label for="equipo2Nombre" class="form-label">Nombre del Equipo 2</label>
+            <input type="text" id="equipo2Nombre" name="equipo2Nombre" class="form-control" required />
         </div>
 
         <div class="d-grid">
@@ -102,7 +97,7 @@
 <script>
     document.getElementById("formCrearPartidoCerrado").addEventListener("submit", function(e) {
         const eq1 = document.getElementById("equipo1Id").value;
-        const eq2 = document.getElementById("equipo2Id").value;
+        const eq2 = document.getElementById("equipo2Nombre").value;
 
         if (eq1 === eq2) {
             alert("No podés seleccionar el mismo equipo dos veces.");
