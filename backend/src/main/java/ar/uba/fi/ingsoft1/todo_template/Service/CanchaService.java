@@ -77,19 +77,12 @@ public class CanchaService {
         return canchaRepository.save(cancha);
     }
 
-    @Autowired
-    private PartidoRepository partidoRepository;
-
     private boolean tieneReservasFuturas(Cancha cancha) {
         LocalDate hoy = LocalDate.now();
         List<Partido> reservasFuturas = partidoRepository.findReservasFuturas(hoy, EstadoPartido.CANCELADO);
 
         return reservasFuturas.stream()
                 .anyMatch(partido -> partido.getCancha().getId().equals(cancha.getId()));
-        LocalDate hoy = LocalDate.now();
-        return partidoRepository.existsByCanchaAndFechaAfterAndEstadoNot(
-                cancha, hoy, EstadoPartido.FINALIZADO
-        );
     }
     @Transactional
     public Cancha cambiarEstadoCancha(Long id, boolean activa) throws ItemNotFoundException, CanchaEditException {
