@@ -31,6 +31,9 @@ public class Partido {
     private List<User> jugadoresInscriptos;
     private EstadoPartido estado;
 
+    @ManyToMany
+    private List<Equipo> equiposInscriptos;
+
     public Partido() {}
 
     public Partido(User organizador) {
@@ -68,6 +71,10 @@ public class Partido {
     public void setMaxCantidadJugadores(int maxCantidadJugadores){
         this.maxJugadores = maxCantidadJugadores;
     }
+
+    public void setEquiposInscriptos(List<Equipo> equiposInscriptos) {this.equiposInscriptos = equiposInscriptos;}
+
+    public List<Equipo> getEquiposInscriptos() {return equiposInscriptos;}
 
     public Long getId() {
         return id;

@@ -1,13 +1,14 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
+import ar.uba.fi.ingsoft1.todo_template.Model.Equipo;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
 import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
-import ar.uba.fi.ingsoft1.todo_template.Service.UserService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.HttpStatus;
@@ -67,6 +68,7 @@ public class PartidoPreviewController {
         partido.setMaxCantidadJugadores(12);
         partido.setMinCantidadJugadores(8);
         partido.setJugadoresInscriptos(new ArrayList<User>());
+        partido.setEquiposInscriptos(new ArrayList<Equipo>());
 
         // Usar el constructor del DTO que ya tenés
         PartidoAbiertoDTO dto = new PartidoAbiertoDTO(partido);
@@ -82,6 +84,52 @@ public class PartidoPreviewController {
         return "crearPartido"; // el nombre del .html de Thymeleaf
     }
 
+    @GetMapping("/crear-cerrado")
+    public String mostrarFormularioCrearPartidoCerrado(
+            @RequestParam Long canchaId,
+            @RequestParam String fecha,
+            @RequestParam String horaInicio,
+            @RequestParam String horaFin,
+            Model model,
+            @AuthenticationPrincipal JwtUserDetails userDetails) {
+
+        Optional<Cancha> canchaOptional = canchaService.obtenerCanchaPorId(canchaId);
+        if (canchaOptional.isEmpty()) {
+            return "redirect:/error";
+        }
+
+        Cancha cancha = canchaOptional.get();
+
+        // Crear objeto Partido manual, como en abierto
+        Partido partido = new Partido();
+        partido.setCancha(cancha);
+        partido.setFecha(LocalDate.parse(fecha));
+        partido.setHoraInicio(LocalTime.parse(horaInicio));
+        partido.setHoraFin(LocalTime.parse(horaFin));
+        partido.setEquiposInscriptos(new ArrayList<>()); // vacíos todavía
+
+        PartidoCerradoDTO dto = new PartidoCerradoDTO(partido);
+
+        model.addAttribute("partido", dto);
+        model.addAttribute("canchaNombre", cancha.getNombre());
+        model.addAttribute("fecha", partido.getFecha().toString());
+        model.addAttribute("zona", cancha.getZona());
+        model.addAttribute("horaInicio", partido.getHoraInicio());
+        model.addAttribute("horaFin", partido.getHoraFin());
+        model.addAttribute("canchaId", cancha.getId());
+
+        // También podrías mostrar los equipos disponibles para selección
+        String email = userDetails.username();
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isPresent()) {
+            List<Equipo> equiposDelUsuario = partidoService.obtenerEquiposDelUsuario(userOpt.get());
+            model.addAttribute("equiposDisponibles", equiposDelUsuario);
+        } else {
+            model.addAttribute("equiposDisponibles", List.of());
+        }
+
+        return "crearPartidoCerrado"; // HTML distinto al abierto
+    }
 
     @GetMapping("/listar_abiertos")
     public String mostrarPartidosAbiertos(Model model) {
@@ -125,4 +173,23 @@ public class PartidoPreviewController {
         System.out.println("API - Cantidad de reservas del usuario: " + response.size());
         return ResponseEntity.ok(response);
     }
+
+    // API JSON
+    @GetMapping("/buscar_cerrados")
+    @ResponseBody
+    public List<PartidoCerradoDTO> buscarPartidosCerrados() {
+        List<PartidoCerradoDTO> partidos = partidoService.obtenerPartidosCerrados();
+        System.out.println("API - Partidos cerrados encontrados: " + partidos.size());
+        return partidos;
+    }
+
+    // Vista Thymeleaf
+    @GetMapping("/listar_cerrados")
+    public String mostrarPartidosCerrados(Model model) {
+        List<PartidoCerradoDTO> partidos = partidoService.obtenerPartidosCerrados();
+        System.out.println("Partidos cerrados encontrados: " + partidos.size());
+        model.addAttribute("partidos", partidos);
+        return "listarPartidosCerrados";
+    }
+
 }

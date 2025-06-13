@@ -99,6 +99,33 @@ public class PartidoRestController {
         return "listarPartidosAbiertos";
     }
 
+    @PostMapping(value = "/crear-cerrado", consumes = "application/x-www-form-urlencoded")
+    public String crearPartidoCerradoDesdeFormulario(@Valid CrearPartidoCerradoRequestDTO requestDTO) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        JwtUserDetails userDetails = (JwtUserDetails) auth.getPrincipal();
+        String email = userDetails.username();
+
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            return "redirect:/login";
+        }
+
+        User organizador = userOpt.get();
+        CrearPartidoCerradoRequestDTO dtoConOrganizador = new CrearPartidoCerradoRequestDTO(
+                requestDTO.canchaId(),
+                requestDTO.fecha(),
+                requestDTO.horaInicio(),
+                requestDTO.horaFin(),
+                requestDTO.equipo1Id(),
+                requestDTO.equipo2Nombre(),
+                organizador.getId()
+        );
+
+        partidoService.crearPartidoCerrado(dtoConOrganizador);
+        return "listarPartidosCerrados";
+    }
+
+
     // Inscribirse a partido
     @PostMapping("/{partidoId}/inscribirse")
     @Operation(summary = "Inscribirse a un partido abierto")
@@ -228,3 +255,4 @@ public class PartidoRestController {
         return ResponseEntity.ok(puedeCancelar);
     }
 }
+
