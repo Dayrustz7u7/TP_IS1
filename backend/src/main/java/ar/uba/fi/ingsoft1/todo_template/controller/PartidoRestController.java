@@ -185,11 +185,21 @@ public class PartidoRestController {
             username = authentication.getName();
         }
 
-        boolean inscripto = partidoService.usuarioInscriptoEnPartido(id, username);
+        try {
+            boolean inscripto = partidoService.usuarioInscriptoEnPartido(id, username);
 
-        Map<String, Boolean> response = new HashMap<>();
-        response.put("inscripto", inscripto);
-        return ResponseEntity.ok(response);
+            Map<String, Boolean> response = new HashMap<>();
+            response.put("inscripto", inscripto);
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            System.err.println("Error verificando inscripción partido " + id + " para usuario " + username + ": " + e.getMessage());
+            e.printStackTrace();
+
+            Map<String, Boolean> response = new HashMap<>();
+            response.put("inscripto", false);
+            return ResponseEntity.ok(response);
+        }
     }
 
     @GetMapping("/abiertos")

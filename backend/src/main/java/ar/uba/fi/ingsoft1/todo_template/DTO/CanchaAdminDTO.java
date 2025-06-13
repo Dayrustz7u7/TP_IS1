@@ -12,15 +12,6 @@ public class CanchaAdminDTO {
 
     public CanchaAdminDTO() {}
 
-    public CanchaAdminDTO(Cancha cancha) {
-        this.id = cancha.getId();
-        this.name = cancha.getNombre();
-        this.zone = cancha.getZona();
-        this.location = cancha.getUbicacion();
-        this.active = cancha.isActiva();
-        this.reservationsStatus = "Verificando reservas...";
-    }
-
     public CanchaAdminDTO(Cancha cancha, String reservationsStatus) {
         this.id = cancha.getId();
         this.name = cancha.getNombre();
@@ -29,7 +20,6 @@ public class CanchaAdminDTO {
         this.active = cancha.isActiva();
         this.reservationsStatus = reservationsStatus;
     }
-
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

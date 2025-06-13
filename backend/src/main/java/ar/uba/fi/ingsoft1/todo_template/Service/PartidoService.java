@@ -156,16 +156,37 @@ public class PartidoService {
         return true;
     }
 
+    @Transactional(readOnly = true)
     public boolean usuarioInscriptoEnPartido(Long partidoId, String username) {
-        Optional<Partido> partidoOpt = partidoRepository.findById(partidoId);
-        if (partidoOpt.isEmpty()) {
+        try {
+            Optional<Partido> partidoOpt = partidoRepository.findById(partidoId);
+            if (partidoOpt.isEmpty()) {
+                return false;
+            }
+
+            Partido partido = partidoOpt.get();
+
+            if (partido.getJugadoresInscriptos() == null) {
+                return false;
+            }
+
+            int size = partido.getJugadoresInscriptos().size();
+
+            if (size == 0) {
+                return false;
+            }
+
+            return partido.getJugadoresInscriptos().stream()
+                    .anyMatch(jugador ->
+                            username.equals(jugador.getUsername()) ||
+                                    username.equals(jugador.getEmail())
+                    );
+
+        } catch (Exception e) {
+            System.err.println("Error en usuarioInscriptoEnPartido: " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
-
-        Partido partido = partidoOpt.get();
-
-        return partido.getJugadoresInscriptos().stream()
-                .anyMatch(j -> j.getUsername().equals(username));
     }
 
     @Transactional(readOnly = true)
