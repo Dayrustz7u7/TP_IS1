@@ -19,6 +19,7 @@ public class PartidoAbiertoDTO {
     public PartidoAbiertoDTO(Partido partido) {
         this.id = partido.getId();
         Cancha cancha = partido.getCancha();
+        this.canchaNombre = cancha.getNombre();
         this.zona = cancha != null ? cancha.getZona() : "Desconocida";
         this.fecha = partido.getFecha();
         this.horaInicio = partido.getHoraInicio();

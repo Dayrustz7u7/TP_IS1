@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Crear Partido Cerrado</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .form-container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .form-header {
+            border-bottom: 2px solid #0d6efd;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            color: #0d6efd;
+            font-weight: 700;
+        }
+        label {
+            font-weight: 600;
+        }
+        input[readonly], input[disabled] {
+            background-color: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2 class="form-header text-center">Crear Partido Cerrado</h2>
+
+    <form id="formCrearPartidoCerrado" th:action="@{/partidos/crear-cerrado}" method="post">
+
+        <input type="hidden" id="canchaId" name="canchaId" th:value="${canchaId}" />
+
+        <div class="mb-3">
+            <label for="canchaNombre" class="form-label">Cancha</label>
+            <input type="text" id="canchaNombre" name="canchaNombre" class="form-control"
+                   th:value="${canchaNombre}" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label for="zona" class="form-label">Zona</label>
+            <input type="text" id="zona" name="zona" class="form-control" th:value="${zona}" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label for="fecha" class="form-label">Fecha</label>
+            <input type="date" id="fecha" name="fecha" class="form-control" th:value="${fecha}" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label for="horaInicio" class="form-label">Hora de Inicio</label>
+            <input type="time" id="horaInicio" name="horaInicio" class="form-control" th:value="${horaInicio}" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label for="horaFin" class="form-label">Hora de Fin</label>
+            <input type="time" id="horaFin" name="horaFin" class="form-control" th:value="${horaFin}" readonly />
+        </div>
+
+        <!-- Equipos -->
+        <div class="mb-3">
+            <label for="equipo1Id" class="form-label">Equipo 1</label>
+            <select id="equipo1Id" name="equipo1Id" class="form-select" required>
+                <option disabled selected>Seleccionar equipo</option>
+                <option th:each="equipo : ${equiposDisponibles}"
+                        th:value="${equipo.id}"
+                        th:text="${equipo.nombre}">
+                </option>
+            </select>
+        </div>
+
+        <!-- Equipo 2 por nombre (string) -->
+        <div class="mb-3">
+            <label for="equipo2Nombre" class="form-label">Nombre del Equipo 2</label>
+            <input type="text" id="equipo2Nombre" name="equipo2Nombre" class="form-control" required />
+        </div>
+
+        <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">Crear Partido</button>
+        </div>
+
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById("formCrearPartidoCerrado").addEventListener("submit", function(e) {
+        const eq1 = document.getElementById("equipo1Id").value;
+        const eq2 = document.getElementById("equipo2Nombre").value;
+
+        if (eq1 === eq2) {
+            alert("No podés seleccionar el mismo equipo dos veces.");
+            e.preventDefault();
+            return;
+        }
+
+        // Si usás JWT y querés enviar manualmente el token (opcional)
+        const token = localStorage.getItem("accessToken");
+        if (token) {
+            e.preventDefault(); // prevenir submit normal
+            const formData = new FormData(e.target);
+            const data = new URLSearchParams(formData);
+
+            fetch("/partidos/crear-cerrado", {
+                method: "POST",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: data
+            }).then(response => {
+                if (response.ok) {
+                    window.location.href = "/partidos/listar_cerrados";
+                } else {
+                    return response.text().then(text => {
+                        console.error("Error al crear partido:", text);
+                        alert("Error al crear el partido cerrado");
+                    });
+                }
+            }).catch(err => {
+                console.error("Fetch error:", err);
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
+

@@ -1,13 +1,7 @@
 package ar.uba.fi.ingsoft1.todo_template.Service;
 
-import ar.uba.fi.ingsoft1.todo_template.DTO.RefreshDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.TokenDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.UserCreateDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.UserProfileDTO;
-import ar.uba.fi.ingsoft1.todo_template.Model.RefreshToken;
-import ar.uba.fi.ingsoft1.todo_template.Model.User;
-import ar.uba.fi.ingsoft1.todo_template.Model.UserCredentials;
-import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
+import ar.uba.fi.ingsoft1.todo_template.DTO.*;
+import ar.uba.fi.ingsoft1.todo_template.Model.*;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.VerificationTokenService;
@@ -24,9 +18,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -46,8 +42,8 @@ public class UserService implements UserDetailsService {
             PasswordEncoder passwordEncoder,
             UserRepository userRepository,
             RefreshTokenService refreshTokenService,
-            VerificationTokenRepository verificationTokenRepository,  // <--- Parámetro nuevo
-            EmailService emailService, VerificationTokenRepository verificationTokenRepository1, EmailService emailService1 // <--- Parámetro nuevo
+            VerificationTokenRepository verificationTokenRepository,
+            EmailService emailService, VerificationTokenRepository verificationTokenRepository1, EmailService emailService1
     ) {
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
@@ -86,6 +82,7 @@ public class UserService implements UserDetailsService {
         verificationTokenRepository.save(verificationToken);
 
         String confirmationLink = "http://localhost:8080/users/verify?token=" + token;
+        System.out.println(confirmationLink);
 
         // Enviar correo (puedes usar JavaMailSender)
         emailService.send(user.getEmail(), "Confirma tu cuenta",
@@ -96,7 +93,7 @@ public class UserService implements UserDetailsService {
     public Optional<TokenDTO> loginUser(UserCredentials data) {
         Optional<User> maybeUser = userRepository.findByEmail(data.email());
         return maybeUser
-                .filter(user -> user.isVerified()) // 👈 Solo permite login si está verificado
+                .filter(user -> user.isVerified())
                 .filter(user -> passwordEncoder.matches(data.password(), user.getPassword()))
                 .map(this::generateTokens);
     }
@@ -115,6 +112,20 @@ public class UserService implements UserDetailsService {
         ));
         RefreshToken refreshToken = refreshTokenService.createFor(user);
         return new TokenDTO(accessToken, refreshToken.value());
+    }
+
+    public List<EquipoDTO> obtenerEquiposDelUsuario(Long userId) {
+        User user = userRepository.findById(userId).orElseThrow();
+        List<Equipo> equipos = user.getEquipos();  // Esto accede a la lista ManyToMany
+        return equipos.stream().map(this::mapToDto).collect(Collectors.toList());
+    }
+
+    private EquipoDTO mapToDto(Equipo equipo) {
+        return new EquipoDTO(equipo);
+    }
+
+    public Optional<User> findByUsername(String username) {
+        return userRepository.findByUsername(username);
     }
 
 }

@@ -7,14 +7,15 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 public record PartidoResponseDTO(
-    Long id,
-    Cancha cancha,
-    LocalDate fecha,
-    LocalTime horaInicio,
-    boolean esPartidoAbierto,
-    int minJugadores,
-    int maxJugadores,
-    int JugadoresInscriptos
+        Long id,
+        Cancha cancha,
+        LocalDate fecha,
+        LocalTime horaInicio,
+        LocalTime horaFin,
+        boolean esPartidoAbierto,
+        int minJugadores,
+        int maxJugadores,
+        int JugadoresInscriptos
 ) {
     public PartidoResponseDTO(Partido partido) {
         this(
@@ -22,6 +23,7 @@ public record PartidoResponseDTO(
                 partido.getCancha(),
                 partido.getFecha(),
                 partido.getHoraInicio(),
+                partido.getHoraFin(),
                 partido.isEsPartidoAbierto(),
                 partido.getMinJugadores(),
                 partido.getMaxJugadores(),

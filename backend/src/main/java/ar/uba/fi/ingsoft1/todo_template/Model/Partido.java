@@ -19,7 +19,7 @@ public class Partido {
     private Cancha cancha;
     private LocalDate fecha;
     private LocalTime horaInicio;
-    private LocalTime horaFin; // si es necesario
+    private LocalTime horaFin;
 
     @ManyToOne
     private User organizador; //en un futuro sera usuario
@@ -31,11 +31,14 @@ public class Partido {
     private List<User> jugadoresInscriptos;
     private EstadoPartido estado;
 
+    @ManyToMany
+    private List<Equipo> equiposInscriptos;
+
     public Partido() {}
 
     public Partido(User organizador) {
         this.organizador = organizador;
-        this.estado = EstadoPartido.FINALIZADO;
+        this.estado = EstadoPartido.PENDIENTE;
         this.jugadoresInscriptos = new ArrayList<>();
     }
 
@@ -50,10 +53,8 @@ public class Partido {
     public void setHoraInicio(LocalTime horaInicio) {
         this.horaInicio = horaInicio;
     }
+    public void setHoraFin(LocalTime horaFin) {this.horaFin = horaFin;}
 
-public void setHoraFin(LocalTime horaFin) {
-        this.horaFin = horaFin;
-    }
 
     public void setPartidoAbierto() {
         this.esPartidoAbierto = true;
@@ -71,6 +72,10 @@ public void setHoraFin(LocalTime horaFin) {
         this.maxJugadores = maxCantidadJugadores;
     }
 
+    public void setEquiposInscriptos(List<Equipo> equiposInscriptos) {this.equiposInscriptos = equiposInscriptos;}
+
+    public List<Equipo> getEquiposInscriptos() {return equiposInscriptos;}
+
     public Long getId() {
         return id;
     }
@@ -85,10 +90,8 @@ public void setHoraFin(LocalTime horaFin) {
     public LocalTime getHoraInicio() {
         return horaInicio;
     }
+    public LocalTime getHoraFin() {return horaFin;}
 
-    public LocalTime getHoraFin() {
-        return horaFin;
-    }
     public boolean isEsPartidoAbierto() {
         return esPartidoAbierto;
     }
@@ -115,6 +118,19 @@ public void setHoraFin(LocalTime horaFin) {
         }
     }
 
+    public void setJugadoresInscriptos(ArrayList<User> arrayList) {
+        if (this.jugadoresInscriptos == null) {
+            this.jugadoresInscriptos = new ArrayList<User>();
+        }
+        this.jugadoresInscriptos.addAll(arrayList);
+    }
+
+    public User getOrganizador() {
+        return organizador;
+    }
+    public void setEstado(EstadoPartido estado) {
+        this.estado = estado;
+    }
 }
 
 

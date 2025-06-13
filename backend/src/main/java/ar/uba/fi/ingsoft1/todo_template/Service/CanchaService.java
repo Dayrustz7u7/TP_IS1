@@ -3,6 +3,8 @@ package ar.uba.fi.ingsoft1.todo_template.Service;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
+import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
+import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.CanchaEditException;
@@ -48,6 +50,7 @@ public class CanchaService {
     public Optional<Cancha> obtenerCanchaPorId(Long id) {
         return canchaRepository.findById(id);
     }
+
     @Autowired
     private CanchaValidationService validationService;
 
@@ -74,7 +77,15 @@ public class CanchaService {
         return canchaRepository.save(cancha);
     }
 
+    @Autowired
+    private PartidoRepository partidoRepository;
+
     private boolean tieneReservasFuturas(Cancha cancha) {
+        LocalDate hoy = LocalDate.now();
+        List<Partido> reservasFuturas = partidoRepository.findReservasFuturas(hoy, EstadoPartido.CANCELADO);
+
+        return reservasFuturas.stream()
+                .anyMatch(partido -> partido.getCancha().getId().equals(cancha.getId()));
         LocalDate hoy = LocalDate.now();
         return partidoRepository.existsByCanchaAndFechaAfterAndEstadoNot(
                 cancha, hoy, EstadoPartido.FINALIZADO

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard de Reservas - Golazo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <style>
+        .badge-estado-pendiente { background-color: #ffc107 !important; }
+        .badge-estado-completo { background-color: #198754 !important; }
+        .badge-estado-cancelado { background-color: #dc3545 !important; }
+        .badge-estado-finalizado { background-color: #6c757d !important; }
+
+        .stats-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+        }
+
+        .ocupacion-alta { background-color: #dc3545; }
+        .ocupacion-media { background-color: #ffc107; }
+        .ocupacion-baja { background-color: #198754; }
+    </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">GOLAZO</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/">Inicio</a>
+            <a class="nav-link" href="/admin/canchas">Mis canchas</a>
+            <a class="nav-link active" href="/admin/dashboard">Dashboard</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="mb-0">📊 Dashboard de Administración</h2>
+            <p class="text-muted">Monitoreo de canchas y reservas</p>
+        </div>
+    </div>
+
+    <!-- Panel de Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <h5 class="card-title">📅 Consultar Estadísticas</h5>
+
+                    <div class="mb-3">
+                        <label class="form-label text-white">Fecha específica:</label>
+                        <div class="input-group">
+                            <input type="date" class="form-control" id="fechaEspecifica" />
+                            <button class="btn btn-light" onclick="cargarEstadisticasFecha()">Ver Stats</button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-white">Rango de fechas:</label>
+                        <div class="row">
+                            <div class="col-6">
+                                <input type="date" class="form-control" id="fechaInicio" placeholder="Desde" />
+                            </div>
+                            <div class="col-6">
+                                <input type="date" class="form-control" id="fechaFin" placeholder="Hasta" />
+                            </div>
+                        </div>
+                        <button class="btn btn-light mt-2" onclick="cargarEstadisticasRango()">Ver Rango</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">📈 Resumen General</h5>
+                    <div id="resumenGeneral">
+                        <p>Total de reservas: <span class="badge bg-primary" id="totalReservas">-</span></p>
+                        <p>Reservas activas: <span class="badge bg-success" id="reservasActivas">-</span></p>
+                        <p>Reservas canceladas: <span class="badge bg-danger" id="reservasCanceladas">-</span></p>
+                    </div>
+                    <button class="btn btn-outline-primary btn-sm" onclick="cargarReservas()">🔄 Actualizar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Estadísticas (oculta por defecto) -->
+    <div class="card mb-4" id="estadisticasSection" style="display: none;">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">📊 Estadísticas de Ocupación</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>Cancha</th>
+                        <th>Fecha</th>
+                        <th>Slots Totales</th>
+                        <th>Slots Ocupados</th>
+                        <th>% Ocupación</th>
+                        <th>Confirmadas</th>
+                        <th>Pendientes</th>
+                        <th>Canceladas</th>
+                    </tr>
+                    </thead>
+                    <tbody id="estadisticasTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Título de Reservas -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>🏟️ Reservas Registradas</h3>
+        <div>
+            <button class="btn btn-outline-secondary btn-sm" onclick="toggleVisualizacion()">
+                <span id="toggleText">📋 Ver Tabla</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Vista de Cards (por defecto) -->
+    <div id="vistaCards">
+        <div th:if="${#lists.isEmpty(reservas)}" class="alert alert-info text-center">
+            No hay reservas registradas por el momento.
+        </div>
+
+        <div class="row" th:each="reserva : ${reservas}">
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${reserva.canchaNombre}">Nombre Cancha</h5>
+                        <p class="card-text">
+                            <strong>Fecha:</strong> <span th:text="${reserva.fecha}">2025-06-12</span><br>
+                            <strong>Horario:</strong>
+                            <span th:text="${reserva.horaInicio}">18:00</span> - <span th:text="${reserva.horaFin}">19:00</span><br>
+                            <strong>Tipo:</strong>
+                            <span class="badge bg-info text-dark" th:text="${reserva.esPartidoAbierto ? 'Abierto' : 'Cerrado'}">Abierto</span><br>
+                            <strong>Estado:</strong>
+                            <span th:class="'badge badge-estado-' + ${#strings.toLowerCase(reserva.estado)}"
+                                  th:text="${reserva.estado}">PENDIENTE</span><br>
+                            <strong>Organizador:</strong> <span th:text="${reserva.nombreOrganizador}">juanperez</span>
+                        </p>
+
+                        <!-- Botón de cancelar (solo si no está cancelado o finalizado) -->
+                        <div th:if="${reserva.estado.name() != 'CANCELADO' and reserva.estado.name() != 'FINALIZADO'}">
+                            <button class="btn btn-danger btn-sm"
+                                    th:onclick="'mostrarModalCancelacion(' + ${reserva.id} + ')'">
+                                ❌ Cancelar Reserva
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vista de Tabla (oculta por defecto) -->
+    <div id="vistaTabla" style="display: none;">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Cancha</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th>Organizador</th>
+                            <th>Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody id="reservasTableBody">
+                        <tr th:each="reserva : ${reservas}">
+                            <td th:text="${reserva.id}">1</td>
+                            <td th:text="${reserva.canchaNombre}">Cancha 1</td>
+                            <td th:text="${reserva.fecha}">2025-06-12</td>
+                            <td th:text="${reserva.horaInicio} + ' - ' + ${reserva.horaFin}">18:00 - 19:00</td>
+                            <td>
+                                <span th:if="${reserva.esPartidoAbierto}" class="badge bg-success">Abierto</span>
+                                <span th:unless="${reserva.esPartidoAbierto}" class="badge bg-secondary">Cerrado</span>
+                            </td>
+                            <td>
+                                    <span th:class="'badge badge-estado-' + ${#strings.toLowerCase(reserva.estado)}"
+                                          th:text="${reserva.estado}">PENDIENTE</span>
+                            </td>
+                            <td th:text="${reserva.nombreOrganizador}">admin</td>
+                            <td>
+                                <button th:if="${reserva.estado.name() != 'CANCELADO' and reserva.estado.name() != 'FINALIZADO'}"
+                                        class="btn btn-danger btn-sm"
+                                        th:onclick="'mostrarModalCancelacion(' + ${reserva.id} + ')'">
+                                    ❌ Cancelar
+                                </button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de cancelación -->
+<div class="modal fade" id="modalCancelacion" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">⚠️ Cancelar Reserva</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formCancelacion">
+                    <div class="mb-3">
+                        <label class="form-label">Motivo de cancelación:</label>
+                        <select class="form-select" id="motivoCancelacion" required>
+                            <option value="">Seleccionar motivo...</option>
+                            <option value="Mantenimiento de cancha">Mantenimiento de cancha</option>
+                            <option value="Condiciones climáticas">Condiciones climáticas</option>
+                            <option value="Problema técnico">Problema técnico</option>
+                            <option value="Emergencia">Emergencia</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mensaje adicional:</label>
+                        <textarea class="form-control" id="mensajeCancelacion" rows="3"
+                                  placeholder="Información adicional (opcional)"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" onclick="confirmarCancelacion()">Confirmar Cancelación</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let reservaIdParaCancelar = null;
+    let modalCancelacion;
+
+    // Cargar datos al inicio
+    document.addEventListener('DOMContentLoaded', function() {
+        cargarReservas();
+        cargarResumenGeneral();
+
+        // Inicializar modal
+        modalCancelacion = new bootstrap.Modal(document.getElementById('modalCancelacion'));
+
+        // Establecer fecha de hoy por defecto
+        const hoy = new Date().toISOString().split('T')[0];
+        document.getElementById('fechaEspecifica').value = hoy;
+        document.getElementById('fechaInicio').value = hoy;
+        document.getElementById('fechaFin').value = hoy;
+    });
+
+    async function cargarReservas() {
+        try {
+            const token = localStorage.getItem('accessToken');
+            const response = await fetch('/partidos/admin/dashboard-reservas', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (response.ok) {
+                const reservas = await response.json();
+                actualizarTablaReservas(reservas);
+                actualizarResumenGeneral(reservas);
+            } else {
+                console.error('Error al cargar reservas');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    function actualizarTablaReservas(reservas) {
+        const tbody = document.getElementById('reservasTableBody');
+        tbody.innerHTML = '';
+
+        reservas.forEach(reserva => {
+            const row = tbody.insertRow();
+            row.innerHTML = `
+                <td>${reserva.id}</td>
+                <td>${reserva.canchaNombre}</td>
+                <td>${reserva.fecha}</td>
+                <td>${reserva.horaInicio} - ${reserva.horaFin}</td>
+                <td>
+                    <span class="badge ${reserva.esPartidoAbierto ? 'bg-success' : 'bg-secondary'}">
+                        ${reserva.esPartidoAbierto ? 'Abierto' : 'Cerrado'}
+                    </span>
+                </td>
+                <td>
+                    <span class="badge badge-estado-${reserva.estado.toLowerCase()}">
+                        ${reserva.estado}
+                    </span>
+                </td>
+                <td>${reserva.nombreOrganizador}</td>
+                <td>
+                    ${reserva.estado !== 'CANCELADO' && reserva.estado !== 'FINALIZADO' ?
+                        `<button class="btn btn-danger btn-sm" onclick="mostrarModalCancelacion(${reserva.id})">❌ Cancelar</button>` :
+                        ''
+                    }
+                </td>
+            `;
+        });
+    }
+
+    function actualizarResumenGeneral(reservas) {
+        const total = reservas.length;
+        const activas = reservas.filter(r => r.estado === 'PENDIENTE' || r.estado === 'COMPLETO').length;
+        const canceladas = reservas.filter(r => r.estado === 'CANCELADO').length;
+
+        document.getElementById('totalReservas').textContent = total;
+        document.getElementById('reservasActivas').textContent = activas;
+        document.getElementById('reservasCanceladas').textContent = canceladas;
+    }
+
+    async function cargarEstadisticasFecha() {
+        const fecha = document.getElementById('fechaEspecifica').value;
+        if (!fecha) {
+            alert('Por favor selecciona una fecha');
+            return;
+        }
+
+        try {
+            const token = localStorage.getItem('accessToken');
+            const response = await fetch(`/canchas/estadisticas/ocupacion?fecha=${fecha}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (response.ok) {
+                const estadisticas = await response.json();
+                mostrarEstadisticas(estadisticas);
+            } else {
+                console.error('Error al cargar estadísticas');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    async function cargarEstadisticasRango() {
+        const fechaInicio = document.getElementById('fechaInicio').value;
+        const fechaFin = document.getElementById('fechaFin').value;
+
+        if (!fechaInicio || !fechaFin) {
+            alert('Por favor selecciona ambas fechas');
+            return;
+        }
+
+        try {
+            const token = localStorage.getItem('accessToken');
+            const response = await fetch(`/canchas/estadisticas/ocupacion-rango?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (response.ok) {
+                const estadisticas = await response.json();
+                mostrarEstadisticas(estadisticas);
+            } else {
+                console.error('Error al cargar estadísticas');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    function mostrarEstadisticas(estadisticas) {
+        const tbody = document.getElementById('estadisticasTableBody');
+        tbody.innerHTML = '';
+
+        estadisticas.forEach(stat => {
+            const row = tbody.insertRow();
+            const ocupacionClass = stat.porcentajeOcupacion > 75 ? 'ocupacion-alta' :
+                                   stat.porcentajeOcupacion > 50 ? 'ocupacion-media' : 'ocupacion-baja';
+
+            row.innerHTML = `
+                <td>${stat.canchaNombre}</td>
+                <td>${stat.fecha}</td>
+                <td>${stat.totalSlots}</td>
+                <td>${stat.slotsOcupados}</td>
+                <td><span class="badge ${ocupacionClass} text-white">${stat.porcentajeOcupacion.toFixed(1)}%</span></td>
+                <td><span class="badge bg-success">${stat.reservasConfirmadas}</span></td>
+                <td><span class="badge bg-warning">${stat.reservasPendientes}</span></td>
+                <td><span class="badge bg-danger">${stat.reservasCanceladas}</span></td>
+            `;
+        });
+
+        document.getElementById('estadisticasSection').style.display = 'block';
+    }
+
+    function cargarResumenGeneral() {
+        // Se actualiza automáticamente al cargar reservas
+    }
+
+    function toggleVisualizacion() {
+        const vistaCards = document.getElementById('vistaCards');
+        const vistaTabla = document.getElementById('vistaTabla');
+        const toggleText = document.getElementById('toggleText');
+
+        if (vistaCards.style.display === 'none') {
+            vistaCards.style.display = 'block';
+            vistaTabla.style.display = 'none';
+            toggleText.textContent = '📋 Ver Tabla';
+        } else {
+            vistaCards.style.display = 'none';
+            vistaTabla.style.display = 'block';
+            toggleText.textContent = '🗃️ Ver Cards';
+        }
+    }
+
+    function mostrarModalCancelacion(reservaId) {
+        reservaIdParaCancelar = reservaId;
+        modalCancelacion.show();
+    }
+
+    async function confirmarCancelacion() {
+        if (!reservaIdParaCancelar) return;
+
+        const motivo = document.getElementById('motivoCancelacion').value;
+        const mensaje = document.getElementById('mensajeCancelacion').value;
+
+        if (!motivo) {
+            alert('Por favor selecciona un motivo de cancelación');
+            return;
+        }
+
+        try {
+            const token = localStorage.getItem('accessToken');
+            const response = await fetch(`/partidos/${reservaIdParaCancelar}/cancelar`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    motivo: motivo,
+                    mensaje: mensaje
+                })
+            });
+
+            if (response.ok) {
+                alert('Reserva cancelada exitosamente');
+                modalCancelacion.hide();
+                document.getElementById('formCancelacion').reset();
+                cargarReservas(); // Recargar la tabla
+            } else {
+                const errorText = await response.text();
+                alert('Error al cancelar reserva: ' + errorText);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error al cancelar reserva');
+        }
+
+        reservaIdParaCancelar = null;
+    }
+</script>
+
+</body>
+</html>

@@ -95,9 +95,9 @@
                             <p id="canchaUbicacion" class="text-muted"></p>
                         </div>
 
-                        <button class="btn btn-danger btn-lg w-100" onclick="mostrarReserva()">
+                        <!-- <button class="btn btn-danger btn-lg w-100" onclick="mostrarReserva()">
                             <i class="fas fa-calendar-plus"></i> Reservar Cancha
-                        </button>
+                        </button>-->
                     </div>
                 </div>
             </div>
@@ -249,20 +249,25 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Reservar Cancha</h5>
+                <h5 class="modal-title">Confirmar Reserva</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <p>Para reservar esta cancha, primero selecciona un horario disponible.</p>
-                <p>Una vez seleccionado, podrás crear un partido abierto o cerrado.</p>
+                <p><strong>Fecha:</strong> <span id="reservaFecha"></span></p>
+                <p><strong>Hora:</strong> <span id="reservaHora"></span></p>
+                <p>¿Cómo querés continuar con la reserva?</p>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                <button type="button" class="btn btn-danger">Continuar con Reserva</button>
+            <div class="modal-footer d-flex justify-content-between">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <div>
+                    <button type="button" class="btn btn-primary me-2" onclick="continuarConReservaAbierto()">Partido Abierto</button>
+                    <button type="button" class="btn btn-danger" onclick="continuarConReservaCerrado()">Partido Cerrado</button>
+                </div>
             </div>
         </div>
     </div>
 </div>
+
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -328,7 +333,7 @@
         if (!fecha) return;
 
         $.ajax({
-            url: `/canchas/${canchaId}/horarios`,
+            url: `/canchas/${canchaId}/horarios?fecha=${fecha}`, // <--- PASAR LA FECHA
             method: 'GET',
             dataType: 'json',
             success: function(horarios) {
@@ -343,35 +348,110 @@
     function mostrarHorarios(horarios) {
         let horariosHtml = '';
 
-        horarios.forEach(function(horario, index) {
-            // Simular algunos horarios como ocupados aleatoriamente
-            const ocupado = Math.random() < 0.3; // 30% de probabilidad de estar ocupado
-            const claseDisponibilidad = ocupado ? 'horario-ocupado' : 'horario-disponible';
-            const textoDisponibilidad = ocupado ? 'Ocupado' : 'Disponible';
-            const onclick = ocupado ? '' : `onclick="seleccionarHorario('${horario}')"`;
+        horarios.forEach(function(horario) {
+            const claseDisponibilidad = 'horario-disponible';
+            const textoDisponibilidad = 'Disponible';
+            const onclick = `onclick="seleccionarHorario('${horario}')"`; // todos están disponibles por ahora
 
             horariosHtml += `
-                <div class="col-md-3 col-sm-4 col-6 mb-3">
-                    <div class="card horario-card ${claseDisponibilidad}" ${onclick}>
-                        <div class="card-body text-center py-2">
-                            <h6 class="mb-1">${horario}</h6>
-                            <small class="text-muted">${textoDisponibilidad}</small>
-                        </div>
+            <div class="col-md-3 col-sm-4 col-6 mb-3">
+                <div class="card horario-card ${claseDisponibilidad}" ${onclick}>
+                    <div class="card-body text-center py-2">
+                        <h6---- class="mb-1">${horario}</h6---->
+                        <small class="text-muted">${textoDisponibilidad}</small>
                     </div>
                 </div>
-            `;
+            </div>
+        `;
         });
 
         $('#horariosContainer').html(horariosHtml);
     }
 
     function seleccionarHorario(horario) {
-        alert(`Has seleccionado el horario: ${horario}\nEsta funcionalidad se implementará en las próximas historias.`);
+        const fecha = $('#fechaReserva').val();
+
+        if (!fecha) {
+            alert('Por favor selecciona una fecha primero.');
+            return;
+        }
+
+        // Mostrar la información en el modal
+        $('#reservaFecha').text(fecha);
+        $('#reservaHora').text(horario);
+
+        // Mostrar el modal
+        $('#reservaModal').modal('show');
     }
 
     function mostrarReserva() {
         $('#reservaModal').modal('show');
     }
+
+    function continuarConReservaAbierto() {
+        const fecha = $('#reservaFecha').text();
+        const hora = $('#reservaHora').text();
+        const canchaId = window.location.pathname.split('/').pop();
+
+        const [horas, minutos] = hora.split(':').map(Number);
+        let horaFinHoras = horas + 1;
+        let horaFinMinutos = minutos;
+
+        if (horaFinHoras >= 24) horaFinHoras = 0;
+
+        const horaFin = `${horaFinHoras.toString().padStart(2, '0')}:${horaFinMinutos.toString().padStart(2, '0')}`;
+
+        // Redirige a la creación de partido ABIERTO
+        window.location.href = `/partidos/crear?canchaId=${canchaId}&fecha=${fecha}&horaInicio=${hora}&horaFin=${horaFin}`;
+    }
+
+    async function continuarConReservaCerrado() {
+        const fecha = $('#reservaFecha').text();
+        const hora = $('#reservaHora').text();
+        const canchaId = window.location.pathname.split('/').pop();
+        const token = localStorage.getItem("accessToken");
+
+        const [horas, minutos] = hora.split(':').map(Number);
+        let horaFinHoras = horas + 1;
+        let horaFinMinutos = minutos;
+
+        if (horaFinHoras >= 24) horaFinHoras = 0;
+
+        const horaFin = `${horaFinHoras.toString().padStart(2, '0')}:${horaFinMinutos.toString().padStart(2, '0')}`;
+
+        const params = new URLSearchParams({
+            canchaId,
+            fecha,
+            horaInicio: hora,
+            horaFin
+        });
+
+        try {
+            const response = await fetch(`/partidos/crear-cerrado?${params.toString()}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'text/html',
+                    'Authorization': "Bearer " + token
+                },
+            });
+
+            if (response.ok) {
+                const html = await response.text();
+                document.open();
+                document.write(html);
+                document.close();
+            } else {
+                const errorText = await response.text();
+                alert(`Error al cargar formulario de partido cerrado: ${errorText}`);
+            }
+        } catch (e) {
+            console.error("Error al obtener el formulario:", e);
+            alert("No se pudo cargar el formulario.");
+        }
+    }
+
+
+
 
     // Manejo del formulario de comentarios
     $('#comentarioForm').on('submit', function(e) {
