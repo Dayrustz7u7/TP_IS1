@@ -208,5 +208,11 @@ public class CanchaRestController {
                 .obtenerEstadisticasPorRangoFechas(fechaInicio, fechaFin);
         return ResponseEntity.ok(estadisticas);
     }
+    @DeleteMapping("/borrar/{id}")
+    public ResponseEntity<Void> eliminarCancha(@PathVariable Long id, Authentication auth)
+            throws ItemNotFoundException, CanchaEditException {
+        canchaService.eliminarCancha(id);
+        return ResponseEntity.noContent().build();
+    }
 }
 

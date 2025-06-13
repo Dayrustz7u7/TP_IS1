@@ -249,7 +249,7 @@
         const token = localStorage.getItem('accessToken');
 
         $.ajax({
-            url: `/canchas/${id}`,
+            url: `/canchas/borrar/${id}`,
             method: 'DELETE',
             headers: {
                 'Authorization': 'Bearer ' + token
