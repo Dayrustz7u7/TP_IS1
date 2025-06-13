@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.todo_template.Repository;
 
+import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
@@ -43,4 +44,6 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
     List<Partido> findReservasFuturas(@Param("fecha") LocalDate fecha, @Param("estadoCancelado") EstadoPartido estadoCancelado);
 
     List<Partido> findByEstado(EstadoPartido estado);
+    boolean existsByCanchaAndFechaAfterAndEstadoNot(Cancha cancha, LocalDate fecha, EstadoPartido estado);
+
 }

@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
+import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.CanchaEditException;
@@ -22,7 +23,8 @@ public class CanchaService {
 
     @Autowired
     private CanchaRepository canchaRepository;
-
+    @Autowired
+    private PartidoRepository partidoRepository;
     public List<Cancha> obtenerTodasLasCanchas() {
         return canchaRepository.findAll();
     }
@@ -75,9 +77,6 @@ public class CanchaService {
         return canchaRepository.save(cancha);
     }
 
-    @Autowired
-    private PartidoRepository partidoRepository;
-
     private boolean tieneReservasFuturas(Cancha cancha) {
         LocalDate hoy = LocalDate.now();
         List<Partido> reservasFuturas = partidoRepository.findReservasFuturas(hoy, EstadoPartido.CANCELADO);
@@ -96,5 +95,19 @@ public class CanchaService {
 
         cancha.setActiva(activa);
         return canchaRepository.save(cancha);
+    }
+
+    @Transactional
+    public void eliminarCancha(Long id) throws ItemNotFoundException, CanchaEditException {
+        Cancha cancha = canchaRepository.findById(id)
+                .orElseThrow(() -> new ItemNotFoundException("Cancha", id));
+
+        // TODO: Cuando se implemente Reserva, completar este método para detectar reservas futuras reales.
+        if (tieneReservasFuturas(cancha)) {
+            throw new CanchaEditException("No se puede eliminar la cancha porque tiene reservas futuras confirmadas.");
+        }
+
+        // Eliminación física de la entidad Cancha de la base de datos.
+        canchaRepository.delete(cancha);
     }
 }
