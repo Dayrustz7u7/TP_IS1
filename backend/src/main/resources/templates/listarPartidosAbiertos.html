@@ -134,18 +134,18 @@
             const div = document.createElement("div");
             div.className = "partido-card";
             div.innerHTML = `
-                <h5>${partido.canchaNombre || "Cancha no especificada"}</h5>
-                <p><strong>Zona:</strong> ${partido.zona ?? "-"}</p>
-                <p><strong>Fecha:</strong> ${partido.fecha}</p>
-                <p><strong>Hora:</strong> ${partido.hora || partido.horaInicio}</p>
-                <p><strong>Jugadores inscritos:</strong> ${inscriptos}</p>
-                <p><strong>Faltan:</strong> ${faltantes} jugadores</p>
-            `;
+            <h5>${partido.canchaNombre || "Cancha no especificada"}</h5>
+            <p><strong>Zona:</strong> ${partido.zona ?? "-"}</p>
+            <p><strong>Fecha:</strong> ${partido.fecha}</p>
+            <p><strong>Hora:</strong> ${partido.hora || partido.horaInicio}</p>
+            <p><strong>Jugadores inscritos:</strong> ${inscriptos}</p>
+            <p><strong>Faltan:</strong> ${faltantes} jugadores</p>
+        `;
 
             const yaInscripto = partidosInscripto.some(p => p.id === partido.id);
 
             if (yaInscripto) {
-                // botón "Darme de baja"
+                // Botón "Darme de baja"
                 const boton = document.createElement("button");
                 boton.textContent = "Darme de baja";
                 boton.classList.add("btn", "btn-outline-danger", "mt-2");
@@ -172,8 +172,15 @@
                 };
                 div.appendChild(boton);
 
-            } else if (!yaInscripto && partidosConCupo.some(p=> p.id === partido.id)) {
-                // botón "Inscribirme"
+                // Botón "Invitar Usuario"
+                const botonInvitar = document.createElement("button");
+                botonInvitar.textContent = "Invitar Usuario";
+                botonInvitar.classList.add("btn", "btn-outline-primary", "ms-2", "mt-2");
+                // Aún sin funcionalidad
+                div.appendChild(botonInvitar);
+
+            } else if (!yaInscripto && partidosConCupo.some(p => p.id === partido.id)) {
+                // Botón "Inscribirme"
                 const boton = document.createElement("button");
                 boton.textContent = "Inscribirme";
                 boton.classList.add("btn", "btn-danger", "mt-2");
@@ -207,6 +214,7 @@
             container.appendChild(div);
         });
     }
+
 
     function aplicarFiltros() {
         const zona = document.getElementById('zonaFilter').value;
