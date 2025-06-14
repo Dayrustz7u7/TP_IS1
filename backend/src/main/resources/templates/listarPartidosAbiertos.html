@@ -176,7 +176,29 @@
                 const botonInvitar = document.createElement("button");
                 botonInvitar.textContent = "Invitar Usuario";
                 botonInvitar.classList.add("btn", "btn-outline-primary", "ms-2", "mt-2");
-                // Aún sin funcionalidad
+                botonInvitar.onclick = async () => {
+                    const emailInvitado = prompt("Ingrese el email del usuario a invitar:");
+                    if (!emailInvitado) return;
+
+                    try {
+                        const response = await fetch(`http://localhost:8080/api/partidos/${partido.id}/invitar?emailInvitado=${encodeURIComponent(emailInvitado)}`, {
+                            method: "POST",
+                            headers: {
+                                "Authorization": "Bearer " + token,
+                                "Content-Type": "application/json"
+                            }
+                        });
+
+                        const mensaje = await response.text();
+                        if (response.ok) {
+                            alert("Invitación enviada: " + mensaje);
+                        } else {
+                            alert("Error al generar la invitación: " + mensaje);
+                        }
+                    } catch (error) {
+                        alert("Error al generar la invitación: " + error.message);
+                    }
+                };
                 div.appendChild(botonInvitar);
 
             } else if (!yaInscripto && partidosConCupo.some(p => p.id === partido.id)) {

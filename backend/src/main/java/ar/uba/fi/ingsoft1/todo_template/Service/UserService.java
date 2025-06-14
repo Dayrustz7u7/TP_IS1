@@ -2,6 +2,7 @@ package ar.uba.fi.ingsoft1.todo_template.Service;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.*;
 import ar.uba.fi.ingsoft1.todo_template.Model.*;
+import ar.uba.fi.ingsoft1.todo_template.Repository.InvitacionRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.VerificationTokenService;
@@ -34,6 +35,8 @@ public class UserService implements UserDetailsService {
     private final RefreshTokenService refreshTokenService;
     private final VerificationTokenRepository verificationTokenRepository;
     private final EmailService emailService;
+    private final InvitacionRepository invitacionRepository;
+
 
 
     @Autowired
@@ -43,7 +46,7 @@ public class UserService implements UserDetailsService {
             UserRepository userRepository,
             RefreshTokenService refreshTokenService,
             VerificationTokenRepository verificationTokenRepository,
-            EmailService emailService, VerificationTokenRepository verificationTokenRepository1, EmailService emailService1
+            EmailService emailService, VerificationTokenRepository verificationTokenRepository1, EmailService emailService1,InvitacionRepository invitacionRepository
     ) {
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
@@ -51,6 +54,7 @@ public class UserService implements UserDetailsService {
         this.refreshTokenService = refreshTokenService;
         this.verificationTokenRepository = verificationTokenRepository1;
         this.emailService = emailService1;
+        this.invitacionRepository = invitacionRepository;
     }
 
     @Override
@@ -73,6 +77,31 @@ public class UserService implements UserDetailsService {
             return Optional.of(generateTokens(user));
         }
     }
+
+    public Optional<TokenDTO> registrarInvitado(UsuarioInvitadoDTO dto) {
+        Optional<Invitacion> optionalInvitacion = invitacionRepository.findByToken(dto.invitacionToken());
+
+        if (optionalInvitacion.isEmpty()) {
+            throw new IllegalArgumentException("Invitación no válida");
+        }
+
+        Invitacion invitacion = optionalInvitacion.get();
+
+        if (invitacion.isUtilizada()) {
+            throw new IllegalArgumentException("Invitación ya utilizada");
+        }
+
+        if (invitacion.getFechaExpiracion().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Invitación expirada");
+        }
+
+        // Marcar invitación como utilizada
+        invitacion.setUtilizada(true);
+        invitacionRepository.save(invitacion);
+
+        return createUser(dto.toUserCreateDTO());
+    }
+
 
     public void sendVerificationEmail(User user) {
         String token = UUID.randomUUID().toString();
