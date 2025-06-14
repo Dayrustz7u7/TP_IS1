@@ -1,13 +1,11 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.*;
+import ar.uba.fi.ingsoft1.todo_template.Model.Invitacion;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
-import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
-import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
-import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
-import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.*;
 import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
 import ar.uba.fi.ingsoft1.todo_template.Service.UserService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
@@ -36,6 +34,7 @@ public class UserRestController {
     private final UserRepository userRepository;
     private final PartidoRepository partidoRepository;
     private final EquipoRepository equipoRepository;
+    private final InvitacionRepository invitacionRepository;
 
     @Autowired
     public UserRestController(
@@ -43,13 +42,15 @@ public class UserRestController {
             VerificationTokenRepository verificationTokenRepository,
             UserRepository userRepository,
             PartidoRepository partidoRepository,
-            EquipoRepository equipoRepository
+            EquipoRepository equipoRepository,
+            InvitacionRepository invitacionRepository
     ) {
         this.userService = userService;
         this.verificationTokenRepository = verificationTokenRepository;
         this.userRepository = userRepository;
         this.partidoRepository = partidoRepository;
         this.equipoRepository = equipoRepository;
+        this.invitacionRepository = invitacionRepository;
     }
 
     @PostMapping(produces = "application/json")
@@ -62,6 +63,15 @@ public class UserRestController {
                     .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+        }
+    }
+    @PostMapping("/invitado")
+    public ResponseEntity<?> registrarInvitado(@RequestBody @Valid UsuarioInvitadoDTO dto) {
+        try {
+            Optional<TokenDTO> token = userService.registrarInvitado(dto);
+            return ResponseEntity.ok(token.get());
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
