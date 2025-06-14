@@ -2,17 +2,16 @@ package ar.uba.fi.ingsoft1.todo_template.Model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import jakarta.persistence.Id;
 
 import java.time.LocalDateTime;
 
 @Entity
-public class Comentario {
+public class ComentarioUsuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String comentario;
+    private String texto;
     private int puntaje;
 
     private String autor;
@@ -21,9 +20,9 @@ public class Comentario {
 
     @ManyToOne
     @JsonIgnore
-    private Cancha cancha;
+    private User usuario   ;
 
-    public Comentario() {
+    public ComentarioUsuario() {
         this.fecha = LocalDateTime.now();
     }
 
@@ -31,8 +30,8 @@ public class Comentario {
         return id;
     }
 
-    public void setComentario(String comentario) {
-        this.comentario = comentario;
+    public void setTexto(String texto) {
+        this.texto = texto;
     }
 
     public void setPuntaje(int puntaje) {
@@ -43,8 +42,8 @@ public class Comentario {
         this.autor = autor;
     }
 
-    public void setCancha(Cancha cancha) {
-        this.cancha = cancha;
+    public void setUser(User usuario) {
+        this.usuario = usuario;
     }
 
     public Integer getPuntaje() {
@@ -59,8 +58,8 @@ public class Comentario {
         return fecha;
     }
 
-    public String getComentario() {
-        return comentario;
+    public String getTexto() {
+        return texto;
     }
 
 }
