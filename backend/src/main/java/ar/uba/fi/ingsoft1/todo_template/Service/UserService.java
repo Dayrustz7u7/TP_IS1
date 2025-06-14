@@ -3,6 +3,7 @@ package ar.uba.fi.ingsoft1.todo_template.Service;
 import ar.uba.fi.ingsoft1.todo_template.DTO.*;
 import ar.uba.fi.ingsoft1.todo_template.Model.*;
 import ar.uba.fi.ingsoft1.todo_template.Repository.InvitacionRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.VerificationTokenService;
@@ -36,6 +37,7 @@ public class UserService implements UserDetailsService {
     private final VerificationTokenRepository verificationTokenRepository;
     private final EmailService emailService;
     private final InvitacionRepository invitacionRepository;
+    private final PartidoRepository partidoRepository;
 
 
 
@@ -46,8 +48,7 @@ public class UserService implements UserDetailsService {
             UserRepository userRepository,
             RefreshTokenService refreshTokenService,
             VerificationTokenRepository verificationTokenRepository,
-            EmailService emailService, VerificationTokenRepository verificationTokenRepository1, EmailService emailService1,InvitacionRepository invitacionRepository
-    ) {
+            EmailService emailService, VerificationTokenRepository verificationTokenRepository1, EmailService emailService1, InvitacionRepository invitacionRepository, PartidoRepository partidoRepository) {
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
@@ -55,6 +56,7 @@ public class UserService implements UserDetailsService {
         this.verificationTokenRepository = verificationTokenRepository1;
         this.emailService = emailService1;
         this.invitacionRepository = invitacionRepository;
+        this.partidoRepository = partidoRepository;
     }
 
     @Override
@@ -95,12 +97,25 @@ public class UserService implements UserDetailsService {
             throw new IllegalArgumentException("Invitación expirada");
         }
 
+        // Crear el usuario
+        User nuevoUsuario = dto.toUserCreateDTO().asUser(passwordEncoder::encode);
+        userRepository.save(nuevoUsuario);
+
         // Marcar invitación como utilizada
         invitacion.setUtilizada(true);
         invitacionRepository.save(invitacion);
 
-        return createUser(dto.toUserCreateDTO());
+        // Vincular al partido
+        Partido partido = invitacion.getPartido();
+        partido.getJugadoresInscriptos().add(nuevoUsuario);
+        partidoRepository.save(partido);
+
+
+        sendVerificationEmail(nuevoUsuario);
+
+        return Optional.of(generateTokens(nuevoUsuario));
     }
+
 
 
     public void sendVerificationEmail(User user) {
