@@ -170,7 +170,7 @@ public class UserRestController {
 
     @Transactional
     @GetMapping("/me/reservas")
-    public ResponseEntity<List<PartidoAbiertoDTO>> obtenerReservasUsuario(Authentication auth) {
+    public ResponseEntity<List<PartidoReservaDTO>> obtenerReservasUsuario(Authentication auth) {
         if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -182,11 +182,12 @@ public class UserRestController {
 
         User user = userOpt.get();
         List<Partido> reservas = partidoRepository.findByOrganizador(user);
-        System.out.println("reservas = " + reservas.toString());
-        List<PartidoAbiertoDTO> response = reservas.stream()
-                .map(PartidoAbiertoDTO::new)
+
+        List<PartidoReservaDTO> response = reservas.stream()
+                .map(PartidoReservaDTO::new)
                 .toList();
 
+        System.out.println("API - Reservas del usuario: " + response.size());
         return ResponseEntity.ok(response);
     }
 
