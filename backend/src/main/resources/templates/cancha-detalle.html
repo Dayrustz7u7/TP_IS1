@@ -218,7 +218,8 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     $(document).ready(function() {
-        const canchaId = window.location.pathname.split('/').pop();
+        const pathParts = window.location.pathname.split('/');
+        const canchaId = pathParts[pathParts.length - 2];
         cargarDetalleCancha(canchaId);
         inicializarSelectorEstrellas();
         // Establecer fecha mínima como hoy
@@ -301,10 +302,12 @@
     }
 
     function cargarHorarios() {
-        const canchaId = window.location.pathname.split('/').pop();
+        const pathParts = window.location.pathname.split('/');
+        const canchaId = pathParts[pathParts.length - 2];
         const fecha = $('#fechaReserva').val();
 
         if (!fecha) return;
+        console.log(`Cargando horarios para cancha ${canchaId} en fecha ${fecha}`);
 
         $.ajax({
             url: `/canchas/${canchaId}/horarios?fecha=${fecha}`, // <--- PASAR LA FECHA
@@ -365,7 +368,8 @@
     function continuarConReservaAbierto() {
         const fecha = $('#reservaFecha').text();
         const hora = $('#reservaHora').text();
-        const canchaId = window.location.pathname.split('/').pop();
+        const pathParts = window.location.pathname.split('/');
+        const canchaId = pathParts[pathParts.length - 2];
 
         const [horas, minutos] = hora.split(':').map(Number);
         let horaFinHoras = horas + 1;
@@ -382,7 +386,8 @@
     async function continuarConReservaCerrado() {
         const fecha = $('#reservaFecha').text();
         const hora = $('#reservaHora').text();
-        const canchaId = window.location.pathname.split('/').pop();
+        const pathParts = window.location.pathname.split('/');
+        const canchaId = pathParts[pathParts.length - 2];
         const token = localStorage.getItem("accessToken");
 
         const [horas, minutos] = hora.split(':').map(Number);
@@ -488,7 +493,8 @@
     $('#comentarioForm').on('submit', function(e) {
         e.preventDefault();
 
-        const canchaId = window.location.pathname.split('/').pop();
+        const pathParts = window.location.pathname.split('/');
+        const canchaId = pathParts[pathParts.length - 2];
         const puntaje = $('#ratingValue').val();
         const texto = $('#comentarioForm textarea').val();
         const token = localStorage.getItem("accessToken");
