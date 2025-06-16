@@ -193,19 +193,66 @@
                     $('#matchesHistory').append('<li class="list-group-item text-center text-muted">No hay reservas aún.</li>');
                     return;
                 }
+
                 reservas.forEach(r => {
-                    $('#matchesHistory').append(`
-                        <li class="list-group-item">
-                            Reserva en <strong>${r.zona}</strong> el <strong>${r.fecha}</strong>
-                            de ${r.horaInicio} a ${r.horaFin}. Modalidad: <strong>${r.modalidad}</strong>
-                        </li>`);
+                    const tieneJugadores = r.tipo === "abierto" && r.jugadoresInscriptos > 0;
+                    const tieneEquipos = r.tipo === "cerrado" && r.equiposNombres && r.equiposNombres.length > 0;
+
+                    const mostrarToggle = tieneJugadores || tieneEquipos;
+                    const toggleLabel = r.tipo === "abierto" ? "Ver participantes" : "Ver equipos";
+                    const listaId = `toggle-info-${r.id}`;
+
+                    let html = `
+        <li class="list-group-item">
+            Reserva en <strong>${r.zona}</strong> el <strong>${r.fecha}</strong>
+            de ${r.horaInicio} a ${r.horaFin}. Modalidad: <strong>${r.tipo}</strong><br>
+    `;
+
+                    if (r.tipo === "abierto") {
+                        html += `Jugadores inscriptos: ${r.jugadoresInscriptos}/${r.maxJugadores}<br>`;
+                    }
+
+                    if (mostrarToggle) {
+                        html += `
+            <button class="btn btn-sm btn-outline-secondary mt-2 toggle-info" data-id="${r.id}">
+                ${toggleLabel}
+            </button>
+            <ul class="mt-2 d-none info-list" id="${listaId}"></ul>
+        `;
+                    }
+
+                    html += `</li>`;
+
+                    const $li = $(html);
+                    $('#matchesHistory').append($li);
+
+                    if (mostrarToggle) {
+                        $li.find('.toggle-info').on('click', function () {
+                            const $ul = $(`#${listaId}`);
+                            if ($ul.hasClass('d-none')) {
+                                $ul.empty();
+                                if (r.tipo === "abierto") {
+                                    r.jugadoresNombres?.forEach(nombre => {
+                                        $ul.append(`<li class="text-muted">👤 ${nombre}</li>`);
+                                    });
+                                } else {
+                                    r.equiposNombres?.forEach(nombre => {
+                                        $ul.append(`<li class="text-muted">⚽ ${nombre}</li>`);
+                                    });
+                                }
+                            }
+                            $ul.toggleClass('d-none');
+                        });
+                    }
                 });
+
             })
             .catch(error => {
                 console.error("Error al cargar reservas:", error);
                 alert("No se pudieron cargar las reservas.");
             });
     }
+
 
     function cargarEquipos() {
         fetch("/users/me/equipos", { headers })

@@ -40,6 +40,16 @@
         .rating-stars {
             color: #ffc107;
         }
+        .rating-input i {
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s;
+            color: #ccc;
+        }
+        .rating-input i.hovered,
+        .rating-input i.selected {
+            color: #ffc107;
+        }
     </style>
 </head>
 <body class="bg-light">
@@ -148,29 +158,20 @@
                                 <i class="fas fa-star"></i>
                                 <i class="far fa-star"></i>
                             </div>
-                            <span class="text-muted">4.2 de 5 (24 reseñas)</span>
+                            <span id="resumenComentarios" class="text-muted">Cargando reseñas...</span>
                         </div>
                     </div>
                     <div class="card-body">
-                        <!-- Formulario para nuevo comentario -->
                         <div class="card comment-card mb-4">
                             <div class="card-body">
                                 <h6>Deja tu comentario</h6>
                                 <form id="comentarioForm">
                                     <div class="mb-3">
                                         <label class="form-label">Calificación:</label>
-                                        <div class="rating-input">
-                                            <input type="radio" name="rating" value="5" id="star5">
-                                            <label for="star5"><i class="fas fa-star"></i></label>
-                                            <input type="radio" name="rating" value="4" id="star4">
-                                            <label for="star4"><i class="fas fa-star"></i></label>
-                                            <input type="radio" name="rating" value="3" id="star3">
-                                            <label for="star3"><i class="fas fa-star"></i></label>
-                                            <input type="radio" name="rating" value="2" id="star2">
-                                            <label for="star2"><i class="fas fa-star"></i></label>
-                                            <input type="radio" name="rating" value="1" id="star1">
-                                            <label for="star1"><i class="fas fa-star"></i></label>
+                                        <div class="rating-input d-flex gap-1" id="starSelector">
+                                            <!-- Estrellas agregadas dinámicamente -->
                                         </div>
+                                        <input type="hidden" name="rating" id="ratingValue">
                                     </div>
                                     <div class="mb-3">
                                         <textarea class="form-control" rows="3" placeholder="Escribe tu comentario..."></textarea>
@@ -179,64 +180,8 @@
                                 </form>
                             </div>
                         </div>
-
-                        <!-- Comentarios existentes -->
-                        <div class="comment-card card mb-3">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <h6 class="mb-1">Juan Pérez</h6>
-                                        <div class="rating-stars mb-2">
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                        </div>
-                                        <p class="mb-1">Excelente cancha, muy bien mantenida. El césped sintético está en perfecto estado y la iluminación es ideal para jugar de noche.</p>
-                                    </div>
-                                    <small class="text-muted">Hace 2 días</small>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="comment-card card mb-3">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <h6 class="mb-1">María González</h6>
-                                        <div class="rating-stars mb-2">
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="far fa-star"></i>
-                                        </div>
-                                        <p class="mb-1">Muy buena ubicación y fácil acceso. Las instalaciones están limpias, aunque podría mejorar un poco el vestuario.</p>
-                                    </div>
-                                    <small class="text-muted">Hace 1 semana</small>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="comment-card card mb-3">
-                            <div class="card-body">
-                                <div class="d-flex justify-content-between align-items-start">
-                                    <div>
-                                        <h6 class="mb-1">Carlos Rodríguez</h6>
-                                        <div class="rating-stars mb-2">
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="fas fa-star"></i>
-                                            <i class="far fa-star"></i>
-                                            <i class="far fa-star"></i>
-                                        </div>
-                                        <p class="mb-1">Cancha decente para el precio. Es techada lo cual es una ventaja cuando llueve, pero la superficie podría estar mejor.</p>
-                                    </div>
-                                    <small class="text-muted">Hace 2 semanas</small>
-                                </div>
-                            </div>
-                        </div>
+                        <!-- Comentarios cargados dinámicamente -->
+                        <div id="comentariosContainer"></div>
                     </div>
                 </div>
             </div>
@@ -273,14 +218,42 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     $(document).ready(function() {
-        const canchaId = window.location.pathname.split('/').pop();
+        const pathParts = window.location.pathname.split('/');
+        const canchaId = pathParts[pathParts.length - 2];
         cargarDetalleCancha(canchaId);
-
+        inicializarSelectorEstrellas();
         // Establecer fecha mínima como hoy
         const hoy = new Date().toISOString().split('T')[0];
         $('#fechaReserva').val(hoy);
         $('#fechaReserva').attr('min', hoy);
     });
+
+    function inicializarSelectorEstrellas() {
+        const contenedor = $('#starSelector');
+        contenedor.empty();
+        const estrellas = [];
+
+        for (let i = 1; i <= 5; i++) {
+            const estrella = $(`<i class="fas fa-star" data-value="${i}"></i>`);
+            estrellas.push(estrella);
+            contenedor.append(estrella);
+        }
+
+        estrellas.forEach((estrella, index) => {
+            estrella.on('mouseenter', () => {
+                estrellas.forEach((e, i) => e.toggleClass('hovered', i <= index));
+            });
+            estrella.on('mouseleave', () => {
+                estrellas.forEach(e => e.removeClass('hovered'));
+            });
+            estrella.on('click', () => {
+                const valor = estrella.data('value');
+                $('#ratingValue').val(valor);
+                estrellas.forEach((e, i) => e.toggleClass('selected', i < valor));
+            });
+        });
+    }
+
 
     function cargarDetalleCancha(id) {
         console.log('Cargando detalle de cancha:', id);
@@ -324,13 +297,17 @@
 
         // Actualizar título de la página
         document.title = `${cancha.nombre} - Golazo`;
+
+        cargarComentarios(cancha.id);
     }
 
     function cargarHorarios() {
-        const canchaId = window.location.pathname.split('/').pop();
+        const pathParts = window.location.pathname.split('/');
+        const canchaId = pathParts[pathParts.length - 2];
         const fecha = $('#fechaReserva').val();
 
         if (!fecha) return;
+        console.log(`Cargando horarios para cancha ${canchaId} en fecha ${fecha}`);
 
         $.ajax({
             url: `/canchas/${canchaId}/horarios?fecha=${fecha}`, // <--- PASAR LA FECHA
@@ -391,7 +368,8 @@
     function continuarConReservaAbierto() {
         const fecha = $('#reservaFecha').text();
         const hora = $('#reservaHora').text();
-        const canchaId = window.location.pathname.split('/').pop();
+        const pathParts = window.location.pathname.split('/');
+        const canchaId = pathParts[pathParts.length - 2];
 
         const [horas, minutos] = hora.split(':').map(Number);
         let horaFinHoras = horas + 1;
@@ -408,7 +386,8 @@
     async function continuarConReservaCerrado() {
         const fecha = $('#reservaFecha').text();
         const hora = $('#reservaHora').text();
-        const canchaId = window.location.pathname.split('/').pop();
+        const pathParts = window.location.pathname.split('/');
+        const canchaId = pathParts[pathParts.length - 2];
         const token = localStorage.getItem("accessToken");
 
         const [horas, minutos] = hora.split(':').map(Number);
@@ -453,10 +432,95 @@
 
 
 
-    // Manejo del formulario de comentarios
+    function cargarComentarios(canchaId) {
+        $.ajax({
+            url: `/canchas/${canchaId}/comentarios`,
+            method: 'GET',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem("accessToken")
+            },
+            success: function(comentarios) {
+                const contenedor = $('#comentariosContainer');
+                contenedor.empty();
+
+                const total = comentarios.length;
+                let suma = 0;
+                comentarios.forEach(c => suma += c.puntaje);
+                const promedio = total > 0 ? (suma / total).toFixed(1) : '0.0';
+
+                $('#resumenComentarios').text(`${promedio} de 5 (${total} reseña${total !== 1 ? 's' : ''})`);
+
+                comentarios.forEach(c => {
+                    const estrellas = Array(5).fill('<i class="far fa-star"></i>')
+                        .fill('<i class="fas fa-star"></i>', 0, c.puntaje).join('');
+
+                    const comentarioHTML = `
+                <div class="comment-card card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">${c.nombreUsuario || 'Usuario'}</h6>
+                                <div class="rating-stars mb-2">${estrellas}</div>
+                                <p class="mb-1">${c.texto}</p>
+                            </div>
+                            <small class="text-muted">${fechaRelativa(c.fecha)}</small>
+                        </div>
+                    </div>
+                </div>`;
+                    contenedor.append(comentarioHTML);
+                });
+            },
+            error: function(err) {
+                console.error("Error al cargar comentarios:", err);
+            }
+        });
+    }
+
+    function fechaRelativa(fechaISO) {
+        const fecha = new Date(fechaISO);
+        const ahora = new Date();
+        const diffMs = ahora - fecha;
+        const diffMin = Math.floor(diffMs / 60000);
+
+        if (diffMin < 1) return 'justo ahora';
+        if (diffMin < 60) return `hace ${diffMin} minuto${diffMin > 1 ? 's' : ''}`;
+        const diffHs = Math.floor(diffMin / 60);
+        if (diffHs < 24) return `hace ${diffHs} hora${diffHs > 1 ? 's' : ''}`;
+        const diffDias = Math.floor(diffHs / 24);
+        return `hace ${diffDias} día${diffDias > 1 ? 's' : ''}`;
+    }
+
     $('#comentarioForm').on('submit', function(e) {
         e.preventDefault();
-        alert('Comentario enviado (funcionalidad en desarrollo)');
+
+        const pathParts = window.location.pathname.split('/');
+        const canchaId = pathParts[pathParts.length - 2];
+        const puntaje = $('#ratingValue').val();
+        const texto = $('#comentarioForm textarea').val();
+        const token = localStorage.getItem("accessToken");
+
+        if (!puntaje || !texto) {
+            alert("Por favor completá la calificación y el comentario.");
+            return;
+        }
+
+        $.ajax({
+            url: `/canchas/${canchaId}/comentarios`,
+            method: 'POST',
+            contentType: 'application/json',
+            headers: {
+                'Authorization': 'Bearer ' + token
+            },
+            data: JSON.stringify({ texto, puntaje }),
+            success: function() {
+                $('#comentarioForm')[0].reset();
+                cargarComentarios(canchaId);
+            },
+            error: function(err) {
+                alert("Error al enviar comentario");
+                console.error(err); // <-- MOSTRÁ EL ERROR REAL EN CONSOLA
+            }
+        });
     });
 </script>
 

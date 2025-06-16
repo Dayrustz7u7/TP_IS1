@@ -189,12 +189,37 @@
                 };
                 div.appendChild(boton);
 
-                const estado = document.createElement("p");
-                estado.className = "text-success mt-2 mb-0";
-                estado.innerHTML = "<strong>✓ Ya estás inscrito en este partido</strong>";
-                div.appendChild(estado);
+                // Botón "Invitar Usuario"
+                const botonInvitar = document.createElement("button");
+                botonInvitar.textContent = "Invitar Usuario";
+                botonInvitar.classList.add("btn", "btn-outline-primary", "ms-2", "mt-2");
+                botonInvitar.onclick = async () => {
+                    const emailInvitado = prompt("Ingrese el email del usuario a invitar:");
+                    if (!emailInvitado) return;
 
-            } else if (faltantes > 0) {
+                    try {
+                        const response = await fetch(`http://localhost:8080/api/partidos/${partido.id}/invitar?emailInvitado=${encodeURIComponent(emailInvitado)}`, {
+                            method: "POST",
+                            headers: {
+                                "Authorization": "Bearer " + token,
+                                "Content-Type": "application/json"
+                            }
+                        });
+
+                        const mensaje = await response.text();
+                        if (response.ok) {
+                            alert("Invitación enviada: " + mensaje);
+                        } else {
+                            alert("Error al generar la invitación: " + mensaje);
+                        }
+                    } catch (error) {
+                        alert("Error al generar la invitación: " + error.message);
+                    }
+                };
+                div.appendChild(botonInvitar);
+
+            } else if (!yaInscripto && partidosConCupo.some(p => p.id === partido.id)) {
+                // Botón "Inscribirme"
                 const boton = document.createElement("button");
                 boton.textContent = "Inscribirme";
                 boton.classList.add("btn", "btn-danger", "mt-2");
