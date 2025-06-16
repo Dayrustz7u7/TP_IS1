@@ -2,10 +2,7 @@ package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
-import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
-import ar.uba.fi.ingsoft1.todo_template.Model.Equipo;
-import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
-import ar.uba.fi.ingsoft1.todo_template.Model.User;
+import ar.uba.fi.ingsoft1.todo_template.Model.*;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
 import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
@@ -69,6 +66,7 @@ public class PartidoPreviewController {
         partido.setMinCantidadJugadores(8);
         partido.setJugadoresInscriptos(new ArrayList<User>());
         partido.setEquiposInscriptos(new ArrayList<Equipo>());
+        partido.setEstado(EstadoPartido.PENDIENTE);
 
         // Usar el constructor del DTO que ya tenés
         PartidoAbiertoDTO dto = new PartidoAbiertoDTO(partido);
@@ -107,6 +105,7 @@ public class PartidoPreviewController {
         partido.setHoraInicio(LocalTime.parse(horaInicio));
         partido.setHoraFin(LocalTime.parse(horaFin));
         partido.setEquiposInscriptos(new ArrayList<>()); // vacíos todavía
+        partido.setEstado(EstadoPartido.PENDIENTE);
 
         PartidoCerradoDTO dto = new PartidoCerradoDTO(partido);
 

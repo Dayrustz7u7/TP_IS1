@@ -148,6 +148,7 @@
     }
 
     function mostrarPartidos(partidos) {
+        const partidosConCupo = partidos.filter(p => (p.jugadoresInscriptos || 0) < p.maxJugadores);
         const container = document.getElementById("partidos-container");
         container.innerHTML = "";
 
