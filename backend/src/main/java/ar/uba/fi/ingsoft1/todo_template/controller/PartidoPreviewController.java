@@ -2,7 +2,9 @@ package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.UserProfileDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.*;
+import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
 import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
@@ -13,10 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -32,11 +31,13 @@ public class PartidoPreviewController {
     private final CanchaService canchaService;
     private final PartidoService partidoService;
     private final UserRepository userRepository;
+    private final PartidoRepository partidoRepository;
 
-    public PartidoPreviewController(CanchaService canchaService, PartidoService partidoService, UserRepository userRepository) {
+    public PartidoPreviewController(CanchaService canchaService, PartidoService partidoService, UserRepository userRepository, PartidoRepository partidoRepository) {
         this.canchaService = canchaService;
         this.partidoService = partidoService;
         this.userRepository = userRepository;
+        this.partidoRepository = partidoRepository;
     }
 
 
@@ -190,5 +191,19 @@ public class PartidoPreviewController {
         model.addAttribute("partidos", partidos);
         return "listarPartidosCerrados";
     }
+
+    @GetMapping("/{id}/jugadores")
+    public ResponseEntity<List<UserProfileDTO>> getJugadoresDePartido(@PathVariable Long id) {
+        return partidoRepository.findById(id)
+                .map(partido -> {
+                    List<User> jugadores = partido.getJugadoresInscriptos();
+                    List<UserProfileDTO> jugadoresDTO = jugadores.stream()
+                            .map(UserProfileDTO::new)
+                            .toList();
+                    return ResponseEntity.ok(jugadoresDTO);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
 
 }
