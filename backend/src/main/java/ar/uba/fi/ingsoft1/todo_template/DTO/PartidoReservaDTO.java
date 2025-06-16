@@ -20,7 +20,8 @@ public record PartidoReservaDTO(
         int jugadoresInscriptos,
         int maxJugadores,
         List<String> jugadoresNombres,
-        List<String> equiposNombres
+        List<String> equiposNombres,
+        String estado
 ) {
     public PartidoReservaDTO(Partido partido) {
         this(
@@ -34,7 +35,8 @@ public record PartidoReservaDTO(
                 partido.getJugadoresInscriptos().size(),
                 partido.getMaxJugadores(),
                 partido.isEsPartidoAbierto() ? partido.getJugadoresInscriptos().stream().map(User::getUsername).toList() : List.of(),
-                !partido.isEsPartidoAbierto() ? partido.getEquiposInscriptos().stream().map(Equipo::getNombre).toList() : List.of()
+                !partido.isEsPartidoAbierto() ? partido.getEquiposInscriptos().stream().map(Equipo::getNombre).toList() : List.of(),
+                partido.getEstado().toString()
         );
     }
 }

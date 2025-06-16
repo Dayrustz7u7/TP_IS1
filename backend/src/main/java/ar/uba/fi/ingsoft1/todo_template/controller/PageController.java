@@ -82,5 +82,10 @@ public class PageController {
         return "dashboard-reservas";
     }
 
+    @GetMapping("/panelPartidoAbierto")
+    public String panelPartidoAbierto() {
+        return "panelPartidoAbierto";
+    }
+
 }
 

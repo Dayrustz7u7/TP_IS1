@@ -208,22 +208,31 @@
                     const listaId = `toggle-info-${r.id}`;
 
                     let html = `
-        <li class="list-group-item">
-            Reserva en <strong>${r.zona}</strong> el <strong>${r.fecha}</strong>
-            de ${r.horaInicio} a ${r.horaFin}. Modalidad: <strong>${r.tipo}</strong><br>
-    `;
+                    <li class="list-group-item">
+                        Reserva en <strong>${r.zona}</strong> el <strong>${r.fecha}</strong>
+                        de ${r.horaInicio} a ${r.horaFin}. Modalidad: <strong>${r.tipo}</strong><br>
+                `;
 
                     if (r.tipo === "abierto") {
                         html += `Jugadores inscriptos: ${r.jugadoresInscriptos}/${r.maxJugadores}<br>`;
                     }
 
+                    // Botón "Organizar Partido" si es abierto y en estado PENDIENTE
+                    if (r.tipo === "abierto" && r.estado === "PENDIENTE") {
+                        html += `
+                        <a href="/panelPartidoAbierto?id=${r.id}" class="btn btn-sm btn-outline-danger mt-2">
+                            Organizar Partido
+                        </a><br>
+                    `;
+                    }
+
                     if (mostrarToggle) {
                         html += `
-            <button class="btn btn-sm btn-outline-secondary mt-2 toggle-info" data-id="${r.id}">
-                ${toggleLabel}
-            </button>
-            <ul class="mt-2 d-none info-list" id="${listaId}"></ul>
-        `;
+                        <button class="btn btn-sm btn-outline-secondary mt-2 toggle-info" data-id="${r.id}">
+                            ${toggleLabel}
+                        </button>
+                        <ul class="mt-2 d-none info-list" id="${listaId}"></ul>
+                    `;
                     }
 
                     html += `</li>`;
