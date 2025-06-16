@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.todo_template.Service;
 
+import ar.uba.fi.ingsoft1.todo_template.Model.Equipo;
 import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -48,13 +50,28 @@ public class EstadoPartidoService {
     @Transactional
     public void limpiarEquiposTemporales(Partido partido) {
         if (partido.getEquiposInscriptos() != null && !partido.getEquiposInscriptos().isEmpty()) {
+
+            List<Equipo> equiposABorrar = new ArrayList<>();
+
             partido.getEquiposInscriptos().forEach(equipo -> {
                 if (equipo.getNombre().contains("Equipo A" + partido.getId()) ||
                         equipo.getNombre().contains("Equipo B" + partido.getId())) {
-                    equipoRepository.delete(equipo);
+
+                    if (equipo.getMiembros() != null) {
+                        equipo.getMiembros().clear();
+                        equipoRepository.save(equipo);
+                    }
+
+                    equiposABorrar.add(equipo);
                 }
             });
-            partido.getEquiposInscriptos().clear();
+
+            partido.getEquiposInscriptos().removeAll(equiposABorrar);
+
+            equiposABorrar.forEach(equipo -> {
+                equipoRepository.delete(equipo);
+            });
+
         }
     }
 }
