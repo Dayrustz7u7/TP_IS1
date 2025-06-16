@@ -51,6 +51,10 @@ public class JugadorDTO {
     public void setPartidosJugados(int partidosJugados) {
         this.partidosJugados = partidosJugados;
     }
+
+    public String getEmail() {return email;}
+
+    public void setEmail(String email) {this.email = email;}
 }
 
 
