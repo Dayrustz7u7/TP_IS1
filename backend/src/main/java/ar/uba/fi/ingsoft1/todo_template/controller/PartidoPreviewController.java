@@ -1,5 +1,6 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
+import ar.uba.fi.ingsoft1.todo_template.DTO.JugadorDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.UserProfileDTO;
@@ -14,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
@@ -192,18 +194,28 @@ public class PartidoPreviewController {
         return "listarPartidosCerrados";
     }
 
+    @Transactional
     @GetMapping("/{id}/jugadores")
-    public ResponseEntity<List<UserProfileDTO>> getJugadoresDePartido(@PathVariable Long id) {
-        return partidoRepository.findById(id)
-                .map(partido -> {
-                    List<User> jugadores = partido.getJugadoresInscriptos();
-                    List<UserProfileDTO> jugadoresDTO = jugadores.stream()
-                            .map(UserProfileDTO::new)
-                            .toList();
-                    return ResponseEntity.ok(jugadoresDTO);
+    public ResponseEntity<List<JugadorDTO>> getJugadoresDelPartido(@PathVariable Long id) {
+        Optional<Partido> partidoOpt = partidoRepository.findById(id);
+        if (partidoOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Partido partido = partidoOpt.get();
+        List<User> jugadores = partido.getJugadoresInscriptos();
+
+        List<JugadorDTO> jugadoresDTO = jugadores.stream()
+                .map(jugador -> {
+                    int cantidad = partidoRepository.findFinalizadosByJugador(jugador).size();
+                    return new JugadorDTO(jugador, cantidad);
                 })
-                .orElse(ResponseEntity.notFound().build());
+                .toList();
+
+        return ResponseEntity.ok(jugadoresDTO);
     }
+
+
 
 
 }
