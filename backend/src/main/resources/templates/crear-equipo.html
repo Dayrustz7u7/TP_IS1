@@ -51,7 +51,7 @@
                 <form id="equipoForm">
                     <label for="nombreEquipo">Nombre del equipo:</label>
                     <input type="text" id="nombreEquipo" name="nombre" required>
-                    <label for="logo">Logo (URL):</label>
+                    <label>Logo (URL):</label>
                     <input type="text" id="logo-equipo" name="logo" required>
 
                     <label for="colorPrincipal">Color principal:</label>
@@ -76,20 +76,6 @@
                 </form>
             </article>
         </div>
-    </div>
-
-    <div id="sidebar">
-        <h1 id="logo"><a href="#">GOLAZO</a></h1>
-        <nav id="nav">
-            <ul>
-                <li><a href="/">Inicio</a></li>
-                <li><a href="/canchas">Canchas</a></li>
-                <li><a href="#">Nosotros</a></li>
-                <li><a href="#">Torneos</a></li>
-                <li id="profileLink"><a href="/me">Mi Perfil</a></li>
-                <li id="logoutLink"><a href="#" onclick="logout()">Cerrar sesión</a></li>
-            </ul>
-        </nav>
     </div>
 </div>
 <script>
@@ -126,10 +112,25 @@
     MAX_JUGADORES = 5;
     let miembros = [];
 
-    document.getElementById('agregarMiembroBtn').addEventListener('click', () => {
+    document.getElementById('agregarMiembroBtn').addEventListener('click', async () => {
 
         const input = document.getElementById('nuevoMiembro');
         const username = input.value.trim();
+
+        const res = await fetch(`/users/existe?email=${encodeURIComponent(username)}`, {
+            headers: {"Authorization": "Bearer " + token}
+        });
+
+        if (!res.ok) {
+            alert("Error al verificar el email.");
+            return;
+        }
+
+        const data = await res.json();
+        if (!data.existe) {
+            alert("El usuario no existe en la base de datos.");
+            return;
+        }
 
         if (username && miembros.length <= MAX_JUGADORES - 1) {
             miembros.push(username);
@@ -188,7 +189,7 @@
             },
             body: JSON.stringify({
                 nombre: nombre,
-                miembrosUsernames: miembros,
+                miembrosEmails: miembros,
                 logo: logo,
                 colorPrincipal: colorPrincipal,
                 colorSecundario: colorSecundario,

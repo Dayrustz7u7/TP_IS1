@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -210,5 +211,10 @@ public class UserRestController {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
+    @GetMapping("/existe")
+    public ResponseEntity<Map<String, Boolean>> usuarioExiste(@RequestParam String email) {
+        boolean existe = userRepository.existsByEmail(email);
+        return ResponseEntity.ok(Map.of("existe", existe));
+    }
 }
 

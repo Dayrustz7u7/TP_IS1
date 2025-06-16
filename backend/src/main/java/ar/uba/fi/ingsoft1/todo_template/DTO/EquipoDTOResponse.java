@@ -8,19 +8,19 @@ import java.util.List;
 public class EquipoDTOResponse {
     private Long id;
     private String nombre;
-    private List<String> miembrosUsernames;
+    private List<String> miembrosEmails;
 
     public EquipoDTOResponse(Equipo equipo) {
         this.id = equipo.getId();
         this.nombre = equipo.getNombre();
-        this.miembrosUsernames = equipo.getMiembros()
+        this.miembrosEmails = equipo.getMiembros()
                 .stream()
-                .map(User::getUsername)
+                .map(User::getEmail)
                 .toList();
     }
 
     // Getters
     public Long getId() {return id;}
     public String getNombre() {return nombre;}
-    public List<String> getMiembrosUsernames() {return miembrosUsernames;}
+    public List<String> getMiembrosEmails() {return miembrosEmails;}
 }

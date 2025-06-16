@@ -14,9 +14,9 @@ public class EquipoMapper {
         dto.setColorPrincipal(equipo.getColorPrincipal());
         dto.setColorSecundario(equipo.getColorSecundario());
         dto.setNivel(equipo.getNivel());
-        dto.setMiembrosUsernames(
+        dto.setMiembrosEmails(
                 equipo.getMiembros().stream()
-                        .map(User::getUsername)
+                        .map(User::getEmail)
                         .collect(Collectors.toList())
         );
         return dto;
