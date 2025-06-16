@@ -284,7 +284,7 @@ public class PartidoService {
                 equipo.setColorSecundario(dto.getColorSecundario());
                 equipo.setNivel(dto.getNivel());
 
-                List<User> miembros = dto.getMiembrosUsernames().stream()
+                List<User> miembros = dto.getMiembrosEmails().stream()
                         .map(email -> {
                             System.out.println("Buscando user por email: " + email);
                             return userRepository.findByEmail(email)

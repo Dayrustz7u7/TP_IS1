@@ -18,19 +18,15 @@
             height: 100vh;
         }
 
-        #sidebar {
-            width: 250px;
-            min-width: 250px;
-            background-color: #2b2f3a; /* o tu color */
-            color: white;
-            overflow-y: auto;
-        }
-
         #content {
             flex: 1;
             overflow-y: auto;
             padding: 2em;
             background-color: #f7f7f7;
+        }
+
+        input {
+            margin-bottom: 20px;
         }
 
         .inner {
@@ -49,29 +45,36 @@
                     <h2>Crear equipo</h2>
                 </header>
                 <form id="equipoForm">
+                    <div>
                     <label for="nombreEquipo">Nombre del equipo:</label>
+                    </div>
+                    <div>
                     <input type="text" id="nombreEquipo" name="nombre" required>
                     <label>Logo (URL):</label>
                     <input type="text" id="logo-equipo" name="logo" required>
-
+                    </div>
+                    <div>
                     <label for="colorPrincipal">Color principal:</label>
                     <input type="color" id="colorPrincipal" name="colorPrincipal" required>
 
                     <label for="colorSecundario">Color secundario:</label>
                     <input type="color" id="colorSecundario" name="colorSecundario" required>
-
+                    </div>
+                    <div>
                     <label for="nivel">Nivel:</label>
                     <select id="nivel" name="nivel" required>
                         <option value="1">1</option>
                         <option value="2">2</option>
                         <option value="3">3</option>
                     </select>
+                    </div>
+                    <div>
                     <h4>Miembros</h4>
                     <label for="nuevoMiembro"></label><input type="text" id="nuevoMiembro" placeholder="Nombre de usuario">
                     <button type="button" id="agregarMiembroBtn">Agregar miembro</button>
 
                     <ul id="listaMiembros"></ul>
-
+                    </div>
                     <button type="submit">Crear equipo</button>
                 </form>
             </article>
