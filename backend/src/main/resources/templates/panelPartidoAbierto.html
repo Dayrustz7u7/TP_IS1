@@ -200,8 +200,57 @@
     }
 
     function confirmarFormacion() {
-        alert("Confirmación de equipos enviada. (Lógica a implementar)");
-        // TODO: enviar equipos al backend
+        const equipoAList = document.querySelectorAll("#equipoA li");
+        const equipoBList = document.querySelectorAll("#equipoB li");
+
+        if (equipoAList.length === 0 || equipoBList.length === 0) {
+            alert("Ambos equipos deben tener al menos un jugador.");
+            return;
+        }
+
+        const extraerUsername = (li) => li.textContent.split(" ")[0];
+
+        const equipoAUsernames = Array.from(equipoAList).map(extraerUsername);
+        const equipoBUsernames = Array.from(equipoBList).map(extraerUsername);
+
+        const equipos = [
+            {
+                nombre: "Equipo A",
+                miembrosUsernames: equipoAUsernames,
+                colorPrincipal: "#ff0000",
+                colorSecundario: "#ffffff",
+                nivel: 1
+            },
+            {
+                nombre: "Equipo B",
+                miembrosUsernames: equipoBUsernames,
+                colorPrincipal: "#0000ff",
+                colorSecundario: "#e0e0e0",
+                nivel: 1
+            }
+        ];
+
+        fetch(`/partidos/${partidoId}/equipos`, {
+            method: "POST",
+            headers: {
+                ...headers,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(equipos)
+        })
+            .then(res => {
+                if (res.ok) {
+                    alert("Equipos confirmados correctamente.");
+                    // Redireccionar o actualizar vista
+                    //window.location.href = `/partidos/${partidoId}/detalles`;
+                } else {
+                    throw new Error("Error en el servidor");
+                }
+            })
+            .catch(err => {
+                alert("Error al confirmar equipos.");
+                console.error(err);
+            });
     }
 
     document.addEventListener("DOMContentLoaded", cargarJugadores);

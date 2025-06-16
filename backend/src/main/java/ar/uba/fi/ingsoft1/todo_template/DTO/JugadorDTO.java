@@ -8,9 +8,11 @@ public class JugadorDTO {
     private String surname;
     private String age;
     private int partidosJugados;
+    private String email;
 
     public JugadorDTO(User usuario, int partidosJugados) {
         this.username = usuario.getUsername();
+        this.email = usuario.getEmail();
         this.surname = usuario.getSurname();
         this.age = usuario.getAge();
         this.partidosJugados = partidosJugados;
