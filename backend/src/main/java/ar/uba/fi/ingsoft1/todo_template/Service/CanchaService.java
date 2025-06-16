@@ -110,4 +110,40 @@ public class CanchaService {
         // Eliminación física de la entidad Cancha de la base de datos.
         canchaRepository.delete(cancha);
     }
+
+    @Transactional(readOnly = true)
+    public String calcularEstadoReservas(Long canchaId) {
+        try {
+            LocalDate hoy = LocalDate.now();
+            LocalDate manana = hoy.plusDays(1);
+            LocalDate finSemana = hoy.plusDays(7);
+
+            long reservasHoy = partidoRepository.countReservasPorCanchaYFecha(
+                    canchaId, hoy, EstadoPartido.CANCELADO);
+
+            if (reservasHoy > 0) {
+                return String.format("Hoy: %d reserva%s", reservasHoy, reservasHoy > 1 ? "s" : "");
+            }
+
+            long reservasManana = partidoRepository.countReservasPorCanchaYFecha(
+                    canchaId, manana, EstadoPartido.CANCELADO);
+
+            if (reservasManana > 0) {
+                return String.format("Mañana: %d reserva%s", reservasManana, reservasManana > 1 ? "s" : "");
+            }
+
+            long reservasSemana = partidoRepository.countReservasPorCanchaYRango(
+                    canchaId, hoy.plusDays(2), finSemana, EstadoPartido.CANCELADO);
+
+            if (reservasSemana > 0) {
+                return String.format("Esta semana: %d reserva%s", reservasSemana, reservasSemana > 1 ? "s" : "");
+            }
+
+            return "Sin reservas próximas";
+
+        } catch (Exception e) {
+            System.err.println("Error calculando reservas para cancha " + canchaId + ": " + e.getMessage());
+            return "Estado no disponible";
+        }
+    }
 }
