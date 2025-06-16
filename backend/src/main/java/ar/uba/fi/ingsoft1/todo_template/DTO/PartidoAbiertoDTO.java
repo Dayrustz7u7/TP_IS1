@@ -15,6 +15,7 @@ public class PartidoAbiertoDTO {
     public LocalTime horaFin;
     public int jugadoresInscriptos;
     public int maxJugadores;
+    public String estado;
 
     public PartidoAbiertoDTO(Partido partido) {
         this.id = partido.getId();
@@ -26,5 +27,6 @@ public class PartidoAbiertoDTO {
         this.horaFin = partido.getHoraFin();
         this.jugadoresInscriptos = partido.getJugadoresInscriptos().size();
         this.maxJugadores = partido.getMaxJugadores();
+        this.estado = partido.getEstado().toString();
     }
 }
