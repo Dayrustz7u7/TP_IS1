@@ -50,9 +50,8 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
                                       @Param("fecha") LocalDate fecha,
                                       @Param("estadoCancelado") EstadoPartido estadoCancelado);
     List<Partido> findByEstadoIn(List<EstadoPartido> estados);
-    @Query("SELECT p FROM Partido p JOIN p.jugadoresInscriptos j WHERE j = :user AND p.estado = 'FINALIZADO'")
-    List<Partido> findFinalizadosByJugador(@Param("user") User user);
-
+    @Query("SELECT p FROM Partido p JOIN p.jugadoresInscriptos j WHERE j = :user AND p.estado = :estado")
+    List<Partido> findByEstadoAndByJugador(@Param("user") User user, @Param("estado") EstadoPartido estado);
 
     @Query("SELECT COUNT(p) FROM Partido p WHERE p.cancha.id = :canchaId AND p.fecha BETWEEN :fechaInicio AND :fechaFin AND p.estado != :estadoCancelado")
     long countReservasPorCanchaYRango(@Param("canchaId") Long canchaId,

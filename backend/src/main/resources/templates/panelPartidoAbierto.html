@@ -46,15 +46,11 @@
         <div class="row team-section">
             <div class="col-md-6">
                 <h5 class="text-danger">Equipo A</h5>
-                <ul class="list-group" id="equipoA">
-                    <li class="list-group-item text-muted text-center">Vacío</li>
-                </ul>
+                <ul class="list-group" id="equipoA"></ul>
             </div>
             <div class="col-md-6">
                 <h5 class="text-danger">Equipo B</h5>
-                <ul class="list-group" id="equipoB">
-                    <li class="list-group-item text-muted text-center">Vacío</li>
-                </ul>
+                <ul class="list-group" id="equipoB"></ul>
             </div>
         </div>
 
@@ -115,7 +111,7 @@
         jugadoresDisponibles.forEach(j => {
             const li = document.createElement("li");
             li.className = "list-group-item list-group-item-action";
-            li.textContent = `${j.username} ${j.surname} (Edad: ${j.age})`;
+            li.textContent = `${j.username} ${j.surname} (Edad: ${j.age}, PJ: ${j.partidosJugados})`;
 
             li.addEventListener("click", () => {
                 document.querySelectorAll("#jugadoresDisponibles .list-group-item").forEach(item => item.classList.remove("active"));
@@ -147,29 +143,36 @@
             a.forEach(j => equipoA.appendChild(crearJugadorLI(j)));
             b.forEach(j => equipoB.appendChild(crearJugadorLI(j)));
 
-            jugadoresDisponibles = [];
-            mostrarJugadores();
-
         } else if (modo === "edad") {
-            const ordenados = [...jugadoresDisponibles].sort((a, b) => a.age - b.age);
+            const ordenados = [...jugadoresDisponibles].sort((a, b) => parseInt(a.age) - parseInt(b.age));
             ordenados.forEach((j, i) => {
                 const target = i % 2 === 0 ? equipoA : equipoB;
                 target.appendChild(crearJugadorLI(j));
             });
-            jugadoresDisponibles = [];
-            mostrarJugadores();
+
+        } else if (modo === "partidos") {
+            const ordenados = [...jugadoresDisponibles].sort((a, b) => a.partidosJugados - b.partidosJugados);
+            ordenados.forEach((j, i) => {
+                const target = i % 2 === 0 ? equipoA : equipoB;
+                target.appendChild(crearJugadorLI(j));
+            });
 
         } else if (modo === "manual") {
             mostrarJugadores();
+            return;
         } else {
             alert("Modo aún no implementado.");
+            return;
         }
+
+        jugadoresDisponibles = [];
+        mostrarJugadores();
     }
 
     function crearJugadorLI(jugador) {
         const li = document.createElement("li");
         li.className = "list-group-item list-group-item-action";
-        li.textContent = `${jugador.username} ${jugador.surname} (Edad: ${jugador.age})`;
+        li.textContent = `${jugador.username} ${jugador.surname} (Edad: ${jugador.age}, PJ: ${jugador.partidosJugados})`;
 
         li.addEventListener("click", () => {
             li.remove();
@@ -206,3 +209,4 @@
 
 </body>
 </html>
+

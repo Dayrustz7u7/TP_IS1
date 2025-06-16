@@ -207,7 +207,7 @@ public class PartidoPreviewController {
 
         List<JugadorDTO> jugadoresDTO = jugadores.stream()
                 .map(jugador -> {
-                    int cantidad = partidoRepository.findFinalizadosByJugador(jugador).size();
+                    int cantidad = partidoRepository.findByEstadoAndByJugador(jugador,EstadoPartido.FINALIZADO).size();
                     return new JugadorDTO(jugador, cantidad);
                 })
                 .toList();
