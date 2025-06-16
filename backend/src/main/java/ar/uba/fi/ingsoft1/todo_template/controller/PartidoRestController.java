@@ -21,7 +21,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-
+import java.util.Map;
+import java.util.HashMap;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -266,8 +267,22 @@ public class PartidoRestController {
     @Transactional
     @PostMapping("/{id}/equipos")
     public ResponseEntity<?> asignarEquiposAlPartido(@PathVariable Long id, @RequestBody List<EquipoDTO> equipos) {
-        partidoService.asignarEquipos(id, equipos);
-        return ResponseEntity.ok().build();
+        try {
+            partidoService.asignarEquipos(id, equipos);
+
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("message", "Equipos asignados correctamente");
+            response.put("redirectUrl", "/me");
+
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("message", "Error al asignar equipos: " + e.getMessage());
+
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
     }
 
 }

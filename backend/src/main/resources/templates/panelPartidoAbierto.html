@@ -238,13 +238,13 @@
             },
             body: JSON.stringify(equipos)
         })
-            .then(res => {
-                if (res.ok) {
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
                     alert("Equipos confirmados correctamente.");
-                    // Redireccionar o actualizar vista
-                    //window.location.href = `/partidos/${partidoId}/detalles`;
+                    window.location.href = data.redirectUrl || "/me";
                 } else {
-                    throw new Error("Error en el servidor");
+                    alert(data.message || "Error al confirmar equipos.");
                 }
             })
             .catch(err => {
