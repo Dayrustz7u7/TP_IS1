@@ -1,9 +1,6 @@
 package ar.uba.fi.ingsoft1.todo_template.Service;
 
-import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoCerradoRequestDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.*;
 import ar.uba.fi.ingsoft1.todo_template.Model.*;
 import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
@@ -13,6 +10,7 @@ import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Optional;
 import java.util.List;
@@ -268,4 +266,48 @@ public class PartidoService {
                         partido.getEstado() != EstadoPartido.FINALIZADO)
                 .orElse(false);
     }
+
+    public void asignarEquipos(Long partidoId, List<EquipoDTO> equiposDTO) {
+        Partido partido = partidoRepository.findById(partidoId)
+                .orElseThrow(() -> new RuntimeException("Partido no encontrado"));
+
+        List<Equipo> equipos = new ArrayList<>();
+
+        for (EquipoDTO dto : equiposDTO) {
+            try {
+                System.out.println("Procesando equipo: " + dto.getNombre());
+
+                Equipo equipo = new Equipo();
+                equipo.setNombre(dto.getNombre());
+                equipo.setLogo(dto.getLogo());
+                equipo.setColorPrincipal(dto.getColorPrincipal());
+                equipo.setColorSecundario(dto.getColorSecundario());
+                equipo.setNivel(dto.getNivel());
+
+                List<User> miembros = dto.getMiembrosUsernames().stream()
+                        .map(email -> {
+                            System.out.println("Buscando user por email: " + email);
+                            return userRepository.findByEmail(email)
+                                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + email));
+                        })
+                        .collect(Collectors.toList());
+
+                equipo.setMiembros(miembros);
+
+                Equipo equipoGuardado = equipoRepository.save(equipo);
+                equipos.add(equipoGuardado);
+            } catch (Exception e) {
+                System.err.println("Error al procesar equipo: " + dto.getNombre());
+                e.printStackTrace();
+                throw e;  // para que lo puedas ver en la consola
+            }
+        }
+
+        partido.setEquiposInscriptos(equipos);
+        partido.setEstado(EstadoPartido.CONFIRMADO);
+        partidoRepository.save(partido);
+    }
+
+
+
 }
