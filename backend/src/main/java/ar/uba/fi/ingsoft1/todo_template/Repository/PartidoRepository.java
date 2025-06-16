@@ -45,5 +45,6 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
 
     List<Partido> findByEstado(EstadoPartido estado);
     boolean existsByCanchaAndFechaAfterAndEstadoNot(Cancha cancha, LocalDate fecha, EstadoPartido estado);
+    List<Partido> findByEstadoIn(List<EstadoPartido> estados);
 
 }
