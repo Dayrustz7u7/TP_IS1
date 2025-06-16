@@ -84,10 +84,9 @@
     </div>
 </div>
 
-<script th:inline="javascript">
-    let todosLosPartidos = /*[[${partidos}]]*/ [];
-    let partidosConCupo = [];
-    let partidosInscriptos = [];
+<script>
+    let todosLosPartidos = [];
+    let estadosInscripcion = new Map();
     const token = localStorage.getItem("accessToken");
 
     async function cargarPartidos() {
@@ -95,30 +94,61 @@
         container.innerHTML = "<p>Cargando partidos...</p>";
 
         try {
-            // Traer todos los partidos abiertos
-            const response = await fetch("http://localhost:8080/partidos/buscar_abiertos");
-            if (!response.ok) throw new Error("Error al cargar partidos abiertos");
-            partidosConCupo = await response.json();
+            const response = await fetch("/partidos/abiertos", {
+                headers: token ? { "Authorization": "Bearer " + token } : {}
+            });
 
-            // Traer partidos donde el usuario está inscripto
-            if (token) {
-                const response2 = await fetch("http://localhost:8080/partidos/usuario_reservas", {
-                    headers: { "Authorization": "Bearer " + token }
-                });
-                if (!response2.ok) throw new Error("Error al cargar partidos inscriptos");
-                partidosInscriptos = await response2.json();
+            if (!response.ok) {
+                throw new Error(`Error ${response.status}: ${response.statusText}`);
             }
+
+            todosLosPartidos = await response.json();
+
+            if (token) {
+                await verificarInscripciones();
+            }
+
         } catch (e) {
             console.error("Error al cargar partidos:", e);
             container.innerHTML = '<div class="alert alert-danger">Error cargando partidos. Intente nuevamente.</div>';
             return;
         }
 
-        mostrarPartidos(todosLosPartidos, partidosInscriptos);
+        mostrarPartidos(todosLosPartidos);
     }
 
+    async function verificarInscripciones() {
+        if (!token || !todosLosPartidos.length) return;
 
-    function mostrarPartidos(partidos, partidosInscripto) {
+        console.log("🔍 Verificando inscripciones para", todosLosPartidos.length, "partidos");
+        estadosInscripcion.clear();
+
+        const promesas = todosLosPartidos.map(async (partido) => {
+            try {
+                const response = await fetch(`/partidos/${partido.id}/inscripto`, {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    estadosInscripcion.set(partido.id, result.inscripto);
+                    console.log(`✅ Partido ${partido.id}: inscripto = ${result.inscripto}`);
+                } else {
+                    estadosInscripcion.set(partido.id, false);
+                    console.log(`❌ Partido ${partido.id}: error en respuesta`);
+                }
+            } catch (e) {
+                console.error(`❌ Error verificando inscripción para partido ${partido.id}:`, e);
+                estadosInscripcion.set(partido.id, false);
+            }
+        });
+
+        await Promise.all(promesas);
+        console.log("📊 Estados finales de inscripción:", Object.fromEntries(estadosInscripcion));
+    }
+
+    function mostrarPartidos(partidos) {
+        const partidosConCupo = partidos.filter(p => (p.jugadoresInscriptos || 0) < p.maxJugadores);
         const container = document.getElementById("partidos-container");
         container.innerHTML = "";
 
@@ -128,47 +158,35 @@
         }
 
         partidos.forEach(partido => {
-            console.log("Partido recibido:", partido);
-            const inscriptos = partido.jugadoresInscriptos ?? partido.jugadores?.length ?? 0;
-            const faltantes = (partido.maxJugadores ?? partido.maxCantidadJugadores) - inscriptos;
+            const inscriptos = partido.jugadoresInscriptos || 0;
+            const faltantes = partido.maxJugadores - inscriptos;
             const div = document.createElement("div");
             div.className = "partido-card";
+
             div.innerHTML = `
-            <h5>${partido.canchaNombre || "Cancha no especificada"}</h5>
-            <p><strong>Zona:</strong> ${partido.zona ?? "-"}</p>
-            <p><strong>Fecha:</strong> ${partido.fecha}</p>
-            <p><strong>Hora:</strong> ${partido.hora || partido.horaInicio}</p>
-            <p><strong>Jugadores inscritos:</strong> ${inscriptos}</p>
-            <p><strong>Faltan:</strong> ${faltantes} jugadores</p>
-        `;
+                <h5>${partido.canchaNombre || "Cancha no especificada"}</h5>
+                <p><strong>Zona:</strong> ${partido.zona || "-"}</p>
+                <p><strong>Fecha:</strong> ${partido.fecha}</p>
+                <p><strong>Hora:</strong> ${partido.horaInicio} - ${partido.horaFin}</p>
+                <p><strong>Jugadores inscritos:</strong> ${inscriptos} / ${partido.maxJugadores}</p>
+                <p><strong>Faltan:</strong> ${faltantes} jugadores</p>
+            `;
 
-            const yaInscripto = partidosInscripto.some(p => p.id === partido.id);
+            const yaInscripto = estadosInscripcion.get(partido.id) || false;
+            console.log(`Partido ${partido.id}: inscripto = ${yaInscripto}`);
 
-            if (yaInscripto) {
-                // Botón "Darme de baja"
+            if (!token) {
+                const mensaje = document.createElement("p");
+                mensaje.className = "text-muted";
+                mensaje.textContent = "Debes iniciar sesión para inscribirte";
+                div.appendChild(mensaje);
+
+            } else if (yaInscripto) {
                 const boton = document.createElement("button");
                 boton.textContent = "Darme de baja";
                 boton.classList.add("btn", "btn-outline-danger", "mt-2");
                 boton.onclick = async () => {
-                    try {
-                        const response = await fetch(`http://localhost:8080/partidos/${partido.id}/baja-jugador`, {
-                            method: "DELETE",
-                            headers: {
-                                "Authorization": "Bearer " + token,
-                                "Content-Type": "application/json"
-                            }
-                        });
-
-                        if (response.ok) {
-                            alert("¡Te has dado de baja correctamente!");
-                            cargarPartidos(); // refrescar lista
-                        } else {
-                            const mensaje = await response.text();
-                            alert("Error al darse de baja en el partido: " + mensaje);
-                        }
-                    } catch (error) {
-                        alert("Error al darse de baja en el partido: " + error.message);
-                    }
+                    await darseDeBaja(partido.id);
                 };
                 div.appendChild(boton);
 
@@ -207,36 +225,96 @@
                 boton.textContent = "Inscribirme";
                 boton.classList.add("btn", "btn-danger", "mt-2");
                 boton.onclick = async () => {
-                    try {
-                        const response = await fetch(`http://localhost:8080/partidos/${partido.id}/inscribirse`, {
-                            method: "POST",
-                            headers: {
-                                "Authorization": "Bearer " + token,
-                                "Content-Type": "application/json"
-                            }
-                        });
-
-                        if (response.ok) {
-                            alert("¡Te has inscrito correctamente!");
-                            cargarPartidos(); // refrescar lista
-                        } else {
-                            const mensaje = await response.text();
-                            alert("Error al inscribirse: " + mensaje);
-                        }
-                    } catch (error) {
-                        alert("Error en la inscripción: " + error.message);
-                    }
+                    await inscribirse(partido.id);
                 };
                 div.appendChild(boton);
 
             } else {
-                div.innerHTML += '<p class="text-success">Partido lleno</p>';
+                const mensaje = document.createElement("p");
+                mensaje.className = "text-warning mt-2 mb-0";
+                mensaje.innerHTML = "<strong>⚠️ Partido completo</strong>";
+                div.appendChild(mensaje);
             }
 
             container.appendChild(div);
         });
     }
 
+    async function inscribirse(partidoId) {
+        if (!token) {
+            alert("Debes iniciar sesión para inscribirte");
+            return;
+        }
+
+        try {
+            const response = await fetch(`/partidos/${partidoId}/inscribirse`, {
+                method: "POST",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                }
+            });
+
+            if (response.ok) {
+                alert("¡Te has inscrito correctamente!");
+
+                estadosInscripcion.set(partidoId, true);
+
+                const partido = todosLosPartidos.find(p => p.id === partidoId);
+                if (partido) {
+                    partido.jugadoresInscriptos = (partido.jugadoresInscriptos || 0) + 1;
+                }
+
+                mostrarPartidos(todosLosPartidos);
+
+            } else {
+                const mensaje = await response.text();
+                alert("Error al inscribirse: " + mensaje);
+            }
+        } catch (error) {
+            alert("Error en la inscripción: " + error.message);
+        }
+    }
+
+    async function darseDeBaja(partidoId) {
+        if (!token) {
+            alert("Debes iniciar sesión");
+            return;
+        }
+
+        if (!confirm("¿Estás seguro que quieres darte de baja de este partido?")) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`/partidos/${partidoId}/baja-jugador`, {
+                method: "DELETE",
+                headers: {
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                }
+            });
+
+            if (response.ok) {
+                alert("¡Te has dado de baja correctamente!");
+
+                estadosInscripcion.set(partidoId, false);
+
+                const partido = todosLosPartidos.find(p => p.id === partidoId);
+                if (partido) {
+                    partido.jugadoresInscriptos = Math.max(0, (partido.jugadoresInscriptos || 0) - 1);
+                }
+
+                await cargarPartidos();
+
+            } else {
+                const mensaje = await response.text();
+                alert("Error al darse de baja: " + mensaje);
+            }
+        } catch (error) {
+            alert("Error al darse de baja: " + error.message);
+        }
+    }
 
     function aplicarFiltros() {
         const zona = document.getElementById('zonaFilter').value;
@@ -245,11 +323,10 @@
         const faltantesMax = document.getElementById('faltantesFilter').value;
 
         const filtrados = todosLosPartidos.filter(p => {
-            const cancha = p.cancha || {};
-            const faltantes = (p.maxJugadores ?? p.maxCantidadJugadores) - (p.jugadores?.length ?? p.jugadoresInscriptos?.length ?? 0);
-            return (!zona || cancha.zona === zona) &&
-                (!cesped || cancha.tipoCesped === cesped) &&
-                (techada === '' || String(cancha.techada) === techada) &&
+            const faltantes = p.maxJugadores - (p.jugadoresInscriptos || 0);
+            return (!zona || p.zona === zona) &&
+                (!cesped || p.tipoCesped === cesped) &&
+                (techada === '' || String(p.techada) === techada) &&
                 (!faltantesMax || faltantes <= parseInt(faltantesMax));
         });
 
@@ -264,7 +341,7 @@
         mostrarPartidos(todosLosPartidos);
     }
 
-    cargarPartidos();
+    document.addEventListener('DOMContentLoaded', cargarPartidos);
 </script>
 
 </body>

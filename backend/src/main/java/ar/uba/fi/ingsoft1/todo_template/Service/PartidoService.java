@@ -1,24 +1,20 @@
 package ar.uba.fi.ingsoft1.todo_template.Service;
-import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoCerradoRequestDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.CrearPartidoRequestDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
+
+import ar.uba.fi.ingsoft1.todo_template.DTO.*;
 import ar.uba.fi.ingsoft1.todo_template.Model.*;
 import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
-
-import jakarta.mail.Part;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Optional;
 import java.util.List;
 import java.util.stream.Collectors;
-
 import java.time.LocalTime;
 import java.time.LocalDate;
 
@@ -29,7 +25,7 @@ public class PartidoService {
     private UserRepository userRepository;
     private EquipoRepository equipoRepository;
 
-    public PartidoService(PartidoRepository partidoRepository, CanchaRepository canchaRepository, UserRepository userRepository,EquipoRepository equipoRepository) {
+    public PartidoService(PartidoRepository partidoRepository, CanchaRepository canchaRepository, UserRepository userRepository, EquipoRepository equipoRepository) {
         this.partidoRepository = partidoRepository;
         this.canchaRepository = canchaRepository;
         this.userRepository = userRepository;
@@ -41,7 +37,7 @@ public class PartidoService {
         Optional<User> organizadorOpt = userRepository.findById(dto.organizadorId());
 
         if (canchaOpt.isEmpty() || organizadorOpt.isEmpty()) {
-            return Optional.empty(); // cancha o usuario no existen
+            return Optional.empty();
         }
 
         Cancha cancha = canchaOpt.get();
@@ -51,9 +47,8 @@ public class PartidoService {
         LocalTime horaInicio = LocalTime.parse(dto.horaInicio());
         LocalTime horaFin = LocalTime.parse(dto.horaFin());
 
-        // Verificar que la franja horaria no esté ocupada
         boolean ocupada = partidoRepository.existsByCanchaAndFechaAndHoraInicioAndHoraFin(
-                cancha, fecha, horaInicio,horaFin);
+                cancha, fecha, horaInicio, horaFin);
 
         if (ocupada) return Optional.empty();
 
@@ -72,12 +67,12 @@ public class PartidoService {
     public Optional<Partido> crearPartidoCerrado(CrearPartidoCerradoRequestDTO dto) {
         Optional<Cancha> canchaOpt = canchaRepository.findById(dto.canchaId());
         Optional<User> organizadorOpt = userRepository.findById(dto.organizadorId());
-        Optional<Equipo> equipo1Opt =  equipoRepository.findById(dto.equipo1Id());
+        Optional<Equipo> equipo1Opt = equipoRepository.findById(dto.equipo1Id());
         Optional<Equipo> equipo2Opt = equipoRepository.findByNombre(dto.equipo2Nombre());
 
-        if (canchaOpt.isEmpty() || organizadorOpt.isEmpty()
-                || equipo1Opt.isEmpty() || equipo2Opt.isEmpty()) {
-            return Optional.empty(); // algún recurso no existe
+        if (canchaOpt.isEmpty() || organizadorOpt.isEmpty() ||
+                equipo1Opt.isEmpty() || equipo2Opt.isEmpty()) {
+            return Optional.empty();
         }
 
         Cancha cancha = canchaOpt.get();
@@ -99,7 +94,7 @@ public class PartidoService {
         partido.setFecha(fecha);
         partido.setHoraInicio(horaInicio);
         partido.setHoraFin(horaFin);
-        partido.setPartidoCerrado(); // método específico para cerrarlo
+        partido.setPartidoCerrado();
         partido.setEquiposInscriptos(List.of(equipo1, equipo2));
 
         return Optional.of(partidoRepository.save(partido));
@@ -124,34 +119,18 @@ public class PartidoService {
         if (partidoOpt.isEmpty() || usuarioOpt.isEmpty()) return false;
 
         Partido partido = partidoOpt.get();
-
         User jugador = usuarioOpt.get();
 
-        System.out.println("Está en la función inscribirseAPartido");
-
         if (partido.getJugadoresInscriptos().contains(jugador)) {
-            System.out.println("Jugador ya inscrito");
             return false;
         }
         if (partido.getJugadoresInscriptos().size() >= partido.getMaxJugadores()) {
-            System.out.println("Partido lleno");
             return false;
         }
 
-
-        if (partido.getJugadoresInscriptos().contains(jugador)) return false; // ya inscrito
-        if (partido.getJugadoresInscriptos().size() >= partido.getMaxJugadores()) return false; // partido lleno
-
         partido.getJugadoresInscriptos().add(jugador);
-        List<User> jugadoresInscriptos = partido.getJugadoresInscriptos();//DEBUG
-
-        for (User j : jugadoresInscriptos) {
-            System.out.println("Jugador inscrito: " + j.getUsername()); //DEBUG
-        }
-
         partidoRepository.save(partido);
 
-        System.out.println("Se pudo inscribir");
         return true;
     }
 
@@ -166,26 +145,46 @@ public class PartidoService {
         User jugador = usuarioOpt.get();
 
         if (!partido.getJugadoresInscriptos().contains(jugador)) {
-            return false; // no estaba inscrito
+            return false;
         }
 
         partido.getJugadoresInscriptos().remove(jugador);
         partidoRepository.save(partido);
 
-
         return true;
     }
 
+    @Transactional(readOnly = true)
     public boolean usuarioInscriptoEnPartido(Long partidoId, String username) {
-        Optional<Partido> partidoOpt = partidoRepository.findById(partidoId);
-        if (partidoOpt.isEmpty()) {
+        try {
+            Optional<Partido> partidoOpt = partidoRepository.findById(partidoId);
+            if (partidoOpt.isEmpty()) {
+                return false;
+            }
+
+            Partido partido = partidoOpt.get();
+
+            if (partido.getJugadoresInscriptos() == null) {
+                return false;
+            }
+
+            int size = partido.getJugadoresInscriptos().size();
+
+            if (size == 0) {
+                return false;
+            }
+
+            return partido.getJugadoresInscriptos().stream()
+                    .anyMatch(jugador ->
+                            username.equals(jugador.getUsername()) ||
+                                    username.equals(jugador.getEmail())
+                    );
+
+        } catch (Exception e) {
+            System.err.println("Error en usuarioInscriptoEnPartido: " + e.getMessage());
+            e.printStackTrace();
             return false;
         }
-
-        Partido partido = partidoOpt.get();
-
-        return partido.getJugadoresInscriptos().stream()
-                .anyMatch(j -> j.getUsername().equals(username));
     }
 
     @Transactional(readOnly = true)
@@ -193,7 +192,7 @@ public class PartidoService {
         return partidoRepository.findAll()
                 .stream()
                 .filter(p -> p.isEsPartidoAbierto() && p.getEstado() == EstadoPartido.PENDIENTE)
-                .map(PartidoAbiertoDTO::new)  // transforma a DTO simple
+                .map(PartidoAbiertoDTO::new)
                 .collect(Collectors.toList());
     }
 
@@ -210,7 +209,6 @@ public class PartidoService {
         return equipoRepository.findByMiembro(user);
     }
 
-
     @Transactional
     public List<Partido> obtenerPartidosAbiertosPendientes() {
         return partidoRepository.findAll()
@@ -219,14 +217,13 @@ public class PartidoService {
                 .collect(Collectors.toList());
     }
 
-
-
-
     @Transactional
     public List<Partido> obtenerPartidosConCupoDisponible() {
         return partidoRepository.findAll()
                 .stream()
-                .filter(p -> p.getJugadoresInscriptos().size() < p.getMaxJugadores() && p.getEstado() == EstadoPartido.PENDIENTE && p.isEsPartidoAbierto())
+                .filter(p -> p.getJugadoresInscriptos().size() < p.getMaxJugadores() &&
+                        p.getEstado() == EstadoPartido.PENDIENTE &&
+                        p.isEsPartidoAbierto())
                 .collect(Collectors.toList());
     }
 
@@ -243,6 +240,7 @@ public class PartidoService {
     public List<Partido> obtenerTodos() {
         return partidoRepository.findAll();
     }
+
     @Transactional
     public boolean cancelarReserva(Long partidoId, String motivo) throws ItemNotFoundException {
         Partido partido = partidoRepository.findById(partidoId)
@@ -268,4 +266,48 @@ public class PartidoService {
                         partido.getEstado() != EstadoPartido.FINALIZADO)
                 .orElse(false);
     }
+
+    public void asignarEquipos(Long partidoId, List<EquipoDTO> equiposDTO) {
+        Partido partido = partidoRepository.findById(partidoId)
+                .orElseThrow(() -> new RuntimeException("Partido no encontrado"));
+
+        List<Equipo> equipos = new ArrayList<>();
+
+        for (EquipoDTO dto : equiposDTO) {
+            try {
+                System.out.println("Procesando equipo: " + dto.getNombre());
+
+                Equipo equipo = new Equipo();
+                equipo.setNombre(dto.getNombre());
+                equipo.setLogo(dto.getLogo());
+                equipo.setColorPrincipal(dto.getColorPrincipal());
+                equipo.setColorSecundario(dto.getColorSecundario());
+                equipo.setNivel(dto.getNivel());
+
+                List<User> miembros = dto.getMiembrosUsernames().stream()
+                        .map(email -> {
+                            System.out.println("Buscando user por email: " + email);
+                            return userRepository.findByEmail(email)
+                                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + email));
+                        })
+                        .collect(Collectors.toList());
+
+                equipo.setMiembros(miembros);
+
+                Equipo equipoGuardado = equipoRepository.save(equipo);
+                equipos.add(equipoGuardado);
+            } catch (Exception e) {
+                System.err.println("Error al procesar equipo: " + dto.getNombre());
+                e.printStackTrace();
+                throw e;  // para que lo puedas ver en la consola
+            }
+        }
+
+        partido.setEquiposInscriptos(equipos);
+        partido.setEstado(EstadoPartido.CONFIRMADO);
+        partidoRepository.save(partido);
+    }
+
+
+
 }

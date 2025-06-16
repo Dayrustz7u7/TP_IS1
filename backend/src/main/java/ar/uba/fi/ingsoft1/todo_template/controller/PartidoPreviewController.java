@@ -1,11 +1,11 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
+import ar.uba.fi.ingsoft1.todo_template.DTO.JugadorDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoCerradoDTO;
-import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
-import ar.uba.fi.ingsoft1.todo_template.Model.Equipo;
-import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
-import ar.uba.fi.ingsoft1.todo_template.Model.User;
+import ar.uba.fi.ingsoft1.todo_template.DTO.UserProfileDTO;
+import ar.uba.fi.ingsoft1.todo_template.Model.*;
+import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
 import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
@@ -15,11 +15,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -35,11 +33,13 @@ public class PartidoPreviewController {
     private final CanchaService canchaService;
     private final PartidoService partidoService;
     private final UserRepository userRepository;
+    private final PartidoRepository partidoRepository;
 
-    public PartidoPreviewController(CanchaService canchaService, PartidoService partidoService, UserRepository userRepository) {
+    public PartidoPreviewController(CanchaService canchaService, PartidoService partidoService, UserRepository userRepository, PartidoRepository partidoRepository) {
         this.canchaService = canchaService;
         this.partidoService = partidoService;
         this.userRepository = userRepository;
+        this.partidoRepository = partidoRepository;
     }
 
 
@@ -69,6 +69,7 @@ public class PartidoPreviewController {
         partido.setMinCantidadJugadores(8);
         partido.setJugadoresInscriptos(new ArrayList<User>());
         partido.setEquiposInscriptos(new ArrayList<Equipo>());
+        partido.setEstado(EstadoPartido.PENDIENTE);
 
         // Usar el constructor del DTO que ya tenés
         PartidoAbiertoDTO dto = new PartidoAbiertoDTO(partido);
@@ -107,6 +108,7 @@ public class PartidoPreviewController {
         partido.setHoraInicio(LocalTime.parse(horaInicio));
         partido.setHoraFin(LocalTime.parse(horaFin));
         partido.setEquiposInscriptos(new ArrayList<>()); // vacíos todavía
+        partido.setEstado(EstadoPartido.PENDIENTE);
 
         PartidoCerradoDTO dto = new PartidoCerradoDTO(partido);
 
@@ -191,5 +193,29 @@ public class PartidoPreviewController {
         model.addAttribute("partidos", partidos);
         return "listarPartidosCerrados";
     }
+
+    @Transactional
+    @GetMapping("/{id}/jugadores")
+    public ResponseEntity<List<JugadorDTO>> getJugadoresDelPartido(@PathVariable Long id) {
+        Optional<Partido> partidoOpt = partidoRepository.findById(id);
+        if (partidoOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        Partido partido = partidoOpt.get();
+        List<User> jugadores = partido.getJugadoresInscriptos();
+
+        List<JugadorDTO> jugadoresDTO = jugadores.stream()
+                .map(jugador -> {
+                    int cantidad = partidoRepository.findByEstadoAndByJugador(jugador,EstadoPartido.FINALIZADO).size();
+                    return new JugadorDTO(jugador, cantidad);
+                })
+                .toList();
+
+        return ResponseEntity.ok(jugadoresDTO);
+    }
+
+
+
 
 }

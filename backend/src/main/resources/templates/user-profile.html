@@ -142,36 +142,41 @@
                         de ${match.horaInicio} a ${match.horaFin}.
                         (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
                         <br>
+                        <span class="badge bg-secondary mt-2">Estado: ${match.estado}</span>
                     </li>
                 `);
+                    console.log(match);
+                    // Mostrar botón solo si el partido está en estado PENDIENTE
+                    if (match.estado === "PENDIENTE") {
+                        const $boton = $('<button>')
+                            .text('Darme de baja')
+                            .addClass('btn btn-outline-danger mt-2')
+                            .on('click', async () => {
+                                try {
+                                    const response = await fetch(`http://localhost:8080/partidos/${match.id}/baja-jugador`, {
+                                        method: "DELETE",
+                                        headers: {
+                                            "Authorization": "Bearer " + token,
+                                            "Content-Type": "application/json"
+                                        }
+                                    });
 
-                    const $boton = $('<button>')
-                        .text('Darme de baja')
-                        .addClass('btn btn-outline-danger mt-2')
-                        .on('click', async () => {
-                            try {
-                                const response = await fetch(`http://localhost:8080/partidos/${match.id}/baja-jugador`, {
-                                    method: "DELETE",
-                                    headers: {
-                                        "Authorization": "Bearer " + token,
-                                        "Content-Type": "application/json"
+                                    if (response.ok) {
+                                        alert("¡Te has dado de baja correctamente!");
+                                        cargarPartidos(); // recargar lista
+                                    } else {
+                                        const mensaje = await response.text();
+                                        alert("Error al darse de baja: " + mensaje);
                                     }
-                                });
-
-                                if (response.ok) {
-                                    alert("¡Te has dado de baja correctamente!");
-                                    cargarPartidos(); // recargar lista
-                                } else {
-                                    const mensaje = await response.text();
-                                    alert("Error al darse de baja: " + mensaje);
+                                } catch (error) {
+                                    alert("Error al intentar darte de baja: " + error.message);
                                 }
-                            } catch (error) {
-                                alert("Error al intentar darte de baja: " + error.message);
-                            }
-                        });
+                            });
 
-                    $li.append($boton); // ← Agregás el botón al li
-                    $('#matchesHistory').append($li); // ← Agregás el li con todo
+                        $li.append($boton);
+                    }
+
+                    $('#matchesHistory').append($li);
                 });
             })
             .catch(error => {
@@ -203,22 +208,31 @@
                     const listaId = `toggle-info-${r.id}`;
 
                     let html = `
-        <li class="list-group-item">
-            Reserva en <strong>${r.zona}</strong> el <strong>${r.fecha}</strong>
-            de ${r.horaInicio} a ${r.horaFin}. Modalidad: <strong>${r.tipo}</strong><br>
-    `;
+                    <li class="list-group-item">
+                        Reserva en <strong>${r.zona}</strong> el <strong>${r.fecha}</strong>
+                        de ${r.horaInicio} a ${r.horaFin}. Modalidad: <strong>${r.tipo}</strong><br>
+                `;
 
                     if (r.tipo === "abierto") {
                         html += `Jugadores inscriptos: ${r.jugadoresInscriptos}/${r.maxJugadores}<br>`;
                     }
 
+                    // Botón "Organizar Partido" si es abierto y en estado PENDIENTE
+                    if (r.tipo === "abierto" && r.estado === "PENDIENTE") {
+                        html += `
+                        <a href="/panelPartidoAbierto?id=${r.id}" class="btn btn-sm btn-outline-danger mt-2">
+                            Organizar Partido
+                        </a><br>
+                    `;
+                    }
+
                     if (mostrarToggle) {
                         html += `
-            <button class="btn btn-sm btn-outline-secondary mt-2 toggle-info" data-id="${r.id}">
-                ${toggleLabel}
-            </button>
-            <ul class="mt-2 d-none info-list" id="${listaId}"></ul>
-        `;
+                        <button class="btn btn-sm btn-outline-secondary mt-2 toggle-info" data-id="${r.id}">
+                            ${toggleLabel}
+                        </button>
+                        <ul class="mt-2 d-none info-list" id="${listaId}"></ul>
+                    `;
                     }
 
                     html += `</li>`;

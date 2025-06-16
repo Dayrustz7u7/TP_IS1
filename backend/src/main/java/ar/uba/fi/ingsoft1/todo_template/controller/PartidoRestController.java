@@ -19,6 +19,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -39,7 +40,6 @@ public class PartidoRestController {
         this.userRepository = userRepository;
     }
 
-    // Crear partido desde JSON
     @PostMapping(value = "/crear", produces = "application/json")
     @Operation(summary = "Crear una reserva de partido abierto")
     @ResponseStatus(HttpStatus.CREATED)
@@ -70,8 +70,6 @@ public class PartidoRestController {
                 .map(partido -> ResponseEntity.status(HttpStatus.CREATED).body(new PartidoResponseDTO(partido)))
                 .orElse(ResponseEntity.status(HttpStatus.BAD_REQUEST).build());
     }
-
-    // Crear partido desde formulario (x-www-form-urlencoded)
 
     @PostMapping(value = "/crear", consumes = "application/x-www-form-urlencoded")
     public String crearPartidoDesdeFormulario(@Valid CrearPartidoRequestDTO requestDTO) {
@@ -124,8 +122,6 @@ public class PartidoRestController {
         return "listarPartidosCerrados";
     }
 
-
-    // Inscribirse a partido
     @PostMapping("/{partidoId}/inscribirse")
     @Operation(summary = "Inscribirse a un partido abierto")
     public ResponseEntity<String> inscribirse(
@@ -136,7 +132,6 @@ public class PartidoRestController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("No autenticado");
         }
 
-        // Usamos el username/email del userDetails
         Optional<User> userOpt = userRepository.findByEmail(userDetails.username());
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado");
@@ -151,27 +146,23 @@ public class PartidoRestController {
         }
     }
 
-    // Darse de baja de un partido
     @DeleteMapping("/{partidoId}/baja-jugador")
     @Operation(summary = "Darse de baja de un partido")
     public ResponseEntity<String> darseDeBaja(
             @PathVariable Long partidoId,
             Authentication auth) {
 
-        System.out.println("Intentando darse de baja del partido con ID: " + partidoId);
         if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("No autenticado");
         }
 
-        System.out.println("Buscando jugador con email: " + userDetails.username());
         Optional<User> userOpt = userRepository.findByEmail(userDetails.username());
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuario no encontrado");
         }
-        System.out.println("Se llama al Service para darse de baja del partido");
+
         boolean resultado = partidoService.darseDeBaja(partidoId, userOpt.get());
 
-        System.out.println("Se llamo al Service para darse de baja del partido");
         if (resultado) {
             return ResponseEntity.ok("Baja exitosa");
         } else {
@@ -179,22 +170,40 @@ public class PartidoRestController {
         }
     }
 
-
-
-
     @GetMapping("/{id}/inscripto")
+    @Operation(summary = "Verificar si el usuario está inscripto en un partido")
     public ResponseEntity<?> partidosInscriptos(@PathVariable Long id, Authentication authentication) {
-        String username = authentication.getName(); // obtiene el username desde el token JWT
 
-        boolean inscripto = partidoService.usuarioInscriptoEnPartido(id, username);
+        if (authentication == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
-        Map<String, Boolean> response = new HashMap<>();
-        response.put("inscripto", inscripto);
-        return ResponseEntity.ok(response);
+        String username;
+        if (authentication.getPrincipal() instanceof JwtUserDetails userDetails) {
+            username = userDetails.username();
+        } else {
+            username = authentication.getName();
+        }
+
+        try {
+            boolean inscripto = partidoService.usuarioInscriptoEnPartido(id, username);
+
+            Map<String, Boolean> response = new HashMap<>();
+            response.put("inscripto", inscripto);
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            System.err.println("Error verificando inscripción partido " + id + " para usuario " + username + ": " + e.getMessage());
+            e.printStackTrace();
+
+            Map<String, Boolean> response = new HashMap<>();
+            response.put("inscripto", false);
+            return ResponseEntity.ok(response);
+        }
     }
 
-    // Obtener partidos abiertos como JSON (para JS)
     @GetMapping("/abiertos")
+    @Operation(summary = "Obtener partidos abiertos")
     public List<PartidoAbiertoDTO> obtenerPartidosAbiertos() {
         return partidoService.obtenerPartidosConCupoDisponible()
                 .stream()
@@ -202,7 +211,6 @@ public class PartidoRestController {
                 .collect(Collectors.toList());
     }
 
-    // DashBoard para Administrador
     @GetMapping("/admin/dashboard-reservas")
     @Operation(summary = "Dashboard de reservas para el administrador")
     public ResponseEntity<List<ReservaDashboardDTO>> dashboardReservas() {
@@ -221,6 +229,7 @@ public class PartidoRestController {
 
         return ResponseEntity.ok(resultado);
     }
+
     @PatchMapping("/{partidoId}/cancelar")
     @Operation(summary = "Cancelar una reserva (solo administradores)")
     public ResponseEntity<String> cancelarReserva(
@@ -254,6 +263,11 @@ public class PartidoRestController {
         return ResponseEntity.ok(puedeCancelar);
     }
 
+    @Transactional
+    @PostMapping("/{id}/equipos")
+    public ResponseEntity<?> asignarEquiposAlPartido(@PathVariable Long id, @RequestBody List<EquipoDTO> equipos) {
+        partidoService.asignarEquipos(id, equipos);
+        return ResponseEntity.ok().build();
+    }
 
 }
-
