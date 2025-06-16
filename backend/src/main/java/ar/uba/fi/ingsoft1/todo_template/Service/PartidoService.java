@@ -304,6 +304,7 @@ public class PartidoService {
         }
 
         partido.setEquiposInscriptos(equipos);
+        partido.setEstado(EstadoPartido.CONFIRMADO);
         partidoRepository.save(partido);
     }
 
