@@ -285,10 +285,10 @@ public class PartidoService {
                 equipo.setNivel(dto.getNivel());
 
                 List<User> miembros = dto.getMiembrosUsernames().stream()
-                        .map(username -> {
-                            System.out.println("Buscando user: " + username);
-                            return userRepository.findByUsername(username)
-                                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + username));
+                        .map(email -> {
+                            System.out.println("Buscando user por email: " + email);
+                            return userRepository.findByEmail(email)
+                                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado: " + email));
                         })
                         .collect(Collectors.toList());
 
