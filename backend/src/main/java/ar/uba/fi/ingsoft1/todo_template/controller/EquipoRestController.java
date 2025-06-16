@@ -94,8 +94,8 @@ public class EquipoRestController {
         equipo.setColorSecundario(dto.getColorSecundario());
         equipo.setNivel(dto.getNivel());
 
-        List<User> nuevosMiembros = dto.getMiembrosUsernames().stream()
-                .map(username -> userService.findByUsername(username).orElse(null))
+        List<User> nuevosMiembros = dto.getMiembrosEmails().stream()
+                .map(email -> userService.findByEmail(email).orElse(null))
                 .filter(Objects::nonNull)
                 .collect(Collectors.toList());
 
