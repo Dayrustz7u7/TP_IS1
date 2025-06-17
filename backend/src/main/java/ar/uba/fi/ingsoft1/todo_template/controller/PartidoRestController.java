@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.lang.NonNull;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -211,6 +212,7 @@ public class PartidoRestController {
                 .collect(Collectors.toList());
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/admin/dashboard-reservas")
     @Operation(summary = "Dashboard de reservas para el administrador")
     public ResponseEntity<List<ReservaDashboardDTO>> dashboardReservas() {
@@ -230,6 +232,7 @@ public class PartidoRestController {
         return ResponseEntity.ok(resultado);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PatchMapping("/{partidoId}/cancelar")
     @Operation(summary = "Cancelar una reserva (solo administradores)")
     public ResponseEntity<String> cancelarReserva(

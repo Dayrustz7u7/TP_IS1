@@ -101,6 +101,7 @@
 <script>
     document.getElementById("canchaForm").addEventListener("submit", async function (e) {
         e.preventDefault();
+        const token = localStorage.getItem("accessToken");
 
         const form = e.target;
         const data = {
@@ -117,7 +118,8 @@
         const response = await fetch("/canchas", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
             },
             body: JSON.stringify(data)
         });

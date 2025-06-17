@@ -1,7 +1,6 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.*;
-import ar.uba.fi.ingsoft1.todo_template.Model.Invitacion;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
@@ -19,6 +18,7 @@ import org.springframework.lang.NonNull;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -215,6 +215,41 @@ public class UserRestController {
     public ResponseEntity<Map<String, Boolean>> usuarioExiste(@RequestParam String email) {
         boolean existe = userRepository.existsByEmail(email);
         return ResponseEntity.ok(Map.of("existe", existe));
+    }
+
+    @GetMapping("/es-admin")
+    public ResponseEntity<Boolean> esAdmin(Authentication auth) {
+        JwtUserDetails userDetails = (JwtUserDetails) auth.getPrincipal();
+        User user = userRepository.findByEmail(userDetails.username())
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        return ResponseEntity.ok(user.getRole().equals("ADMIN"));
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @GetMapping("/solo-admin")
+    public String adminOnlyEndpoint() {
+        return "Este endpoint solo lo puede ver un admin";
+    }
+
+    @PutMapping("/{id}/rol")
+    public ResponseEntity<?> cambiarRol(@PathVariable Long id, @RequestBody String nuevoRol) {
+        Optional<User> userOpt = userRepository.findById(id);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        nuevoRol = nuevoRol.replace("\"", "").toUpperCase();
+
+        User user = userOpt.get();
+        System.out.println(nuevoRol);
+        if (!nuevoRol.equals("ADMIN") && !nuevoRol.equals("USER")) {
+            return ResponseEntity.badRequest().body("Rol inválido.");
+        }
+
+        user.setRole(nuevoRol);
+        userRepository.save(user);
+        return ResponseEntity.ok("Rol actualizado a " + nuevoRol);
     }
 }
 
