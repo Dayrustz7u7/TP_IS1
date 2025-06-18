@@ -53,7 +53,7 @@
 				<li class="nav-item"><a class="nav-link" href="/login" id="loginLink">Iniciar sesión</a></li>
 				<li class="nav-item"><a class="nav-link" href="/register" id="registerLink">Registrarse</a></li>
 				<li class="nav-item"><a class="nav-link" href="/me" id="profileLink" style="display: none;">Mi Perfil</a></li>
-				<li class="nav-item" id="panelAdmin" style="display:none;"><a class="nav-link" href="/admin/canchas" id="adminLink" style="display: none;">Admin Canchas</a></li>
+				<li class="nav-item"><a class="nav-link" href="/admin/canchas" id="adminLink" style="display: none;">Admin Canchas</a></li>
 				<li class="nav-item"><a class="nav-link" href="#" id="logoutLink" onclick="logout()" style="display: none;">Cerrar sesión</a></li>
 			</ul>
 		</div>
@@ -109,7 +109,6 @@
 			document.getElementById("logoutLink").style.display = "none";
 		}
 
-		verificarAdmin();
 		cargarPartidos();
 	});
 
@@ -117,27 +116,6 @@
 		localStorage.removeItem("accessToken");
 		localStorage.removeItem("refreshToken");
 		window.location.href = "/";
-	}
-
-	function verificarAdmin() {
-		const token = localStorage.getItem("accessToken");
-
-		if (token) {
-			fetch("/users/es-admin", {
-				headers: {
-					"Authorization": "Bearer " + token
-				}
-			})
-					.then(res => res.json())
-					.then(isAdmin => {
-						if (isAdmin) {
-							document.getElementById("panelAdmin").style.display = "block";
-						}
-					})
-					.catch(err => {
-						console.error("Fallo al verificar admin:", err);
-					});
-		}
 	}
 
 	function cargarPartidos() {

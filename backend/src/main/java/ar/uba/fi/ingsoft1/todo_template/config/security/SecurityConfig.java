@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -21,10 +20,9 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity(debug = false)
-@EnableMethodSecurity
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/users/**", "/sessions","/register","/verify","/users/verify","/login","/users/login","users/invitado", "/partidos/abiertos", "/partidos/buscar_abiertos", "/partidos/listar_abiertos","/","/password/**","/password-recovery","/canchas","/canchas/**", "/canchas/*/comentarios","/canchas/*/detalle","/canchaForm","/me","/admin/canchas","/canchas/admin/my-canchas", "/partidos/crear","/equipos/**", "/users/me/equipos", "/editar-equipo", "/equipos/editar/**","/admin/dashboard","/partidos/crear-cerrado","/partidos/listar_cerrados","/partidos/buscar_cerrados","/panelPartidoAbierto","partidos/{id}/jugadores","partidos/{id}/equipos", "/users/existe"};
+    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions","/register","/verify","/users/verify","/login","/users/login","users/invitado", "/partidos/abiertos", "/partidos/buscar_abiertos", "/partidos/listar_abiertos","/","/password/**","/password-recovery","/canchas","/canchas/**", "/canchas/*/comentarios","/canchas/*/detalle","/canchaForm","/me","/admin/canchas","/canchas/admin/my-canchas", "/partidos/crear","/equipos/**", "/users/me/equipos", "/editar-equipo", "/equipos/editar/**","/admin/dashboard","/partidos/crear-cerrado","/partidos/listar_cerrados","/partidos/buscar_cerrados","/panelPartidoAbierto","partidos/{id}/jugadores","partidos/{id}/equipos", "/users/existe"};
 
     private final JwtAuthFilter authFilter;
 
