@@ -171,6 +171,8 @@
             div.innerHTML = `
                 <h5>${partido.canchaNombre || "Cancha no especificada"}</h5>
                 <p><strong>Zona:</strong> ${partido.zona || "-"}</p>
+                <p><strong>Tipo de césped:</strong> ${partido.tipoCesped || "-"}</p>
+                <p><strong>Cancha:</strong> ${partido.techada ? 'Techada' : 'Al aire libre'}</p>
                 <p><strong>Fecha:</strong> ${partido.fecha}</p>
                 <p><strong>Hora:</strong> ${partido.horaInicio} - ${partido.horaFin}</p>
                 <p><strong>Jugadores inscritos:</strong> ${inscriptos} / ${partido.maxJugadores}</p>
