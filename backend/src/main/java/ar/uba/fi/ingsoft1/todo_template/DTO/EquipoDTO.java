@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 
 public class EquipoDTO {
     private String nombre;
-    private List<String> miembrosUsernames;
+    private List<String> miembrosEmails;
     private Long id;
     private String logo;
     private String colorPrincipal;
@@ -21,8 +21,8 @@ public class EquipoDTO {
         this.nombre = equipo.getNombre();
         this.id = equipo.getId();
         if (equipo.getMiembros() != null) {
-            this.miembrosUsernames = equipo.getMiembros().stream()
-                    .map(User::getUsername)
+            this.miembrosEmails = equipo.getMiembros().stream()
+                    .map(User::getEmail)
                     .collect(Collectors.toList());
         }
         this.logo = equipo.getLogo();
@@ -33,8 +33,8 @@ public class EquipoDTO {
 
     public String getNombre() {return nombre;}
     public void setNombre(String nombre) {this.nombre = nombre;}
-    public List<String> getMiembrosUsernames() {return miembrosUsernames;}
-    public void setMiembrosUsernames(List<String> miembrosUsernames) {this.miembrosUsernames = miembrosUsernames;}
+    public List<String> getMiembrosEmails() {return miembrosEmails;}
+    public void setMiembrosEmails(List<String> miembrosEmails) {this.miembrosEmails = miembrosEmails;}
     public void setId(Long id) {this.id = id;}
     public Long getId() {return id;}
     public String getLogo() {return logo;}

@@ -38,7 +38,7 @@ public class PageController {
     public String canchasPage() {
         return "canchas";
     }
-    @GetMapping("/canchas/{id}")
+    @GetMapping("/canchas/{id}/detalle")
     public String canchaDetallePage() {return "cancha-detalle";}
     @GetMapping("/canchaForm")
     public String canchaFormPage() {return "canchaForm";}
@@ -80,6 +80,11 @@ public class PageController {
                 )).toList();
         model.addAttribute("reservas", reservas);
         return "dashboard-reservas";
+    }
+
+    @GetMapping("/panelPartidoAbierto")
+    public String panelPartidoAbierto() {
+        return "panelPartidoAbierto";
     }
 
 }

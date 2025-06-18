@@ -10,21 +10,36 @@ public class PartidoAbiertoDTO {
     public Long id;
     public String canchaNombre;
     public String zona;
+    public String tipoCesped;
+    public Boolean techada;
     public LocalDate fecha;
     public LocalTime horaInicio;
     public LocalTime horaFin;
     public int jugadoresInscriptos;
     public int maxJugadores;
+    public String estado;
 
     public PartidoAbiertoDTO(Partido partido) {
         this.id = partido.getId();
         Cancha cancha = partido.getCancha();
-        this.canchaNombre = cancha.getNombre();
-        this.zona = cancha != null ? cancha.getZona() : "Desconocida";
+
+        if (cancha != null) {
+            this.canchaNombre = cancha.getNombre();
+            this.zona = cancha.getZona();
+            this.tipoCesped = cancha.getTipoCesped();
+            this.techada = cancha.isTechada();
+        } else {
+            this.canchaNombre = "Cancha no especificada";
+            this.zona = "Desconocida";
+            this.tipoCesped = "Desconocido";
+            this.techada = false;
+        }
+
         this.fecha = partido.getFecha();
         this.horaInicio = partido.getHoraInicio();
         this.horaFin = partido.getHoraFin();
         this.jugadoresInscriptos = partido.getJugadoresInscriptos().size();
         this.maxJugadores = partido.getMaxJugadores();
+        this.estado = partido.getEstado().toString();
     }
 }
