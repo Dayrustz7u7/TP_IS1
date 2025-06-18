@@ -9,10 +9,11 @@ public record UserProfileDTO(
         String age,
         String genre,
         String zone,
-        String picture
+        String picture,
+        Long id
 ) {
     public UserProfileDTO(User user) {
         this(user.getUsername(), user.getSurname(), user.getEmail(),
-                String.valueOf(user.getAge()), user.getGenre(), user.getZone(), user.getPicture());
+                String.valueOf(user.getAge()), user.getGenre(), user.getZone(), user.getPicture(), user.getId());
     }
 }

@@ -111,6 +111,7 @@
     const token = localStorage.getItem("accessToken");
     const headers = { "Authorization": "Bearer " + token };
     let modalCancelacion;
+    let usuarioActualId = null;
 
     if (!token) {
         alert("Debes iniciar sesión primero");
@@ -137,6 +138,7 @@
                 img.onload = () => $('#profilePicture').attr('src', user.picture);
                 img.onerror = () => $('#profilePicture').attr('src', 'https://via.placeholder.com/130');
                 img.src = user.picture;
+                obtenerUsuarioActual();
 
                 cargarPartidos();
                 cargarEquipos();
@@ -309,6 +311,21 @@
                 } else {
                     equipos.forEach(equipo => {
                         const miembros = equipo.miembrosEmails.map(email => `<li>${email}</li>`).join("");
+
+                        // Botones solo si el usuario es el creador
+                        let botonesHTML = '';
+                        if (equipo.creador === usuarioActualId) {
+                            botonesHTML = `
+                            <div class="ms-auto d-flex gap-2">
+                                <a href="/editar-equipo?id=${equipo.id}" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-pencil-square"></i> Editar
+                                </a>
+                                <button type="button" class="btn btn-sm btn-danger" onclick="eliminarEquipo(${equipo.id})">
+                                    <i class="bi bi-trash"></i> Eliminar
+                                </button>
+                            </div>`;
+                        }
+
                         const equipoHTML = `
                             <li class="list-group-item">
                                 <div class="d-flex align-items-center mb-2">
@@ -319,9 +336,7 @@
                                         <span class="badge" style="background-color: ${equipo.colorSecundario};">Secundario</span>
                                         <p class="mb-0 mt-1 text-muted">Nivel: <strong>${equipo.nivel}</strong></p>
                                     </div>
-                                    <a href="/editar-equipo?id=${equipo.id}" class="btn btn-sm btn-outline-danger ms-auto">
-                                        <i class="bi bi-pencil-square"></i> Editar
-                                    </a>
+                                     ${botonesHTML}
                                 </div>
                                 <div>
                                     <p class="fw-semibold mb-1">Miembros:</p>
@@ -415,6 +430,51 @@
             console.error("Error al hacer la solicitud:", error);
             alert("Ocurrió un error.");
         }
+    }
+
+    function eliminarEquipo(id) {
+        const token = localStorage.getItem("accessToken"); // si usás JWT
+        if (!token) {
+            alert("Debes iniciar sesión.");
+            return;
+        }
+
+        if (!confirm("¿Estás seguro de que querés eliminar este equipo?")) {
+            return;
+        }
+
+        fetch(`/equipos/${id}`, {
+            method: "DELETE",
+            headers: {
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json"
+            }
+        })
+            .then(response => {
+                if (response.status === 204) {
+                    alert("Equipo eliminado correctamente.");
+                    location.reload();
+                } else if (response.status === 404) {
+                    alert("Equipo no encontrado.");
+                } else {
+                    alert("Error al eliminar el equipo.");
+                }
+            })
+            .catch(error => {
+                console.error("Error en la solicitud:", error);
+                alert("Ocurrió un error inesperado.");
+            });
+    }
+
+    function obtenerUsuarioActual() {
+        return fetch("/users/me", { headers })
+            .then(response => {
+                if (!response.ok) throw new Error("No autorizado");
+                return response.json();
+            })
+            .then(user => {
+                usuarioActualId = user.id;
+            });
     }
 
     $('#btnVerPartidos').click(cargarPartidos);

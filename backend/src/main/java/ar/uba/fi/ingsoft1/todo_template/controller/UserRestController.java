@@ -226,12 +226,6 @@ public class UserRestController {
         return ResponseEntity.ok(user.getRole().equals("ADMIN"));
     }
 
-    @PreAuthorize("hasAuthority('ADMIN')")
-    @GetMapping("/solo-admin")
-    public String adminOnlyEndpoint() {
-        return "Este endpoint solo lo puede ver un admin";
-    }
-
     @PutMapping("/{email}/rol")
     public ResponseEntity<?> cambiarRol(@PathVariable String email, @RequestBody String nuevoRol) {
         Optional<User> userOpt = userRepository.findByEmail(email);
