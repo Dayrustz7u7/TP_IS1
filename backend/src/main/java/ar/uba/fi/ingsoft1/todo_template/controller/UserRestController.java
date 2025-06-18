@@ -232,9 +232,9 @@ public class UserRestController {
         return "Este endpoint solo lo puede ver un admin";
     }
 
-    @PutMapping("/{id}/rol")
-    public ResponseEntity<?> cambiarRol(@PathVariable Long id, @RequestBody String nuevoRol) {
-        Optional<User> userOpt = userRepository.findById(id);
+    @PutMapping("/{email}/rol")
+    public ResponseEntity<?> cambiarRol(@PathVariable String email, @RequestBody String nuevoRol) {
+        Optional<User> userOpt = userRepository.findByEmail(email);
         if (userOpt.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
@@ -242,7 +242,6 @@ public class UserRestController {
         nuevoRol = nuevoRol.replace("\"", "").toUpperCase();
 
         User user = userOpt.get();
-        System.out.println(nuevoRol);
         if (!nuevoRol.equals("ADMIN") && !nuevoRol.equals("USER")) {
             return ResponseEntity.badRequest().body("Rol inválido.");
         }
