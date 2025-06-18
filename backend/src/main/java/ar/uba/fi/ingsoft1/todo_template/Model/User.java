@@ -139,4 +139,6 @@ public class User implements UserDetails, UserCredentials {
     public Long getId() {
         return id;
     }
+
+    public void setRole(String nuevoRol) {this.role = nuevoRol;}
 }
