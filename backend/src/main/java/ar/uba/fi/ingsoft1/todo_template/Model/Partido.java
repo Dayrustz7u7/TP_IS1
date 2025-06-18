@@ -22,7 +22,7 @@ public class Partido {
     private LocalTime horaFin;
 
     @ManyToOne
-    private User organizador; //en un futuro sera usuario
+    private User organizador;
     private boolean esPartidoAbierto;
     private int minJugadores;
     private int maxJugadores;
