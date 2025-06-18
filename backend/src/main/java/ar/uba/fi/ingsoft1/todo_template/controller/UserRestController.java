@@ -18,7 +18,6 @@ import org.springframework.lang.NonNull;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -74,30 +73,6 @@ public class UserRestController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
-    }
-
-    @GetMapping("/verify")
-    @Operation(summary = "Verify user account via email token")
-    public ResponseEntity<String> verifyUser(@RequestParam("token") String token) {
-        Optional<VerificationToken> optionalToken = verificationTokenRepository.findByToken(token);
-
-        if (optionalToken.isEmpty()) {
-            return ResponseEntity.badRequest().body("Token inválido.");
-        }
-
-        VerificationToken verificationToken = optionalToken.get();
-
-        if (verificationToken.getExpiry().isBefore(LocalDateTime.now())) {
-            return ResponseEntity.badRequest().body("Token expirado.");
-        }
-
-        User user = verificationToken.getUser();
-        user.setVerified(true);
-        userRepository.save(user);
-
-        verificationTokenRepository.delete(verificationToken); // Limpieza
-
-        return ResponseEntity.ok("Cuenta verificada. Ya podés iniciar sesión.");
     }
 
     @PostMapping("/login")

@@ -299,7 +299,7 @@ public class PartidoService {
             } catch (Exception e) {
                 System.err.println("Error al procesar equipo: " + dto.getNombre());
                 e.printStackTrace();
-                throw e;  // para que lo puedas ver en la consola
+                throw e;
             }
         }
 

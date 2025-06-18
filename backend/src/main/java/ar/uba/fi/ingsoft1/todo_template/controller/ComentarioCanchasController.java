@@ -68,7 +68,7 @@ public class ComentarioCanchasController {
             comentarioService.agregarComentarioCanchas(canchaId, texto, puntaje, user);
             return ResponseEntity.ok().build();
         } catch (Exception e) {
-            e.printStackTrace(); // VER ESTO EN CONSOLA
+            e.printStackTrace();
             return ResponseEntity.internalServerError().build();
         }
     }

@@ -125,10 +125,9 @@ public class UserService implements UserDetailsService {
         VerificationToken verificationToken = new VerificationToken(token, user, expiry);
         verificationTokenRepository.save(verificationToken);
 
-        String confirmationLink = "http://localhost:8080/users/verify?token=" + token;
+        String confirmationLink = "http://localhost:8080/verify-token?token=" + token;
         System.out.println(confirmationLink);
 
-        // Enviar correo (puedes usar JavaMailSender)
         emailService.send(user.getEmail(), "Confirma tu cuenta",
                 "Haz clic en este enlace para activar tu cuenta: " + confirmationLink);
     }

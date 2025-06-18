@@ -104,7 +104,6 @@
                 throw new Error("Usuario inválido (sin email)");
             }
             console.log("Usuario logueado con email:", user.email);
-            // Podés usar user.email si querés mostrarlo o enviarlo con el equipo
         })
         .catch(err => {
             alert("Sesión inválida o expirada. Serás redirigido al login.");
@@ -150,11 +149,8 @@
             removeBtn.style.cursor = 'pointer';
 
             removeBtn.addEventListener('click', () => {
-                // Remueve el miembro del array
                 miembros = miembros.filter(m => m !== username);
-                // Elimina el elemento <li> del DOM
                 li.remove();
-                // Habilita nuevamente el botón de agregar si estaba deshabilitado
                 if (miembros.length < MAX_JUGADORES) {
                     document.getElementById('agregarMiembroBtn').disabled = false;
                 }
