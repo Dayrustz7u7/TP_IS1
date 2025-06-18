@@ -1,11 +1,13 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.*;
-import ar.uba.fi.ingsoft1.todo_template.Model.Invitacion;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
-import ar.uba.fi.ingsoft1.todo_template.Repository.*;
+import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
 import ar.uba.fi.ingsoft1.todo_template.Service.UserService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
@@ -22,7 +24,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -35,7 +36,6 @@ public class UserRestController {
     private final UserRepository userRepository;
     private final PartidoRepository partidoRepository;
     private final EquipoRepository equipoRepository;
-    private final InvitacionRepository invitacionRepository;
 
     @Autowired
     public UserRestController(
@@ -43,15 +43,13 @@ public class UserRestController {
             VerificationTokenRepository verificationTokenRepository,
             UserRepository userRepository,
             PartidoRepository partidoRepository,
-            EquipoRepository equipoRepository,
-            InvitacionRepository invitacionRepository
+            EquipoRepository equipoRepository
     ) {
         this.userService = userService;
         this.verificationTokenRepository = verificationTokenRepository;
         this.userRepository = userRepository;
         this.partidoRepository = partidoRepository;
         this.equipoRepository = equipoRepository;
-        this.invitacionRepository = invitacionRepository;
     }
 
     @PostMapping(produces = "application/json")
@@ -64,15 +62,6 @@ public class UserRestController {
                     .orElse(ResponseEntity.status(HttpStatus.CONFLICT).build());
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
-        }
-    }
-    @PostMapping("/invitado")
-    public ResponseEntity<?> registrarInvitado(@RequestBody @Valid UsuarioInvitadoDTO dto) {
-        try {
-            Optional<TokenDTO> token = userService.registrarInvitado(dto);
-            return ResponseEntity.ok(token.get());
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
@@ -171,7 +160,7 @@ public class UserRestController {
 
     @Transactional
     @GetMapping("/me/reservas")
-    public ResponseEntity<List<PartidoReservaDTO>> obtenerReservasUsuario(Authentication auth) {
+    public ResponseEntity<List<PartidoAbiertoDTO>> obtenerReservasUsuario(Authentication auth) {
         if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
@@ -183,12 +172,11 @@ public class UserRestController {
 
         User user = userOpt.get();
         List<Partido> reservas = partidoRepository.findByOrganizador(user);
-
-        List<PartidoReservaDTO> response = reservas.stream()
-                .map(PartidoReservaDTO::new)
+        System.out.println("reservas = " + reservas.toString());
+        List<PartidoAbiertoDTO> response = reservas.stream()
+                .map(PartidoAbiertoDTO::new)
                 .toList();
 
-        System.out.println("API - Reservas del usuario: " + response.size());
         return ResponseEntity.ok(response);
     }
 
@@ -211,10 +199,5 @@ public class UserRestController {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
 
-    @GetMapping("/existe")
-    public ResponseEntity<Map<String, Boolean>> usuarioExiste(@RequestParam String email) {
-        boolean existe = userRepository.existsByEmail(email);
-        return ResponseEntity.ok(Map.of("existe", existe));
-    }
 }
 

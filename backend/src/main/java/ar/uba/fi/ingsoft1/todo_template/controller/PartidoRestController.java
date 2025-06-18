@@ -1,7 +1,6 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.*;
-import ar.uba.fi.ingsoft1.todo_template.Model.Invitacion;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
@@ -19,11 +18,12 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
@@ -262,12 +262,4 @@ public class PartidoRestController {
         boolean puedeCancelar = partidoService.puedeSerCancelado(partidoId);
         return ResponseEntity.ok(puedeCancelar);
     }
-
-    @Transactional
-    @PostMapping("/{id}/equipos")
-    public ResponseEntity<?> asignarEquiposAlPartido(@PathVariable Long id, @RequestBody List<EquipoDTO> equipos) {
-        partidoService.asignarEquipos(id, equipos);
-        return ResponseEntity.ok().build();
-    }
-
 }

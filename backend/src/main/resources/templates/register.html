@@ -55,10 +55,6 @@
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-    // Captura el token de invitación de la URL si existe.
-    const urlParams = new URLSearchParams(window.location.search);
-    const tokenInvitacion = urlParams.get('invitacion');
-
     $('#registerForm').on('submit', function(e) {
         e.preventDefault();
         const data = {
@@ -72,22 +68,11 @@
             picture: $('#picture').val()
         };
 
-        let endpoint = '/users';
-        let payload = data;
-
-        if (tokenInvitacion) {
-            endpoint = '/users/invitado';
-            payload = {
-                ...data,
-                invitacionToken: tokenInvitacion
-            };
-        }
-
         $.ajax({
-            url: endpoint,
+            url: '/users',
             method: 'POST',
             contentType: 'application/json',
-            data: JSON.stringify(payload),
+            data: JSON.stringify(data),
             success: function(response) {
                 $('#registerMessage').html('<div class="text-success">Registro exitoso</div>');
                 setTimeout(() => {

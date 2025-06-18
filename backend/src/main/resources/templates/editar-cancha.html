@@ -130,29 +130,20 @@
     });
 
     function cargarDatosCancha(id) {
-        const token = localStorage.getItem('accessToken');
-
         $.ajax({
             url: `/canchas/${id}`,
             method: 'GET',
-            headers: {
-                'Authorization': 'Bearer ' + token
-            },
             success: function(cancha) {
                 $('#nombre').val(cancha.nombre);
                 $('#zona').val(cancha.zona);
                 $('#tipoCesped').val(cancha.tipoCesped);
-                if (cancha.techada !== undefined && cancha.techada !== null) {
-                    $('#techada').val(cancha.techada.toString());
-                }
+                $('#techada').val(cancha.techada.toString());
                 $('#ubicacion').val(cancha.ubicacion);
                 $('#descripcion').val(cancha.descripcion);
                 $('#fotoUrl').val(cancha.fotoUrl);
-                if (cancha.iluminacion !== undefined && cancha.iluminacion !== null) {
-                    $('#iluminacion').val(cancha.iluminacion.toString());
-                }
+                $('#iluminacion').val(cancha.iluminacion.toString());
 
-                // Estado
+                // Actualizar estado
                 const estadoBadge = $('#estadoActual');
                 const toggleBtn = $('#toggleEstado');
                 if (cancha.activa) {
@@ -163,13 +154,12 @@
                     toggleBtn.text('Activar').removeClass('btn-warning').addClass('btn-success');
                 }
             },
-            error: function(xhr) {
-                alert('Error al cargar los datos de la cancha: ' + xhr.responseText);
+            error: function() {
+                alert('Error al cargar los datos de la cancha');
                 window.location.href = '/admin/canchas';
             }
         });
     }
-
 
     $('#editarCanchaForm').on('submit', function(e) {
         e.preventDefault();

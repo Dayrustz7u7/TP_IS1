@@ -61,6 +61,7 @@ public class User implements UserDetails, UserCredentials {
         this.genre = genre;
         this.picture = picture;
         this.zone = zone;
+        this.verified = true;
     }
 
     public String username() {

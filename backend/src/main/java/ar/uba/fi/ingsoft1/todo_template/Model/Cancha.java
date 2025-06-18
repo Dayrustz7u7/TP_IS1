@@ -1,9 +1,10 @@
 package ar.uba.fi.ingsoft1.todo_template.Model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
 
 import java.time.LocalTime;
-import java.util.List;
 
 @Entity
 public class Cancha {
@@ -62,9 +63,4 @@ public class Cancha {
 
     public boolean isActiva() { return activa; }
     public void setActiva(boolean activa) { this.activa = activa; }
-    @OneToMany(mappedBy = "cancha", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<ComentarioCancha> comentarios;
-
-    @OneToMany(mappedBy = "cancha", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Partido> partidos;
 }
