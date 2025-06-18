@@ -6,9 +6,11 @@ import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -58,4 +60,8 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
                                       @Param("fechaInicio") LocalDate fechaInicio,
                                       @Param("fechaFin") LocalDate fechaFin,
                                       @Param("estadoCancelado") EstadoPartido estadoCancelado);
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM Partido p WHERE p.cancha.id = :canchaId")
+    void deleteByCanchaId(@Param("canchaId") Long canchaId);
 }

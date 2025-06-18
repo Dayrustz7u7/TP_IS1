@@ -1,11 +1,10 @@
 package ar.uba.fi.ingsoft1.todo_template.Service;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
-import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
-import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
-import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
+import ar.uba.fi.ingsoft1.todo_template.Model.*;
 import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.ComentarioCanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.CanchaEditException;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
@@ -32,10 +31,18 @@ public class CanchaService {
     public List<Cancha> obtenerCanchasPorFiltros(String zona, String tipoCesped, Boolean techada) {
         List<Cancha> resultado;
 
-        if (zona != null && tipoCesped != null) {
+        if (zona != null && tipoCesped != null && techada != null) {
+            resultado = canchaRepository.findByZonaAndTipoCespedAndTechada(zona, tipoCesped, techada);
+        } else if (zona != null && tipoCesped != null) {
             resultado = canchaRepository.findByZonaAndTipoCesped(zona, tipoCesped);
+        } else if (zona != null && techada != null) {
+            resultado = canchaRepository.findByZonaAndTechada(zona, techada);
+        } else if (tipoCesped != null && techada != null) {
+            resultado = canchaRepository.findByTipoCespedAndTechada(tipoCesped, techada);
         } else if (zona != null) {
             resultado = canchaRepository.findByZona(zona);
+        } else if (tipoCesped != null) {
+            resultado = canchaRepository.findByTipoCesped(tipoCesped);
         } else if (techada != null) {
             resultado = canchaRepository.findByTechada(techada);
         } else {
@@ -102,12 +109,10 @@ public class CanchaService {
         Cancha cancha = canchaRepository.findById(id)
                 .orElseThrow(() -> new ItemNotFoundException("Cancha", id));
 
-        // TODO: Cuando se implemente Reserva, completar este método para detectar reservas futuras reales.
         if (tieneReservasFuturas(cancha)) {
             throw new CanchaEditException("No se puede eliminar la cancha porque tiene reservas futuras confirmadas.");
         }
 
-        // Eliminación física de la entidad Cancha de la base de datos.
         canchaRepository.delete(cancha);
     }
 
