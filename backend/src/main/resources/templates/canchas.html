@@ -56,6 +56,11 @@
                     <option value="Belgrano">Belgrano</option>
                     <option value="Caballito">Caballito</option>
                     <option value="San Telmo">San Telmo</option>
+                    <option value="Almagro">Almagro</option>
+                    <option value="Recoleta">Recoleta</option>
+                    <option value="Barracas">Barracas</option>
+                    <option value="La Boca">La Boca</option>
+                    <option value="Flores">Flores</option>
                 </select>
             </div>
             <div class="col-md-4">
@@ -73,10 +78,6 @@
                     <option value="true">Techada</option>
                     <option value="false">Al aire libre</option>
                 </select>
-            </div>
-            <div class="col-md-4 mt-3">
-                <label for="faltantesFilter" class="form-label">Máx. jugadores faltantes</label>
-                <input type="number" class="form-control" id="faltantesFilter" min="1">
             </div>
         </div>
         <div class="row mt-3">
@@ -207,9 +208,8 @@
         const zona = $('#zonaFilter').val();
         const tipoCesped = $('#cespedFilter').val();
         const techada = $('#techadaFilter').val();
-        const faltantes = $('#faltantesFilter').val();
 
-        cargarCanchas(zona, tipoCesped, techada, faltantes);
+        cargarCanchas(zona, tipoCesped, techada);
     }
 
     function limpiarFiltros() {

@@ -17,4 +17,9 @@ public interface CanchaRepository extends JpaRepository<Cancha, Long> {
     List<Cancha> findByZonaAndTipoCesped(@Param("zona") String zona, @Param("tipoCesped") String tipoCesped);
 
     List<Cancha> findByTechada(boolean techada);
+
+    List<Cancha> findByTipoCesped(String tipoCesped);
+    List<Cancha> findByZonaAndTechada(String zona, Boolean techada);
+    List<Cancha> findByTipoCespedAndTechada(String tipoCesped, Boolean techada);
+    List<Cancha> findByZonaAndTipoCespedAndTechada(String zona, String tipoCesped, Boolean techada);
 }
