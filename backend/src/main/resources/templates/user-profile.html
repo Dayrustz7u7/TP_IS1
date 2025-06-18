@@ -142,41 +142,36 @@
                         de ${match.horaInicio} a ${match.horaFin}.
                         (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
                         <br>
-                        <span class="badge bg-secondary mt-2">Estado: ${match.estado}</span>
                     </li>
                 `);
-                    console.log(match);
-                    // Mostrar botón solo si el partido está en estado PENDIENTE
-                    if (match.estado === "PENDIENTE") {
-                        const $boton = $('<button>')
-                            .text('Darme de baja')
-                            .addClass('btn btn-outline-danger mt-2')
-                            .on('click', async () => {
-                                try {
-                                    const response = await fetch(`http://localhost:8080/partidos/${match.id}/baja-jugador`, {
-                                        method: "DELETE",
-                                        headers: {
-                                            "Authorization": "Bearer " + token,
-                                            "Content-Type": "application/json"
-                                        }
-                                    });
 
-                                    if (response.ok) {
-                                        alert("¡Te has dado de baja correctamente!");
-                                        cargarPartidos(); // recargar lista
-                                    } else {
-                                        const mensaje = await response.text();
-                                        alert("Error al darse de baja: " + mensaje);
+                    const $boton = $('<button>')
+                        .text('Darme de baja')
+                        .addClass('btn btn-outline-danger mt-2')
+                        .on('click', async () => {
+                            try {
+                                const response = await fetch(`http://localhost:8080/partidos/${match.id}/baja-jugador`, {
+                                    method: "DELETE",
+                                    headers: {
+                                        "Authorization": "Bearer " + token,
+                                        "Content-Type": "application/json"
                                     }
-                                } catch (error) {
-                                    alert("Error al intentar darte de baja: " + error.message);
+                                });
+
+                                if (response.ok) {
+                                    alert("¡Te has dado de baja correctamente!");
+                                    cargarPartidos(); // recargar lista
+                                } else {
+                                    const mensaje = await response.text();
+                                    alert("Error al darse de baja: " + mensaje);
                                 }
-                            });
+                            } catch (error) {
+                                alert("Error al intentar darte de baja: " + error.message);
+                            }
+                        });
 
-                        $li.append($boton);
-                    }
-
-                    $('#matchesHistory').append($li);
+                    $li.append($boton); // ← Agregás el botón al li
+                    $('#matchesHistory').append($li); // ← Agregás el li con todo
                 });
             })
             .catch(error => {
@@ -198,75 +193,19 @@
                     $('#matchesHistory').append('<li class="list-group-item text-center text-muted">No hay reservas aún.</li>');
                     return;
                 }
-
                 reservas.forEach(r => {
-                    const tieneJugadores = r.tipo === "abierto" && r.jugadoresInscriptos > 0;
-                    const tieneEquipos = r.tipo === "cerrado" && r.equiposNombres && r.equiposNombres.length > 0;
-
-                    const mostrarToggle = tieneJugadores || tieneEquipos;
-                    const toggleLabel = r.tipo === "abierto" ? "Ver participantes" : "Ver equipos";
-                    const listaId = `toggle-info-${r.id}`;
-
-                    let html = `
-                    <li class="list-group-item">
-                        Reserva en <strong>${r.zona}</strong> el <strong>${r.fecha}</strong>
-                        de ${r.horaInicio} a ${r.horaFin}. Modalidad: <strong>${r.tipo}</strong><br>
-                `;
-
-                    if (r.tipo === "abierto") {
-                        html += `Jugadores inscriptos: ${r.jugadoresInscriptos}/${r.maxJugadores}<br>`;
-                    }
-
-                    // Botón "Organizar Partido" si es abierto y en estado PENDIENTE
-                    if (r.tipo === "abierto" && r.estado === "PENDIENTE") {
-                        html += `
-                        <a href="/panelPartidoAbierto?id=${r.id}" class="btn btn-sm btn-outline-danger mt-2">
-                            Organizar Partido
-                        </a><br>
-                    `;
-                    }
-
-                    if (mostrarToggle) {
-                        html += `
-                        <button class="btn btn-sm btn-outline-secondary mt-2 toggle-info" data-id="${r.id}">
-                            ${toggleLabel}
-                        </button>
-                        <ul class="mt-2 d-none info-list" id="${listaId}"></ul>
-                    `;
-                    }
-
-                    html += `</li>`;
-
-                    const $li = $(html);
-                    $('#matchesHistory').append($li);
-
-                    if (mostrarToggle) {
-                        $li.find('.toggle-info').on('click', function () {
-                            const $ul = $(`#${listaId}`);
-                            if ($ul.hasClass('d-none')) {
-                                $ul.empty();
-                                if (r.tipo === "abierto") {
-                                    r.jugadoresNombres?.forEach(nombre => {
-                                        $ul.append(`<li class="text-muted">👤 ${nombre}</li>`);
-                                    });
-                                } else {
-                                    r.equiposNombres?.forEach(nombre => {
-                                        $ul.append(`<li class="text-muted">⚽ ${nombre}</li>`);
-                                    });
-                                }
-                            }
-                            $ul.toggleClass('d-none');
-                        });
-                    }
+                    $('#matchesHistory').append(`
+                        <li class="list-group-item">
+                            Reserva en <strong>${r.zona}</strong> el <strong>${r.fecha}</strong>
+                            de ${r.horaInicio} a ${r.horaFin}. Modalidad: <strong>${r.modalidad}</strong>
+                        </li>`);
                 });
-
             })
             .catch(error => {
                 console.error("Error al cargar reservas:", error);
                 alert("No se pudieron cargar las reservas.");
             });
     }
-
 
     function cargarEquipos() {
         fetch("/users/me/equipos", { headers })
@@ -280,7 +219,7 @@
                     $('#teamsList').append('<li class="list-group-item text-center text-muted">No perteneces a ningún equipo aún.</li>');
                 } else {
                     equipos.forEach(equipo => {
-                        const miembros = equipo.miembrosEmails.map(email => `<li>${email}</li>`).join("");
+                        const miembros = equipo.miembrosUsernames.map(username => `<li>${username}</li>`).join("");
                         const equipoHTML = `
                             <li class="list-group-item">
                                 <div class="d-flex align-items-center mb-2">

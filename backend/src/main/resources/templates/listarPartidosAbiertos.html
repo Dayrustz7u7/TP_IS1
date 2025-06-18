@@ -48,11 +48,6 @@
                     <option value="Belgrano">Belgrano</option>
                     <option value="Caballito">Caballito</option>
                     <option value="San Telmo">San Telmo</option>
-                    <option value="Almagro">Almagro</option>
-                    <option value="Recoleta">Recoleta</option>
-                    <option value="Barracas">Barracas</option>
-                    <option value="La Boca">La Boca</option>
-                    <option value="Flores">Flores</option>
                 </select>
             </div>
             <div class="col-md-3">
@@ -153,7 +148,6 @@
     }
 
     function mostrarPartidos(partidos) {
-        const partidosConCupo = partidos.filter(p => (p.jugadoresInscriptos || 0) < p.maxJugadores);
         const container = document.getElementById("partidos-container");
         container.innerHTML = "";
 
@@ -171,8 +165,6 @@
             div.innerHTML = `
                 <h5>${partido.canchaNombre || "Cancha no especificada"}</h5>
                 <p><strong>Zona:</strong> ${partido.zona || "-"}</p>
-                <p><strong>Tipo de césped:</strong> ${partido.tipoCesped || "-"}</p>
-                <p><strong>Cancha:</strong> ${partido.techada ? 'Techada' : 'Al aire libre'}</p>
                 <p><strong>Fecha:</strong> ${partido.fecha}</p>
                 <p><strong>Hora:</strong> ${partido.horaInicio} - ${partido.horaFin}</p>
                 <p><strong>Jugadores inscritos:</strong> ${inscriptos} / ${partido.maxJugadores}</p>
@@ -197,37 +189,12 @@
                 };
                 div.appendChild(boton);
 
-                // Botón "Invitar Usuario"
-                const botonInvitar = document.createElement("button");
-                botonInvitar.textContent = "Invitar Usuario";
-                botonInvitar.classList.add("btn", "btn-outline-primary", "ms-2", "mt-2");
-                botonInvitar.onclick = async () => {
-                    const emailInvitado = prompt("Ingrese el email del usuario a invitar:");
-                    if (!emailInvitado) return;
+                const estado = document.createElement("p");
+                estado.className = "text-success mt-2 mb-0";
+                estado.innerHTML = "<strong>✓ Ya estás inscrito en este partido</strong>";
+                div.appendChild(estado);
 
-                    try {
-                        const response = await fetch(`http://localhost:8080/api/partidos/${partido.id}/invitar?emailInvitado=${encodeURIComponent(emailInvitado)}`, {
-                            method: "POST",
-                            headers: {
-                                "Authorization": "Bearer " + token,
-                                "Content-Type": "application/json"
-                            }
-                        });
-
-                        const mensaje = await response.text();
-                        if (response.ok) {
-                            alert("Invitación enviada: " + mensaje);
-                        } else {
-                            alert("Error al generar la invitación: " + mensaje);
-                        }
-                    } catch (error) {
-                        alert("Error al generar la invitación: " + error.message);
-                    }
-                };
-                div.appendChild(botonInvitar);
-
-            } else if (!yaInscripto && partidosConCupo.some(p => p.id === partido.id)) {
-                // Botón "Inscribirme"
+            } else if (faltantes > 0) {
                 const boton = document.createElement("button");
                 boton.textContent = "Inscribirme";
                 boton.classList.add("btn", "btn-danger", "mt-2");

@@ -23,7 +23,7 @@ public class EquipoService {
     private UserRepository userRepository;
 
     public EquipoDTOResponse crearEquipo(EquipoDTO request, User creador) {
-        if (request.getMiembrosEmails() == null || request.getMiembrosEmails().isEmpty()) {
+        if (request.getMiembrosUsernames() == null || request.getMiembrosUsernames().isEmpty()) {
             throw new IllegalArgumentException("El equipo debe tener al menos un miembro.");
         }
 
@@ -31,10 +31,10 @@ public class EquipoService {
             throw new IllegalArgumentException("Ya existe un equipo con ese nombre.");
         }
 
-        List<User> miembros = userRepository.findAllByEmailIn(request.getMiembrosEmails());
+        List<User> miembros = userRepository.findAllByUsernameIn(request.getMiembrosUsernames());
 
-        if (miembros.size() != request.getMiembrosEmails().size()) {
-            throw new IllegalArgumentException("Uno o más emails no corresponden a usuarios existentes.");
+        if (miembros.size() != request.getMiembrosUsernames().size()) {
+            throw new IllegalArgumentException("Uno o más usuarios no existen.");
         }
 
         Equipo equipo = new Equipo();
