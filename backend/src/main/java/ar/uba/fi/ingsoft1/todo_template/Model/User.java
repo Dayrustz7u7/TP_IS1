@@ -37,37 +37,24 @@ public class User implements UserDetails, UserCredentials {
     private String email;
 
     @Column(nullable = false)
-    private String age;
+    private String birth_date;
 
     @Column(nullable = false)
     private String genre;
 
-    @Column(nullable = false)
-    private String zone;
-
-    @Column(nullable = false)
-    private String picture;
-
-    @Column(nullable = false)
-    private boolean verified =false;
-
     public User() {}
 
-    public User(String username, String password, String surname, String email, String age, String genre,String zone, String picture) {
+    public User(String username, String password, String surname, String email, String birth_date, String genre) {
         this.username = username;
         this.password = password;
         this.role = "USER";
         this.surname = surname;
         this.email = email;
-        this.age = age;
+        this.birth_date = birth_date;
         this.genre = genre;
-        this.picture = picture;
-        this.picture = "https://i.postimg.cc/yd3WxQSW/images.jpg"; //para pruebas
-        this.verified = true; //para pruebas
-        this.email = "mitesting343@gmail.com"; //para pruebas
-        this.zone = zone;
     }
 
+    @Override
     public String username() {
         return this.username;
     }
@@ -82,23 +69,16 @@ public class User implements UserDetails, UserCredentials {
         return this.email;
     }
 
-    public String getSurname() {
-        return this.surname;
+    public String surname() {
+        return "";
     }
 
-    public String getGenre() {
-        return this.genre;
+    public String genre() {
+        return "";
     }
 
-    public String getAge() {
-        return this.age;
-    }
-
-    public String getPicture() {
-        return picture;
-    }
-    public String getZone() {
-        return this.zone;
+    public String birth_date() {
+        return "";
     }
 
     @Override
@@ -122,20 +102,5 @@ public class User implements UserDetails, UserCredentials {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role));
-    }
-
-    public void setVerified(boolean b) {
-        this.verified = b;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-    public boolean isVerified() {
-        return this.verified;
-    }
-
-    public Long getId() {
-        return id;
     }
 }
