@@ -36,6 +36,9 @@ public class VerificationToken {
         return this.user;
     }
 
+    public String getToken() {
+        return this.token;
+    }
 
     // Getters y setters
 }
