@@ -268,9 +268,22 @@ public class PartidoRestController {
 
     @Transactional
     @PostMapping("/{id}/equipos")
-    public ResponseEntity<?> asignarEquiposAlPartido(@PathVariable Long id, @RequestBody List<EquipoDTO> equipos) {
-        partidoService.asignarEquipos(id, equipos);
-        return ResponseEntity.ok().build();
-    }
+    public ResponseEntity<?> asignarEquiposAlPartido(@PathVariable Long id, @RequestBody List<EquipoDTO> equipos, Authentication auth) {
+        if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
+            String email = userDetails.username();
 
+            Optional<User> user = userRepository.findByEmail(email);
+            System.out.println("El mail es : " + email);
+            if (user.isEmpty()) return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+            try{
+                partidoService.asignarEquipos(id, equipos, user.get());
+                return ResponseEntity.ok().build();
+            } catch (IllegalArgumentException ex) {
+                return ResponseEntity.badRequest().body(ex.getMessage());
+            }
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+    }
 }
+
+
