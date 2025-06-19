@@ -145,14 +145,18 @@
                                 ${equipo.miembrosEmails.map(email => `<li><i class='fas fa-user'></i> ${email}</li>`).join('')}
                             </ul>
                         ` : ''}
-                        <div class="d-grid gap-2 mt-3">
-                            <button class="btn btn-danger" onclick="eliminarEquipo(${equipo.id}, '${equipo.nombre}')">
-                                <i class="fas fa-trash"></i> Eliminar equipo
+                        <div class="d-flex justify-content-between mt-3">
+                            <a href="/editar-equipo?id=${equipo.id}" class="btn btn-outline-danger w-100 me-2">
+                                <i class="fas fa-edit"></i> Editar
+                            </a>
+                            <button class="btn btn-danger w-100" onclick="eliminarEquipo(${equipo.id}, '${equipo.nombre}')">
+                                <i class="fas fa-trash"></i> Eliminar
                             </button>
                         </div>
                     </div>
                 </div>
             `;
+
             contenedor.appendChild(card);
         });
     }
