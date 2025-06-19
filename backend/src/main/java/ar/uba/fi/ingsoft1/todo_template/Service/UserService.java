@@ -2,10 +2,7 @@ package ar.uba.fi.ingsoft1.todo_template.Service;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.*;
 import ar.uba.fi.ingsoft1.todo_template.Model.*;
-import ar.uba.fi.ingsoft1.todo_template.Repository.InvitacionRepository;
-import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
-import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
-import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.*;
 import ar.uba.fi.ingsoft1.todo_template.Service.VerificationTokenService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
@@ -38,7 +35,7 @@ public class UserService implements UserDetailsService {
     private final EmailService emailService;
     private final InvitacionRepository invitacionRepository;
     private final PartidoRepository partidoRepository;
-
+    private final EquipoRepository equipoRepository;
 
 
     @Autowired
@@ -48,7 +45,7 @@ public class UserService implements UserDetailsService {
             UserRepository userRepository,
             RefreshTokenService refreshTokenService,
             VerificationTokenRepository verificationTokenRepository,
-            EmailService emailService, VerificationTokenRepository verificationTokenRepository1, EmailService emailService1, InvitacionRepository invitacionRepository, PartidoRepository partidoRepository) {
+            EmailService emailService, VerificationTokenRepository verificationTokenRepository1, EmailService emailService1, InvitacionRepository invitacionRepository, PartidoRepository partidoRepository, EquipoRepository equipoRepository) {
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.userRepository = userRepository;
@@ -57,6 +54,7 @@ public class UserService implements UserDetailsService {
         this.emailService = emailService1;
         this.invitacionRepository = invitacionRepository;
         this.partidoRepository = partidoRepository;
+        this.equipoRepository = equipoRepository;
     }
 
     @Override
@@ -159,7 +157,7 @@ public class UserService implements UserDetailsService {
 
     public List<EquipoDTO> obtenerEquiposDelUsuario(Long userId) {
         User user = userRepository.findById(userId).orElseThrow();
-        List<Equipo> equipos = user.getEquipos();  // Esto accede a la lista ManyToMany
+        List<Equipo> equipos = equipoRepository.findByMiembroOrCreador(user);
         return equipos.stream().map(this::mapToDto).collect(Collectors.toList());
     }
 

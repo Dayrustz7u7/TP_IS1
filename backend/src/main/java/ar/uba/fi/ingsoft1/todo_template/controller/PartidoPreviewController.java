@@ -196,7 +196,7 @@ public class PartidoPreviewController {
 
     @Transactional
     @GetMapping("/{id}/jugadores")
-    public ResponseEntity<List<JugadorDTO>> getJugadoresDelPartido(@PathVariable Long id) {
+    public ResponseEntity<List<JugadorDTO>> obtenerJugadoresDelPartido(@PathVariable Long id) {
         Optional<Partido> partidoOpt = partidoRepository.findById(id);
         if (partidoOpt.isEmpty()) {
             return ResponseEntity.notFound().build();

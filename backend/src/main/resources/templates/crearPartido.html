@@ -80,14 +80,14 @@
     <!-- Mínimo Jugadores (editable) -->
     <div class="mb-3">
       <label for="minJugadores" class="form-label">Cantidad Mínima de Jugadores</label>
-      <input type="number" id="minJugadores" name="minJugadores" class="form-control" min="1" required
+      <input type="number" id="minJugadores" name="minJugadores" class="form-control" min="2" required
              th:value="${minJugadores ?: 8}" />
     </div>
 
     <!-- Máximo Jugadores (editable) -->
     <div class="mb-3">
       <label for="maxJugadores" class="form-label">Cantidad Máxima de Jugadores</label>
-      <input type="number" id="maxJugadores" name="maxJugadores" class="form-control" min="1" required
+      <input type="number" id="maxJugadores" name="maxJugadores" class="form-control" min="2" required
              th:value="${maxJugadores ?: 12}" />
     </div>
 

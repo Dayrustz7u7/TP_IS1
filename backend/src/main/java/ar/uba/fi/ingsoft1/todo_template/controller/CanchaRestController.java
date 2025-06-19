@@ -98,8 +98,8 @@ public class CanchaRestController {
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping(value = "/admin/my-canchas", produces = "application/json")
-    @Operation(summary = "Get admin canchas for management panel")
-    public ResponseEntity<List<CanchaAdminDTO>> getMyAdminCanchas(Authentication auth) {
+    @Operation(summary = "Obtener canchas del administrador para el panel de gestión")
+    public ResponseEntity<List<CanchaAdminDTO>> obtenerAdminCanchas(Authentication auth) {
         if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
             String email = userDetails.username();
 
@@ -111,7 +111,7 @@ public class CanchaRestController {
                             return new CanchaAdminDTO(cancha, estadoReservas);
                         } catch (Exception e) {
                             // Fallback en caso de error
-                            return new CanchaAdminDTO(cancha, "Estado no disponible");
+                            return new CanchaAdminDTO(cancha, "No se pudo calcular el estado");
                         }
                     })
                     .collect(Collectors.toList());
