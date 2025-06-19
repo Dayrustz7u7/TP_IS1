@@ -329,7 +329,7 @@
                         const equipoHTML = `
                             <li class="list-group-item">
                                 <div class="d-flex align-items-center mb-2">
-                                    <img src="${equipo.logo}" alt="Logo del equipo" class="me-3" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                    <img src="${equipo.logo || '/images/team.png'}" alt="Logo del equipo" class="me-3" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;" onerror="this.src='/images/team.png'">
                                     <div>
                                         <h5 class="mb-1 text-danger fw-semibold">${equipo.nombre}</h5>
                                         <span class="badge me-1" style="background-color: ${equipo.colorPrincipal};">Principal</span>
