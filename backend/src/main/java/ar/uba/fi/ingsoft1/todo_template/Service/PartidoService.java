@@ -277,12 +277,7 @@ public class PartidoService {
             try {
                 System.out.println("Procesando equipo: " + dto.getNombre());
 
-                Equipo equipo = new Equipo();
-                equipo.setNombre(dto.getNombre());
-                equipo.setLogo(dto.getLogo());
-                equipo.setColorPrincipal(dto.getColorPrincipal());
-                equipo.setColorSecundario(dto.getColorSecundario());
-                equipo.setNivel(dto.getNivel());
+                EquipoService.crearEquipo(dto, userRepository.findById(dto.getCreador()));
 
                 List<User> miembros = dto.getMiembrosEmails().stream()
                         .map(email -> {
