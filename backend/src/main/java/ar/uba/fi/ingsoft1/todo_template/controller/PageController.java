@@ -87,5 +87,10 @@ public class PageController {
         return "panelPartidoAbierto";
     }
 
+    @GetMapping("/mis-equipos")
+    public String misEquiposPage() {
+        return "mis-equipos";
+    }
+
 }
 

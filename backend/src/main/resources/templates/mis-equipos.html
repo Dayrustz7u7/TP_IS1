@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mis Equipos - Golazo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .admin-container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+        .equipo-card {
+            transition: transform 0.2s;
+            border-left: 4px solid #dc3545;
+            border-radius: 10px;
+            height: 100%;
+        }
+        .equipo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .logo-equipo {
+            max-height: 80px;
+            display: block;
+            margin: 0 auto 1rem;
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+        .equipo-info {
+            font-size: 0.95rem;
+        }
+        .equipo-info li {
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">GOLAZO</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" href="/">Inicio</a>
+            <a class="nav-link" href="/canchas">Canchas</a>
+            <a class="nav-link active" href="/mis-equipos">Mis Equipos</a>
+        </div>
+    </div>
+</nav>
+
+<div class="admin-container">
+    <div class="header-section mb-4 bg-white p-4 rounded shadow-sm">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="text-danger mb-1">
+                    <i class="fas fa-users"></i> Panel del Dueño de Equipos
+                </h2>
+                <p class="text-muted mb-0">Gestioná tus equipos registrados</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="mensajeError" class="alert alert-danger d-none">Error al cargar tus equipos.</div>
+    <div id="mensajeVacio" class="alert alert-info d-none">No tenés equipos creados todavía.</div>
+
+    <div class="row" id="lista-equipos">
+        <div class="text-center">
+            <div class="spinner-border text-danger" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function cargarEquipos() {
+        const token = localStorage.getItem('accessToken');
+        const contenedor = document.getElementById('lista-equipos');
+        const mensajeError = document.getElementById('mensajeError');
+        const mensajeVacio = document.getElementById('mensajeVacio');
+
+        mensajeError.classList.add('d-none');
+        mensajeVacio.classList.add('d-none');
+        contenedor.innerHTML = `
+            <div class="text-center">
+                <div class="spinner-border text-danger" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+            </div>
+        `;
+
+        const userRes = await fetch('/users/me', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!userRes.ok) {
+            mensajeError.classList.remove('d-none');
+            contenedor.innerHTML = '';
+            return;
+        }
+        const user = await userRes.json();
+
+        const response = await fetch('/users/me/equipos', {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (!response.ok) {
+            mensajeError.classList.remove('d-none');
+            contenedor.innerHTML = '';
+            return;
+        }
+
+        const equipos = await response.json();
+
+        const equiposDelUsuario = equipos.filter(e => e.creador === user.id);
+
+        if (equiposDelUsuario.length === 0) {
+            mensajeVacio.classList.remove('d-none');
+            contenedor.innerHTML = '';
+            return;
+        }
+
+        contenedor.innerHTML = '';
+        equiposDelUsuario.forEach(equipo => {
+            const card = document.createElement('div');
+            card.className = 'col-md-6 col-lg-4 mb-4';
+            card.innerHTML = `
+                <div class="card equipo-card h-100">
+                    <div class="card-body">
+                        ${equipo.logo ? `<img src="${equipo.logo}" class="logo-equipo" alt="Logo de ${equipo.nombre}">` : ''}
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="card-title mb-0">${equipo.nombre}</h5>
+                            <span class="badge bg-success">Dueño</span>
+                        </div>
+                        <p class="card-text">Nivel: <strong>${equipo.nivel}</strong></p>
+                        <p class="card-text">Integrantes: <strong>${equipo.miembrosEmails?.length || 0}</strong></p>
+                        ${equipo.miembrosEmails && equipo.miembrosEmails.length > 0 ? `
+                            <ul class="equipo-info list-unstyled">
+                                ${equipo.miembrosEmails.map(email => `<li><i class='fas fa-user'></i> ${email}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+                        <div class="d-grid gap-2 mt-3">
+                            <button class="btn btn-danger" onclick="eliminarEquipo(${equipo.id}, '${equipo.nombre}')">
+                                <i class="fas fa-trash"></i> Eliminar equipo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            contenedor.appendChild(card);
+        });
+    }
+
+    async function eliminarEquipo(id, nombre) {
+        const token = localStorage.getItem('accessToken');
+        const confirmar = confirm(`¿Estás seguro de que querés eliminar el equipo "${nombre}"?`);
+        if (!confirmar) return;
+
+        const res = await fetch(`/equipos/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (res.status === 204) {
+            alert("Equipo eliminado correctamente.");
+            cargarEquipos();
+        } else if (res.status === 403) {
+            alert("No tenés permiso para eliminar este equipo.");
+        } else {
+            alert("Error al intentar borrar el equipo.");
+        }
+    }
+
+    window.onload = cargarEquipos;
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</body>
+</html>
