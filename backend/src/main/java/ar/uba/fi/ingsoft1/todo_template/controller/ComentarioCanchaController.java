@@ -17,13 +17,13 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/canchas/{canchaId}/comentarios")
-public class ComentarioCanchasController {
+public class ComentarioCanchaController {
     private final UserRepository userRepository;
     private ComentarioService comentarioService;
 
 
     @Autowired
-    public ComentarioCanchasController(ComentarioService comentarioService, UserRepository userRepository) {
+    public ComentarioCanchaController(ComentarioService comentarioService, UserRepository userRepository) {
         this.comentarioService = comentarioService;
         this.userRepository = userRepository;
     }
@@ -40,9 +40,9 @@ public class ComentarioCanchasController {
     }
 
     @PostMapping
-    public ResponseEntity<String> agregarComentarioCanchas(
+    public ResponseEntity<String> agregarComentarioCancha(
             @PathVariable Long canchaId,
-            @RequestBody Map<String, Object> payload,
+            @RequestBody Map<String, Object> datos,
             @AuthenticationPrincipal JwtUserDetails userDetails
     ) {
         if (userDetails == null) {
@@ -57,18 +57,18 @@ public class ComentarioCanchasController {
 
         User user = userOpt.get();
         try {
-            String texto = (String) payload.get("texto");
-            String puntajeStr = String.valueOf(payload.get("puntaje"));
+            String texto = (String) datos.get("texto");
+            String puntajeStr = String.valueOf(datos.get("puntaje"));
             Integer puntaje = Integer.parseInt(puntajeStr);
 
-            if (texto == null || puntaje == null) {
+            if ((texto == null || texto.isBlank()) || puntaje == null) {
                 return ResponseEntity.badRequest().build();
             }
 
-            comentarioService.agregarComentarioCanchas(canchaId, texto, puntaje, user);
+            comentarioService.agregarComentarioCancha(canchaId, texto, puntaje, user);
             return ResponseEntity.ok().build();
         } catch (Exception e) {
-            e.printStackTrace(); // VER ESTO EN CONSOLA
+            e.printStackTrace();
             return ResponseEntity.internalServerError().build();
         }
     }

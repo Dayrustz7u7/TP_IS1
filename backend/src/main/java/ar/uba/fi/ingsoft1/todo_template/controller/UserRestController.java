@@ -1,7 +1,6 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.*;
-import ar.uba.fi.ingsoft1.todo_template.Model.Invitacion;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
@@ -74,30 +73,6 @@ public class UserRestController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
-    }
-
-    @GetMapping("/verify")
-    @Operation(summary = "Verify user account via email token")
-    public ResponseEntity<String> verifyUser(@RequestParam("token") String token) {
-        Optional<VerificationToken> optionalToken = verificationTokenRepository.findByToken(token);
-
-        if (optionalToken.isEmpty()) {
-            return ResponseEntity.badRequest().body("Token inválido.");
-        }
-
-        VerificationToken verificationToken = optionalToken.get();
-
-        if (verificationToken.getExpiry().isBefore(LocalDateTime.now())) {
-            return ResponseEntity.badRequest().body("Token expirado.");
-        }
-
-        User user = verificationToken.getUser();
-        user.setVerified(true);
-        userRepository.save(user);
-
-        verificationTokenRepository.delete(verificationToken); // Limpieza
-
-        return ResponseEntity.ok("Cuenta verificada. Ya podés iniciar sesión.");
     }
 
     @PostMapping("/login")
@@ -215,6 +190,34 @@ public class UserRestController {
     public ResponseEntity<Map<String, Boolean>> usuarioExiste(@RequestParam String email) {
         boolean existe = userRepository.existsByEmail(email);
         return ResponseEntity.ok(Map.of("existe", existe));
+    }
+
+    @GetMapping("/es-admin")
+    public ResponseEntity<Boolean> esAdmin(Authentication auth) {
+        JwtUserDetails userDetails = (JwtUserDetails) auth.getPrincipal();
+        User user = userRepository.findByEmail(userDetails.username())
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        return ResponseEntity.ok(user.getRole().equals("ADMIN"));
+    }
+
+    @PutMapping("/{email}/rol")
+    public ResponseEntity<?> cambiarRol(@PathVariable String email, @RequestBody String nuevoRol) {
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        nuevoRol = nuevoRol.replace("\"", "").toUpperCase();
+
+        User user = userOpt.get();
+        if (!nuevoRol.equals("ADMIN") && !nuevoRol.equals("USER")) {
+            return ResponseEntity.badRequest().body("Rol inválido.");
+        }
+
+        user.setRole(nuevoRol);
+        userRepository.save(user);
+        return ResponseEntity.ok("Rol actualizado a " + nuevoRol);
     }
 }
 

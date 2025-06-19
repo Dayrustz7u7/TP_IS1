@@ -29,7 +29,7 @@ public class ComentarioService {
                 .stream().map(ComentarioCanchaDTO::new).toList();
     }
 
-    public void agregarComentarioCanchas(Long canchaId, String comentario, int puntaje, User user) {
+    public void agregarComentarioCancha(Long canchaId, String comentario, int puntaje, User user) {
         Cancha cancha = canchaRepo.findById(canchaId)
                 .orElseThrow(() -> new RuntimeException("Cancha no encontrada"));
 

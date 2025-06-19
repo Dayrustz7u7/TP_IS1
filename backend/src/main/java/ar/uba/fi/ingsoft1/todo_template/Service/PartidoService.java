@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -267,7 +268,7 @@ public class PartidoService {
                 .orElse(false);
     }
 
-    public void asignarEquipos(Long partidoId, List<EquipoDTO> equiposDTO) {
+    public void asignarEquipos(Long partidoId, List<EquipoDTO> equiposDTO, User user) {
         Partido partido = partidoRepository.findById(partidoId)
                 .orElseThrow(() -> new RuntimeException("Partido no encontrado"));
 
@@ -283,6 +284,7 @@ public class PartidoService {
                 equipo.setColorPrincipal(dto.getColorPrincipal());
                 equipo.setColorSecundario(dto.getColorSecundario());
                 equipo.setNivel(dto.getNivel());
+                equipo.setCreador(user);
 
                 List<User> miembros = dto.getMiembrosEmails().stream()
                         .map(email -> {
@@ -299,7 +301,7 @@ public class PartidoService {
             } catch (Exception e) {
                 System.err.println("Error al procesar equipo: " + dto.getNombre());
                 e.printStackTrace();
-                throw e;  // para que lo puedas ver en la consola
+                throw e;
             }
         }
 
@@ -308,6 +310,14 @@ public class PartidoService {
         partidoRepository.save(partido);
     }
 
-
+    @Transactional
+    public void eliminarPartidos(List<Partido> partidos) {
+        if (partidos == null || partidos.isEmpty()) {
+            return;
+        }
+        for (Partido partido : partidos) {
+            partidoRepository.delete(partido);
+        }
+    }
 
 }

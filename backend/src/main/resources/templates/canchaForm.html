@@ -101,6 +101,7 @@
 <script>
     document.getElementById("canchaForm").addEventListener("submit", async function (e) {
         e.preventDefault();
+        const token = localStorage.getItem("accessToken");
 
         const form = e.target;
         const data = {
@@ -117,14 +118,15 @@
         const response = await fetch("/canchas", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
             },
             body: JSON.stringify(data)
         });
 
         if (response.ok) {
             alert("Cancha registrada con éxito");
-            window.location.href = "/canchas"; // Redirigí donde tenga sentido
+            window.location.href = "/canchas";
         } else {
             const error = await response.text();
             alert("Error al registrar la cancha: " + error);

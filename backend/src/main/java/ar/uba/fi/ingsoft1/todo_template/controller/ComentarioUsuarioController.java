@@ -30,9 +30,9 @@ public class ComentarioUsuarioController {
 
     @GetMapping
 
-    public List<ComentarioUsuarioDTO> listarComentarios(@PathVariable Long usuarioId) {
+    public List<ComentarioUsuarioDTO> listarComentarios(@PathVariable Long userId) {
         try {
-            List<ComentarioUsuarioDTO> comentarios = comentarioService.obtenerComentariosDelUsuario(usuarioId);
+            List<ComentarioUsuarioDTO> comentarios = comentarioService.obtenerComentariosDelUsuario(userId);
             return comentarios;
         } catch (Exception e) {
             e.printStackTrace();
@@ -42,7 +42,7 @@ public class ComentarioUsuarioController {
 
     @PostMapping
     public ResponseEntity<String> agregarComentarioUsuario(
-            @PathVariable Long usuarioAfectadoId,
+            @PathVariable Long userId,
             @RequestBody Map<String, Object> payload,
             @AuthenticationPrincipal JwtUserDetails userDetails
     ) {
@@ -56,7 +56,7 @@ public class ComentarioUsuarioController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
 
-        Optional<User> usuarioAfectadoOpt = userRepository.findById(usuarioAfectadoId);
+        Optional<User> usuarioAfectadoOpt = userRepository.findById(userId);
         if (usuarioAfectadoOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }

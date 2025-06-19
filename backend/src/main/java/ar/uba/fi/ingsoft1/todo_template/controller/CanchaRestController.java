@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.core.Authentication;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
@@ -95,9 +96,10 @@ public class CanchaRestController {
         return ResponseEntity.ok(horariosDisponibles);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping(value = "/admin/my-canchas", produces = "application/json")
-    @Operation(summary = "Get admin canchas for management panel")
-    public ResponseEntity<List<CanchaAdminDTO>> getMyAdminCanchas(Authentication auth) {
+    @Operation(summary = "Obtener canchas del administrador para el panel de gestión")
+    public ResponseEntity<List<CanchaAdminDTO>> obtenerAdminCanchas(Authentication auth) {
         if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
             String email = userDetails.username();
 
@@ -109,7 +111,7 @@ public class CanchaRestController {
                             return new CanchaAdminDTO(cancha, estadoReservas);
                         } catch (Exception e) {
                             // Fallback en caso de error
-                            return new CanchaAdminDTO(cancha, "Estado no disponible");
+                            return new CanchaAdminDTO(cancha, "No se pudo calcular el estado");
                         }
                     })
                     .collect(Collectors.toList());
@@ -148,6 +150,7 @@ public class CanchaRestController {
         }
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping(consumes = "application/json", produces = "application/json")
     @Operation(summary = "Registrar nueva cancha (JSON)")
     public ResponseEntity<CanchaDTO> crearCancha(@RequestBody CanchaDTO canchaDTO) {
@@ -165,6 +168,7 @@ public class CanchaRestController {
         return ResponseEntity.ok(new CanchaDTO(canchaGuardada));
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PutMapping(value = "/{id}", consumes = "application/json", produces = "application/json")
     @Operation(summary = "Editar cancha existente")
     public ResponseEntity<?> editarCancha(
@@ -242,6 +246,7 @@ public class CanchaRestController {
         return ResponseEntity.ok(estadisticas);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @DeleteMapping("/borrar/{id}")
     public ResponseEntity<Void> eliminarCancha(@PathVariable Long id, Authentication auth)
             throws ItemNotFoundException, CanchaEditException {

@@ -104,8 +104,6 @@
             e.preventDefault();
             return;
         }
-
-        // Si usás JWT y querés enviar manualmente el token (opcional)
         const token = localStorage.getItem("accessToken");
         if (token) {
             e.preventDefault(); // prevenir submit normal

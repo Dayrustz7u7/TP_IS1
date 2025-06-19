@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,5 +16,7 @@ public interface EquipoRepository extends JpaRepository<Equipo, Long> {
     @Query("SELECT e FROM Equipo e LEFT JOIN FETCH e.miembros WHERE e.id = :id")
     Optional<Equipo> findByIdWithMiembros(@Param("id") Long id);
     Optional<Equipo> findByNombre(String nombre);
-
+    List<Equipo> findByCreador(User creador);
+    @Query("SELECT e FROM Equipo e LEFT JOIN e.miembros m WHERE m = :user OR e.creador = :user")
+    List<Equipo> findByMiembroOrCreador(@Param("user") User user);
 }

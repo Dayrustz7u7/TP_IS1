@@ -14,6 +14,7 @@ public class EquipoDTO {
     private String colorPrincipal;
     private String colorSecundario;
     private int nivel;
+    private Long creador;
 
     public EquipoDTO() {}
 
@@ -29,6 +30,7 @@ public class EquipoDTO {
         this.colorPrincipal = equipo.getColorPrincipal();
         this.colorSecundario = equipo.getColorSecundario();
         this.nivel = equipo.getNivel();
+        this.creador = equipo.getCreador().getId();
     }
 
     public String getNombre() {return nombre;}
@@ -45,4 +47,6 @@ public class EquipoDTO {
     public void setColorSecundario(String colorSecundario) {this.colorSecundario = colorSecundario;}
     public int getNivel() {return nivel;}
     public void setNivel(int nivel) {this.nivel = nivel;}
+    public void setCreador(Long id) {this.creador = id;}
+    public Long getCreador() {return creador;}
 }
