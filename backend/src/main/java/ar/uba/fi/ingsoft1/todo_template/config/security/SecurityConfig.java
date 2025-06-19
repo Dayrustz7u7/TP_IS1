@@ -22,7 +22,7 @@ import java.util.List;
 @EnableWebSecurity(debug = false)
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions","/register","/verify","/users/verify","/login","/users/login", "/partidos/abiertos", "/partidos/buscar_abiertos", "/partidos/listar_abiertos","/","/password/**","/password-recovery","/canchas","/canchas/**","/canchaForm","/me","/admin/canchas","/canchas/admin/my-canchas", "/partidos/crear","/equipos/**", "/users/me/equipos", "/editar-equipo", "/equipos/editar/**","/admin/dashboard","/partidos/crear-cerrado","/partidos/listar_cerrados","/partidos/buscar_cerrados"};
+    public static final String[] PUBLIC_ENDPOINTS = {"/users", "/sessions","/register","/verify","/users/verify","/login","/users/login", "/partidos/abiertos", "/partidos/buscar_abiertos", "/partidos/listar_abiertos","/","/password/**","/password-recovery","/canchas","/canchas/**","/canchaForm","/me","/admin/canchas","/canchas/admin/my-canchas", "/partidos/crear","/equipos/**", "/users/me/equipos", "/editar-equipo", "/equipos/editar/**"};
 
     private final JwtAuthFilter authFilter;
 
@@ -45,7 +45,6 @@ public class SecurityConfig {
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/fonts/**", "/webfonts/**", "/favicon.ico").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/swagger-ui/**").permitAll()
-                        .requestMatchers("/swagger-ui.html").permitAll()
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()

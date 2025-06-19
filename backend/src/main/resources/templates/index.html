@@ -1,115 +1,237 @@
-<!DOCTYPE html>
-<html lang="es">
+<!DOCTYPE HTML>
+<html>
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Golazo</title>
-	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-	<link rel="stylesheet" href="/css/main.css">
-	<link rel="icon" type="image/png" href="/images/favicon.png">
-	<style>
-		body {
-			font-family: 'Segoe UI', sans-serif;
-			background: #f2f2f2;
-			margin: 0;
-			padding-top: 70px;
-		}
-		.section-box {
-			background: white;
-			border-radius: 10px;
-			box-shadow: 0 0 10px rgba(0,0,0,0.1);
-			padding: 2rem;
-			margin-top: 2rem;
-		}
-		.partido-card {
-			border: 1px solid #ddd;
-			border-left: 5px solid #b30000;
-			padding: 1rem;
-			margin-bottom: 1rem;
-			border-radius: 5px;
-			background: #fafafa;
-		}
-		#loadingSpinner {
-			text-align: center;
-			margin-top: 2rem;
-		}
-	</style>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+	<link rel="stylesheet" href="/css/main.css" />
+	<link rel="icon" type="image/png" href="/images/favicon.png" />
 </head>
-<body>
+<body class="is-preload">
 
-<nav class="navbar fixed-top navbar-expand-lg navbar-dark bg-danger">
-	<div class="container">
-		<a class="navbar-brand fw-bold" href="/">GOLAZO</a>
-		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-			<span class="navbar-toggler-icon"></span>
-		</button>
-		<div class="collapse navbar-collapse" id="navbarNav">
-			<ul class="navbar-nav ms-auto">
-				<li class="nav-item"><a class="nav-link active" href="/">Inicio</a></li>
-				<li class="nav-item"><a class="nav-link" href="/canchas">Canchas</a></li>
-				<li class="nav-item"><a class="nav-link" href="/partidos/listar_abiertos">Partidos Abiertos</a></li>
-				<li class="nav-item"><a class="nav-link" href="#">Torneos</a></li>
-				<li class="nav-item"><a class="nav-link" href="#">Nosotros</a></li>
-				<li class="nav-item"><a class="nav-link" href="/login" id="loginLink">Iniciar sesión</a></li>
-				<li class="nav-item"><a class="nav-link" href="/register" id="registerLink">Registrarse</a></li>
-				<li class="nav-item"><a class="nav-link" href="/me" id="profileLink" style="display: none;">Mi Perfil</a></li>
-				<li class="nav-item"><a class="nav-link" href="/admin/canchas" id="adminLink" style="display: none;">Admin Canchas</a></li>
-				<li class="nav-item"><a class="nav-link" href="#" id="logoutLink" onclick="logout()" style="display: none;">Cerrar sesión</a></li>
-			</ul>
-		</div>
-	</div>
-</nav>
+<!-- Content -->
+<div id="content">
+	<div class="inner">
 
-<div class="container">
-	<div class="section-box mt-4 text-center">
-		<h1 class="display-5">⚽ ¡Bienvenido a Golazo!</h1>
-		<p class="lead">Organizá tus partidos, reservá canchas y unite a la comunidad futbolera.</p>
-	</div>
-
-	<div class="section-box">
-		<h2>¿Qué podés hacer en Golazo?</h2>
-		<ul class="list-group list-group-flush">
-			<li class="list-group-item">🔍 Buscar canchas por zona, tipo o disponibilidad.</li>
-			<li class="list-group-item">📅 Reservar horarios disponibles en tiempo real.</li>
-			<li class="list-group-item">🤝 Unirte a partidos abiertos organizados por otros usuarios.</li>
-			<li class="list-group-item">👥 Crear partidos e invitar amigos o jugadores de la comunidad.</li>
-			<li class="list-group-item">🏆 Participar en torneos y eventos organizados.</li>
-		</ul>
-	</div>
-
-	<div class="section-box">
-		<h2 class="mb-4">Partidos Abiertos</h2>
-		<div id="loadingSpinner" class="d-none">
-			<div class="spinner-border text-danger" role="status">
-				<span class="visually-hidden">Cargando...</span>
+		<!-- Post -->
+		<article class="box post post-excerpt">
+			<header>
+				<h2><a href="#">Bienvenido a Golazo!</a></h2>
+			</header>
+			<div class="info">
+				<span class="date"><span class="month">Jul<span>y</span></span> <span class="day">14</span><span class="year">, 2014</span></span>
+				<ul class="stats">
+					<li><a href="#" class="icon fa-comment">16</a></li>
+					<li><a href="#" class="icon fa-heart">32</a></li>
+					<li><a href="#" class="icon brands fa-twitter">64</a></li>
+					<li><a href="#" class="icon brands fa-facebook-f">128</a></li>
+				</ul>
 			</div>
+			<a href="#" class="image featured"><img src="images/pic01.jpg" alt="" /></a>
+			<p>
+				<strong>Hello!</strong> You're looking at <strong>Striped</strong>, a fully responsive HTML5 site template designed by <a href="http://twitter.com/ajlkn">AJ</a>
+				for <a href="http://html5up.net">HTML5 UP</a> It features a clean, minimalistic design, styling for all basic page elements (including blockquotes, tables and lists), a
+				repositionable sidebar (left or right), and HTML5/CSS3 code designed for quick and easy customization (see code comments for details).
+			</p>
+			<p>
+				Striped is released for free under the <a href="http://html5up.net/license">Creative Commons Attribution license</a> so feel free to use it for personal projects
+				or even commercial ones &ndash; just be sure to credit <a href="http://html5up.net">HTML5 UP</a> for the design. If you like what you see here, be sure to check out
+				<a href="http://html5up.net">HTML5 UP</a> for more cool designs or follow me on <a href="http://twitter.com/ajlkn">Twitter</a> for new releases and updates.
+			</p>
+		</article>
+
+		<!-- Post -->
+		<article class="box post post-excerpt">
+			<header>
+				<h2><a href="#">Lorem ipsum dolor sit amet</a></h2>
+				<p>Feugiat interdum sed commodo ipsum consequat dolor nullam metus</p>
+			</header>
+			<div class="info">
+				<span class="date"><span class="month">Jul<span>y</span></span> <span class="day">8</span><span class="year">, 2014</span></span>
+				<ul class="stats">
+					<li><a href="#" class="icon fa-comment">16</a></li>
+					<li><a href="#" class="icon fa-heart">32</a></li>
+					<li><a href="#" class="icon brands fa-twitter">64</a></li>
+					<li><a href="#" class="icon brands fa-facebook-f">128</a></li>
+				</ul>
+			</div>
+			<a href="#" class="image featured"><img src="images/pic02.jpg" alt="" /></a>
+			<p>
+				Quisque vel sapien sit amet tellus elementum ultricies. Nunc vel orci turpis. Donec id malesuada metus.
+				Nunc nulla velit, fermentum quis interdum quis, tate etiam commodo lorem ipsum dolor sit amet dolore.
+				Quisque vel sapien sit amet tellus elementum ultricies. Nunc vel orci turpis. Donec id malesuada metus.
+				Nunc nulla velit, fermentum quis interdum quis, convallis eu sapien. Integer sed ipsum ante.
+			</p>
+		</article>
+
+		<!-- Pagination -->
+		<div class="pagination">
+			<!--<a href="#" class="button previous">Previous Page</a>-->
+			<div class="pages">
+				<a href="#" class="active">1</a>
+				<a href="#">2</a>
+				<a href="#">3</a>
+				<a href="#">4</a>
+				<span>&hellip;</span>
+				<a href="#">20</a>
+			</div>
+			<a href="#" class="button next">Next Page</a>
 		</div>
-		<div id="partidosContainer"></div>
-		<div id="noPartidosMessage" class="alert alert-info text-center d-none mt-4">
-			<h5>No se encontraron partidos</h5>
-			<p>Probá más tarde o creá uno nuevo.</p>
-		</div>
+
 	</div>
 </div>
 
-<script>
-	document.addEventListener("DOMContentLoaded", () => {
-		const token = localStorage.getItem("accessToken");
-		if (token) {
-			document.getElementById("loginLink").style.display = "none";
-			document.getElementById("registerLink").style.display = "none";
-			document.getElementById("profileLink").style.display = "inline";
-			document.getElementById("adminLink").style.display = "inline";
-			document.getElementById("logoutLink").style.display = "inline";
-		} else {
-			document.getElementById("loginLink").style.display = "inline";
-			document.getElementById("registerLink").style.display = "inline";
-			document.getElementById("profileLink").style.display = "none";
-			document.getElementById("adminLink").style.display = "none";
-			document.getElementById("logoutLink").style.display = "none";
-		}
+<!-- Sidebar -->
+<div id="sidebar">
 
-		cargarPartidos();
+	<!-- Logo -->
+	<h1 id="logo"><a href="#">GOLAZO</a></h1>
+
+	<!-- Nav -->
+	<nav id="nav">
+		<ul>
+			<li class="current"><a href="#">Latest Post</a></li>
+			<li><a href="/canchas">Canchas</a></li>
+			<li><a href="/partidos/listar_abiertos">Partidos Abiertos</a></li>
+			<li><a href="#">Nosotros</a></li>
+			<li><a href="#">Torneos</a></li>
+			<li><a href="/login" id="loginLink">Iniciar sesión</a></li>
+			<li><a href="/register" id="registerLink">Registrarse</a></li>
+			<li style="display:none;" id="profileLink"><a href="/me">Mi Perfil</a></li>
+			<li style="display:none;" id="adminLink"><a href="/admin/canchas">Admin Canchas</a></li>
+			<li style="display:none;" id="logoutLink"><a href="#" onclick="logout()">Cerrar sesión</a></li>
+		</ul>
+	</nav>
+
+	<!-- Search -->
+	<section class="box search">
+		<form method="post" action="#">
+			<input type="text" class="text" name="search" placeholder="Search" />
+		</form>
+	</section>
+
+	<!-- Text -->
+	<section class="box text-style1">
+		<div class="inner">
+			<p>
+				<strong>Striped:</strong> A free and fully responsive HTML5 site
+				template designed by <a href="http://twitter.com/ajlkn">AJ</a> for <a href="http://html5up.net/">HTML5 UP</a>
+			</p>
+		</div>
+	</section>
+
+	<!-- Recent Posts -->
+	<section class="box recent-posts">
+		<header>
+			<h2>Recent Posts</h2>
+		</header>
+		<ul>
+			<li><a href="#">Lorem ipsum dolor</a></li>
+			<li><a href="#">Feugiat nisl aliquam</a></li>
+			<li><a href="#">Sed dolore magna</a></li>
+			<li><a href="#">Malesuada commodo</a></li>
+			<li><a href="#">Ipsum metus nullam</a></li>
+		</ul>
+	</section>
+
+	<!-- Recent Comments -->
+	<section class="box recent-comments">
+		<header>
+			<h2>Recent Comments</h2>
+		</header>
+		<ul>
+			<li>case on <a href="#">Lorem ipsum dolor</a></li>
+			<li>molly on <a href="#">Sed dolore magna</a></li>
+			<li>case on <a href="#">Sed dolore magna</a></li>
+		</ul>
+	</section>
+
+	<!-- Calendar -->
+	<section class="box calendar">
+		<div class="inner">
+			<table>
+				<caption>July 2014</caption>
+				<thead>
+				<tr>
+					<th scope="col" title="Monday">M</th>
+					<th scope="col" title="Tuesday">T</th>
+					<th scope="col" title="Wednesday">W</th>
+					<th scope="col" title="Thursday">T</th>
+					<th scope="col" title="Friday">F</th>
+					<th scope="col" title="Saturday">S</th>
+					<th scope="col" title="Sunday">S</th>
+				</tr>
+				</thead>
+				<tbody>
+				<tr>
+					<td colspan="4" class="pad"><span>&nbsp;</span></td>
+					<td><span>1</span></td>
+					<td><span>2</span></td>
+					<td><span>3</span></td>
+				</tr>
+				<tr>
+					<td><span>4</span></td>
+					<td><span>5</span></td>
+					<td><a href="#">6</a></td>
+					<td><span>7</span></td>
+					<td><span>8</span></td>
+					<td><span>9</span></td>
+					<td><a href="#">10</a></td>
+				</tr>
+				<tr>
+					<td><span>11</span></td>
+					<td><span>12</span></td>
+					<td><span>13</span></td>
+					<td class="today"><a href="#">14</a></td>
+					<td><span>15</span></td>
+					<td><span>16</span></td>
+					<td><span>17</span></td>
+				</tr>
+				<tr>
+					<td><span>18</span></td>
+					<td><span>19</span></td>
+					<td><span>20</span></td>
+					<td><span>21</span></td>
+					<td><span>22</span></td>
+					<td><span>23</span></td>
+					<td><span>24</span></td>
+				</tr>
+				<tr>
+					<td><span>25</span></td>
+					<td><span>26</span></td>
+					<td><span>27</span></td>
+					<td><span>28</span></td>
+					<td><span>29</span></td>
+					<td><span>30</span></td>
+					<td><span>31</span></td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+	$(document).ready(function() {
+		const token = localStorage.getItem("accessToken");
+
+		// Mostrar / ocultar links
+		if(token) {
+			$('#loginLink').hide();
+			$('#registerLink').hide();
+			$('#profileLink').show();
+			$('#adminLink').show();
+			$('#logoutLink').show();
+		} else {
+			$('#loginLink').show();
+			$('#registerLink').show();
+			$('#profileLink').hide();
+			$('#adminLink').hide();
+			$('#logoutLink').hide();
+		}
 	});
 
 	function logout() {
@@ -117,48 +239,7 @@
 		localStorage.removeItem("refreshToken");
 		window.location.href = "/";
 	}
-
-	function cargarPartidos() {
-		const container = document.getElementById("partidosContainer");
-		const spinner = document.getElementById("loadingSpinner");
-		const mensaje = document.getElementById("noPartidosMessage");
-
-		spinner.classList.remove("d-none");
-		container.innerHTML = "";
-		mensaje.classList.add("d-none");
-
-		fetch("/partidos/buscar_abiertos")
-				.then(res => {
-					if (!res.ok) throw new Error("Error al obtener partidos");
-					return res.json();
-				})
-				.then(data => {
-					spinner.classList.add("d-none");
-					if (!Array.isArray(data) || data.length === 0) {
-						mensaje.classList.remove("d-none");
-						return;
-					}
-
-					data.forEach(partido => {
-						const card = document.createElement("div");
-						card.className = "partido-card";
-						card.innerHTML = `
-						<h5>${partido.canchaNombre}</h5>
-						<p><strong>Zona:</strong> ${partido.zona}</p>
-						<p><strong>Fecha:</strong> ${partido.fecha}</p>
-						<p><strong>Horario:</strong> ${partido.horaInicio} - ${partido.horaFin}</p>
-					`;
-						container.appendChild(card);
-					});
-				})
-				.catch(err => {
-					console.error(err);
-					spinner.classList.add("d-none");
-					mensaje.classList.remove("d-none");
-				});
-	}
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
