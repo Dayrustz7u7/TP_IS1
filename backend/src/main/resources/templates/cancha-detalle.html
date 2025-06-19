@@ -83,7 +83,8 @@
         <!-- Información básica de la cancha -->
         <div class="row mb-4">
             <div class="col-md-8">
-                <img id="canchaImagen" src="" alt="Cancha" class="w-100 cancha-image">
+                <img id="canchaImagen" src="" alt="Cancha" class="w-100 cancha-image"
+                     onerror="this.src='/images/field.png'">
             </div>
             <div class="col-md-4">
                 <div class="card h-100">
@@ -278,7 +279,7 @@
         $('#canchaZona').text(cancha.zona);
         $('#canchaDescripcion').text(cancha.descripcion || 'Cancha de fútbol 5');
         $('#canchaUbicacion').text(cancha.ubicacion);
-        $('#canchaImagen').attr('src', cancha.fotoUrl || 'https://via.placeholder.com/400x300?text=Cancha');
+        $('#canchaImagen').attr('src', cancha.fotoUrl || '/images/field.png');
 
         // Crear badges de características
         let badges = '';
