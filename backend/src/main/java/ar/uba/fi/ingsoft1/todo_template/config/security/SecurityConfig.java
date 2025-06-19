@@ -24,7 +24,7 @@ import java.util.List;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    public static final String[] PUBLIC_ENDPOINTS = {"/users/**", "/sessions","/register","/verify","/users/verify","/login","/users/login","users/invitado", "/partidos/abiertos", "/partidos/buscar_abiertos", "/partidos/listar_abiertos","/","/password/**","/password-recovery","/canchas","/canchas/**", "/canchas/*/comentarios","/canchas/*/detalle","/canchaForm","/me","/admin/canchas","/canchas/admin/my-canchas", "/partidos/crear","/equipos/**", "/users/me/equipos", "/editar-equipo", "/equipos/editar/**","/admin/dashboard","/partidos/crear-cerrado","/partidos/listar_cerrados","/partidos/buscar_cerrados","/panelPartidoAbierto","partidos/{id}/jugadores","partidos/{id}/equipos", "/users/existe","/mis-equipos","/verified","/verify-token"};
+    public static final String[] PUBLIC_ENDPOINTS = {"/users/**", "/sessions","/register","/verify","/users/verify","/login","/users/login","users/invitado", "/partidos/abiertos", "/partidos/buscar_abiertos", "/partidos/listar_abiertos","/","/password/**","/password-recovery","/canchas","/canchas/**", "/canchas/*/comentarios","/canchas/*/detalle","/canchaForm","/me","/admin/canchas","/canchas/admin/my-canchas", "/partidos/crear","/equipos/**", "/users/me/equipos", "/editar-equipo", "/equipos/editar/**","/admin/dashboard","/partidos/crear-cerrado","/partidos/listar_cerrados","/partidos/buscar_cerrados","/panelPartidoAbierto","partidos/{id}/jugadores","partidos/{id}/equipos", "/users/existe","/mis-equipos", "/verified","/verify-token"};
 
     private final JwtAuthFilter authFilter;
 
