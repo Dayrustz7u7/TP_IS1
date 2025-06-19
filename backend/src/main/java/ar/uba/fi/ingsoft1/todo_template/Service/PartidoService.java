@@ -310,6 +310,14 @@ public class PartidoService {
         partidoRepository.save(partido);
     }
 
-
+    @Transactional
+    public void eliminarPartidos(List<Partido> partidos) {
+        if (partidos == null || partidos.isEmpty()) {
+            return;
+        }
+        for (Partido partido : partidos) {
+            partidoRepository.delete(partido);
+        }
+    }
 
 }
