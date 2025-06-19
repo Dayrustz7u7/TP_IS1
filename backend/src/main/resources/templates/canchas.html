@@ -166,7 +166,7 @@
     }
 
     function crearTarjetaCancha(cancha) {
-        const imagenUrl = cancha.fotoUrl || 'https://via.placeholder.com/300x200?text=Cancha';
+        const imagenUrl = cancha.fotoUrl || '/images/field.png';
         const techadaBadge = cancha.techada ?
             '<span class="badge bg-info badge-custom me-1">Techada</span>' :
             '<span class="badge bg-success badge-custom me-1">Al aire libre</span>';
@@ -176,7 +176,8 @@
         return `
             <div class="col-md-6 col-lg-4 mb-4">
                 <div class="card cancha-card shadow-sm">
-                    <img src="${imagenUrl}" class="card-img-top cancha-image" alt="${cancha.nombre}">
+                    <img src="${imagenUrl}" class="card-img-top cancha-image" alt="${cancha.nombre}"
+                        onerror="this.src='/images/field.png'">
                     <div class="card-body">
                         <h5 class="card-title">${cancha.nombre}</h5>
                         <p class="card-text text-muted mb-2">
