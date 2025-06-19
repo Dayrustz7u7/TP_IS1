@@ -27,7 +27,7 @@ class TestComentarioCanchasController {
     private UserRepository userRepository;
 
     @InjectMocks
-    private ComentarioCanchasController comentarioCanchasController;
+    private ComentarioCanchaController comentarioCanchaController;
 
     @BeforeEach
     void setUp() {
@@ -40,7 +40,7 @@ class TestComentarioCanchasController {
         List<ComentarioCanchaDTO> mockComentarios = Arrays.asList(new ComentarioCanchaDTO(new ComentarioCancha()), new ComentarioCanchaDTO(new ComentarioCancha()));
         when(comentarioService.obtenerComentariosDeCancha(canchaId)).thenReturn(mockComentarios);
 
-        List<ComentarioCanchaDTO> result = comentarioCanchasController.listarComentarios(canchaId);
+        List<ComentarioCanchaDTO> result = comentarioCanchaController.listarComentarios(canchaId);
 
         assertNotNull(result);
         assertEquals(2, result.size());
@@ -60,10 +60,10 @@ class TestComentarioCanchasController {
         User mockUser = new User();
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(mockUser));
 
-        ResponseEntity<String> response = comentarioCanchasController.agregarComentarioCanchas(canchaId, payload, userDetails);
+        ResponseEntity<String> response = comentarioCanchaController.agregarComentarioCancha(canchaId, payload, userDetails);
 
         assertEquals(ResponseEntity.ok().build(), response);
-        verify(comentarioService, times(1)).agregarComentarioCanchas(canchaId, "Buen comentario", 5, mockUser);
+        verify(comentarioService, times(1)).agregarComentarioCancha(canchaId, "Buen comentario", 5, mockUser);
     }
 
     @Test
@@ -71,7 +71,7 @@ class TestComentarioCanchasController {
         Long canchaId = 1L;
         Map<String, Object> payload = new HashMap<>();
 
-        ResponseEntity<String> response = comentarioCanchasController.agregarComentarioCanchas(canchaId, payload, null);
+        ResponseEntity<String> response = comentarioCanchaController.agregarComentarioCancha(canchaId, payload, null);
 
         assertEquals(ResponseEntity.status(401).build(), response);
         verifyNoInteractions(comentarioService);
@@ -86,7 +86,7 @@ class TestComentarioCanchasController {
 
         when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.empty());
 
-        ResponseEntity<String> response = comentarioCanchasController.agregarComentarioCanchas(canchaId, payload, userDetails);
+        ResponseEntity<String> response = comentarioCanchaController.agregarComentarioCancha(canchaId, payload, userDetails);
 
         assertEquals(ResponseEntity.status(404).build(), response);
         verifyNoInteractions(comentarioService);
