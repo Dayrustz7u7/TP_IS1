@@ -4,8 +4,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 
-import java.time.LocalTime;
-
 @Entity
 public class Cancha {
     @Id
@@ -20,8 +18,6 @@ public class Cancha {
     private String fotoUrl;
     private boolean iluminacion;
     private boolean activa = true;
-    private LocalTime horaApertura = LocalTime.of(8, 0);
-    private LocalTime horaCierre = LocalTime.of(22, 0);
 
 
     public Cancha() {}
@@ -46,9 +42,6 @@ public class Cancha {
     public String getDescripcion() { return descripcion; }
     public String getFotoUrl() { return fotoUrl; }
     public boolean isIluminacion() { return iluminacion; }
-    public LocalTime getHoraApertura() { return horaApertura; }
-    public LocalTime getHoraCierre() { return horaCierre; }
-
 
     public void setNombre(String nombre) { this.nombre = nombre; }
     public void setZona(String zona) { this.zona = zona; }
@@ -58,8 +51,6 @@ public class Cancha {
     public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
     public void setFotoUrl(String fotoUrl) { this.fotoUrl = fotoUrl; }
     public void setIluminacion(boolean iluminacion) { this.iluminacion = iluminacion; }
-    public void setHoraApertura(LocalTime horaApertura) { this.horaApertura = horaApertura; }
-    public void setHoraCierre(LocalTime horaCierre) { this.horaCierre = horaCierre; }
 
     public boolean isActiva() { return activa; }
     public void setActiva(boolean activa) { this.activa = activa; }

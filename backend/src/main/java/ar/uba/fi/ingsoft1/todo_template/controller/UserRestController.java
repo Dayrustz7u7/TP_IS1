@@ -1,10 +1,12 @@
 package ar.uba.fi.ingsoft1.todo_template.controller;
 
-import ar.uba.fi.ingsoft1.todo_template.DTO.*;
+import ar.uba.fi.ingsoft1.todo_template.DTO.PartidoAbiertoDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.UserCreateDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.UserLoginDTO;
+import ar.uba.fi.ingsoft1.todo_template.DTO.UserProfileDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import ar.uba.fi.ingsoft1.todo_template.Model.VerificationToken;
-import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.VerificationTokenRepository;
@@ -35,21 +37,18 @@ public class UserRestController {
     private final VerificationTokenRepository verificationTokenRepository;
     private final UserRepository userRepository;
     private final PartidoRepository partidoRepository;
-    private final EquipoRepository equipoRepository;
 
     @Autowired
     public UserRestController(
             UserService userService,
             VerificationTokenRepository verificationTokenRepository,
             UserRepository userRepository,
-            PartidoRepository partidoRepository,
-            EquipoRepository equipoRepository
+            PartidoRepository partidoRepository
     ) {
         this.userService = userService;
         this.verificationTokenRepository = verificationTokenRepository;
         this.userRepository = userRepository;
         this.partidoRepository = partidoRepository;
-        this.equipoRepository = equipoRepository;
     }
 
     @PostMapping(produces = "application/json")
@@ -153,47 +152,6 @@ public class UserRestController {
             } else {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body("Ya estás inscripto o el partido está lleno");
             }
-        }
-
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-    }
-
-    @Transactional
-    @GetMapping("/me/reservas")
-    public ResponseEntity<List<PartidoAbiertoDTO>> obtenerReservasUsuario(Authentication auth) {
-        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        Optional<User> userOpt = userRepository.findByEmail(userDetails.username());
-        if (userOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
-
-        User user = userOpt.get();
-        List<Partido> reservas = partidoRepository.findByOrganizador(user);
-        System.out.println("reservas = " + reservas.toString());
-        List<PartidoAbiertoDTO> response = reservas.stream()
-                .map(PartidoAbiertoDTO::new)
-                .toList();
-
-        return ResponseEntity.ok(response);
-    }
-
-    @GetMapping("/me/equipos")
-    public ResponseEntity<List<EquipoDTO>> obtenerMisEquipos(Authentication auth) {
-        if (auth == null || auth.getPrincipal() == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        if (auth.getPrincipal() instanceof JwtUserDetails userDetails) {
-            String email = userDetails.username(); // obtenemos el email
-            return userRepository.findByEmail(email)
-                    .map(user -> {
-                        List<EquipoDTO> equipos = userService.obtenerEquiposDelUsuario(user.getId());
-                        return ResponseEntity.ok(equipos);
-                    })
-                    .orElse(ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
         }
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

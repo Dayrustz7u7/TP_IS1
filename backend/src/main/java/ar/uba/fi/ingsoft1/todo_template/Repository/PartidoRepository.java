@@ -21,7 +21,7 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
     List<Partido> findByCanchaAndFecha(Cancha cancha, LocalDate fecha);
 
     // Verificar si hay partidos ocupando esa franja horaria
-    boolean existsByCanchaAndFechaAndHoraInicioAndHoraFin(Cancha cancha, LocalDate fecha, LocalTime horaInicio,LocalTime horaFin);
+    boolean existsByCanchaAndFechaAndHoraInicio(Cancha cancha, LocalDate fecha, LocalTime horaInicio);
 
     // Buscar partidos creados por un organizador
     List<Partido> findByOrganizador(User organizador);

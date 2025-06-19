@@ -46,14 +46,6 @@ public class PageController {
     public String editarCanchaPage() {
         return "editar-cancha";
     }
-    @GetMapping("/equipos")
-    public String equipoPage() {
-        return "crear-equipo";
-    }
-    @GetMapping("/editar-equipo")
-    public String equipoEditarPage() {
-        return "editar-equipo";
-    }
     
 }
 

@@ -19,7 +19,6 @@ public class Partido {
     private Cancha cancha;
     private LocalDate fecha;
     private LocalTime horaInicio;
-    private LocalTime horaFin;
 
     @ManyToOne
     private User organizador; //en un futuro sera usuario
@@ -50,7 +49,6 @@ public class Partido {
     public void setHoraInicio(LocalTime horaInicio) {
         this.horaInicio = horaInicio;
     }
-    public void setHoraFin(LocalTime horaFin) {this.horaFin = horaFin;}
 
 
     public void setPartidoAbierto() {
@@ -83,7 +81,6 @@ public class Partido {
     public LocalTime getHoraInicio() {
         return horaInicio;
     }
-    public LocalTime getHoraFin() {return horaFin;}
 
     public boolean isEsPartidoAbierto() {
         return esPartidoAbierto;
