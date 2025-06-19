@@ -172,13 +172,17 @@
                 }
 
                 matches.forEach(match => {
+                    let estadoClase = 'bg-secondary'; // default: FINALIZADO
+                    if (match.estado === 'CONFIRMADO') estadoClase = 'bg-success';
+                    else if (match.estado === 'PENDIENTE') estadoClase = 'bg-warning text-dark';
+
                     const $li = $(`
                     <li class="list-group-item">
                         Partido en <strong>${match.zona}</strong> el <strong>${match.fecha}</strong>
                         de ${match.horaInicio} a ${match.horaFin}.
                         (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
                         <br>
-                        <span class="badge bg-secondary mt-2">Estado: ${match.estado}</span>
+                        <span class="badge ${estadoClase} mt-2">Estado: ${match.estado}</span>
                     </li>
                 `);
                     console.log(match);
