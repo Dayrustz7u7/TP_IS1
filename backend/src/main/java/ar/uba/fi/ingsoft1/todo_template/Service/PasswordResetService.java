@@ -28,10 +28,6 @@ public class PasswordResetService {
 
     private final EmailService emailService;
 
-    PasswordResetService(EmailService emailService) {
-        this.emailService = emailService;
-    }
-
     PasswordResetService(
             PasswordResetTokenRepository tokenRepo,
             UserRepository userRepo,
