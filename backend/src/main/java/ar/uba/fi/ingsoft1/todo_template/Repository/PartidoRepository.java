@@ -1,13 +1,9 @@
 package ar.uba.fi.ingsoft1.todo_template.Repository;
 
-import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
-import ar.uba.fi.ingsoft1.todo_template.Model.EstadoPartido;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -24,35 +20,14 @@ public interface PartidoRepository extends JpaRepository<Partido, Long> {
 
     List<Partido> findByCanchaAndFecha(Cancha cancha, LocalDate fecha);
 
-    boolean existsByCanchaAndFechaAndHoraInicioAndHoraFin(Cancha cancha, LocalDate fecha, LocalTime horaInicio, LocalTime horaFin);
+    // Verificar si hay partidos ocupando esa franja horaria
+    boolean existsByCanchaAndFechaAndHoraInicioAndHoraFin(Cancha cancha, LocalDate fecha, LocalTime horaInicio,LocalTime horaFin);
 
+    // Buscar partidos creados por un organizador
     List<Partido> findByOrganizador(User organizador);
 
+    // Buscar jugadores inscriptos
     List<Partido> findByJugadoresInscriptos(User jugador);
 
-    @Query("SELECT p FROM Partido p WHERE p.cancha = :cancha AND p.fecha BETWEEN :fechaInicio AND :fechaFin")
-    List<Partido> findByCanchaAndFechaBetween(@Param("cancha") Cancha cancha,
-                                              @Param("fechaInicio") LocalDate fechaInicio,
-                                              @Param("fechaFin") LocalDate fechaFin);
 
-    @Query("SELECT COUNT(p) FROM Partido p WHERE p.cancha = :cancha AND p.fecha = :fecha AND p.estado = :estado")
-    long countByCanchaAndFechaAndEstado(@Param("cancha") Cancha cancha,
-                                        @Param("fecha") LocalDate fecha,
-                                        @Param("estado") EstadoPartido estado);
-
-    @Query("SELECT p FROM Partido p WHERE p.estado != :estadoCancelado AND p.fecha >= :fecha")
-    List<Partido> findReservasFuturas(@Param("fecha") LocalDate fecha, @Param("estadoCancelado") EstadoPartido estadoCancelado);
-
-    List<Partido> findByEstado(EstadoPartido estado);
-    boolean existsByCanchaAndFechaAfterAndEstadoNot(Cancha cancha, LocalDate fecha, EstadoPartido estado);
-    @Query("SELECT COUNT(p) FROM Partido p WHERE p.cancha.id = :canchaId AND p.fecha = :fecha AND p.estado != :estadoCancelado")
-    long countReservasPorCanchaYFecha(@Param("canchaId") Long canchaId,
-                                      @Param("fecha") LocalDate fecha,
-                                      @Param("estadoCancelado") EstadoPartido estadoCancelado);
-
-    @Query("SELECT COUNT(p) FROM Partido p WHERE p.cancha.id = :canchaId AND p.fecha BETWEEN :fechaInicio AND :fechaFin AND p.estado != :estadoCancelado")
-    long countReservasPorCanchaYRango(@Param("canchaId") Long canchaId,
-                                      @Param("fechaInicio") LocalDate fechaInicio,
-                                      @Param("fechaFin") LocalDate fechaFin,
-                                      @Param("estadoCancelado") EstadoPartido estadoCancelado);
 }

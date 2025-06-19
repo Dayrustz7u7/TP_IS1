@@ -255,14 +255,11 @@
             <div class="modal-body">
                 <p><strong>Fecha:</strong> <span id="reservaFecha"></span></p>
                 <p><strong>Hora:</strong> <span id="reservaHora"></span></p>
-                <p>¿Cómo querés continuar con la reserva?</p>
+                <p>¿Deseas continuar con la reserva?</p>
             </div>
-            <div class="modal-footer d-flex justify-content-between">
+            <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <div>
-                    <button type="button" class="btn btn-primary me-2" onclick="continuarConReservaAbierto()">Partido Abierto</button>
-                    <button type="button" class="btn btn-danger" onclick="continuarConReservaCerrado()">Partido Cerrado</button>
-                </div>
+                <button type="button" class="btn btn-danger" onclick="continuarConReserva()">Continuar</button>
             </div>
         </div>
     </div>
@@ -388,70 +385,27 @@
         $('#reservaModal').modal('show');
     }
 
-    function continuarConReservaAbierto() {
+    function continuarConReserva() {
         const fecha = $('#reservaFecha').text();
-        const hora = $('#reservaHora').text();
+        const hora = $('#reservaHora').text(); // formato HH:mm
         const canchaId = window.location.pathname.split('/').pop();
 
         const [horas, minutos] = hora.split(':').map(Number);
         let horaFinHoras = horas + 1;
         let horaFinMinutos = minutos;
 
-        if (horaFinHoras >= 24) horaFinHoras = 0;
+        if (horaFinHoras >= 24) {
+            horaFinHoras = 0;
+        }
 
         const horaFin = `${horaFinHoras.toString().padStart(2, '0')}:${horaFinMinutos.toString().padStart(2, '0')}`;
 
-        // Redirige a la creación de partido ABIERTO
+        console.log('Fecha a enviar:', fecha);
+        console.log('Hora inicio:', hora);
+        console.log('Hora fin:', horaFin);
+
         window.location.href = `/partidos/crear?canchaId=${canchaId}&fecha=${fecha}&horaInicio=${hora}&horaFin=${horaFin}`;
     }
-
-    async function continuarConReservaCerrado() {
-        const fecha = $('#reservaFecha').text();
-        const hora = $('#reservaHora').text();
-        const canchaId = window.location.pathname.split('/').pop();
-        const token = localStorage.getItem("accessToken");
-
-        const [horas, minutos] = hora.split(':').map(Number);
-        let horaFinHoras = horas + 1;
-        let horaFinMinutos = minutos;
-
-        if (horaFinHoras >= 24) horaFinHoras = 0;
-
-        const horaFin = `${horaFinHoras.toString().padStart(2, '0')}:${horaFinMinutos.toString().padStart(2, '0')}`;
-
-        const params = new URLSearchParams({
-            canchaId,
-            fecha,
-            horaInicio: hora,
-            horaFin
-        });
-
-        try {
-            const response = await fetch(`/partidos/crear-cerrado?${params.toString()}`, {
-                method: 'GET',
-                headers: {
-                    'Accept': 'text/html',
-                    'Authorization': "Bearer " + token
-                },
-            });
-
-            if (response.ok) {
-                const html = await response.text();
-                document.open();
-                document.write(html);
-                document.close();
-            } else {
-                const errorText = await response.text();
-                alert(`Error al cargar formulario de partido cerrado: ${errorText}`);
-            }
-        } catch (e) {
-            console.error("Error al obtener el formulario:", e);
-            alert("No se pudo cargar el formulario.");
-        }
-    }
-
-
-
 
     // Manejo del formulario de comentarios
     $('#comentarioForm').on('submit', function(e) {

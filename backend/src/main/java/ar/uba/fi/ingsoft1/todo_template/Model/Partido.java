@@ -31,14 +31,11 @@ public class Partido {
     private List<User> jugadoresInscriptos;
     private EstadoPartido estado;
 
-    @ManyToMany
-    private List<Equipo> equiposInscriptos;
-
     public Partido() {}
 
     public Partido(User organizador) {
         this.organizador = organizador;
-        this.estado = EstadoPartido.PENDIENTE;
+        this.estado = EstadoPartido.FINALIZADO;
         this.jugadoresInscriptos = new ArrayList<>();
     }
 
@@ -71,10 +68,6 @@ public class Partido {
     public void setMaxCantidadJugadores(int maxCantidadJugadores){
         this.maxJugadores = maxCantidadJugadores;
     }
-
-    public void setEquiposInscriptos(List<Equipo> equiposInscriptos) {this.equiposInscriptos = equiposInscriptos;}
-
-    public List<Equipo> getEquiposInscriptos() {return equiposInscriptos;}
 
     public Long getId() {
         return id;
@@ -123,13 +116,6 @@ public class Partido {
             this.jugadoresInscriptos = new ArrayList<User>();
         }
         this.jugadoresInscriptos.addAll(arrayList);
-    }
-
-    public User getOrganizador() {
-        return organizador;
-    }
-    public void setEstado(EstadoPartido estado) {
-        this.estado = estado;
     }
 }
 

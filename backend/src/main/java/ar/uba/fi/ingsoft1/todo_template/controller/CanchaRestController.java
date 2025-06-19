@@ -2,13 +2,11 @@ package ar.uba.fi.ingsoft1.todo_template.controller;
 
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaAdminDTO;
 import ar.uba.fi.ingsoft1.todo_template.DTO.CanchaDTO;
-import ar.uba.fi.ingsoft1.todo_template.DTO.EstadisticasOcupacionDTO;
 import ar.uba.fi.ingsoft1.todo_template.Model.Cancha;
 import ar.uba.fi.ingsoft1.todo_template.Model.Partido;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.CanchaService;
-import ar.uba.fi.ingsoft1.todo_template.Service.EstadisticasService;
 import ar.uba.fi.ingsoft1.todo_template.Service.HorarioService;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
@@ -82,18 +80,25 @@ public class CanchaRestController {
 
         Cancha cancha = canchaOpt.get();
 
+        // 1. Horarios posibles
         List<String> todosHorarios = horarioService.generarHorariosDisponibles(cancha.getHoraApertura(), cancha.getHoraCierre());
+
+        // 2. Buscar partidos para esa cancha y fecha
         List<Partido> partidosDelDia = partidoRepository.findByCanchaAndFecha(cancha, fecha);
+
+        // 3. Convertir los partidos en horarios ocupados
         List<String> horariosOcupados = partidosDelDia.stream()
                 .map(partido -> partido.getHoraInicio().toString())
                 .toList();
 
+        // 4. Filtrar los horarios disponibles
         List<String> horariosDisponibles = todosHorarios.stream()
                 .filter(horario -> !horariosOcupados.contains(horario))
                 .toList();
 
         return ResponseEntity.ok(horariosDisponibles);
     }
+
 
     @GetMapping(value = "/admin/my-canchas", produces = "application/json")
     @Operation(summary = "Get admin canchas for management panel")
@@ -103,15 +108,7 @@ public class CanchaRestController {
 
             List<CanchaAdminDTO> adminCanchas = canchaService.obtenerTodasLasCanchas()
                     .stream()
-                    .map(cancha -> {
-                        try {
-                            String estadoReservas = canchaService.calcularEstadoReservas(cancha.getId());
-                            return new CanchaAdminDTO(cancha, estadoReservas);
-                        } catch (Exception e) {
-                            // Fallback en caso de error
-                            return new CanchaAdminDTO(cancha, "Estado no disponible");
-                        }
-                    })
+                    .map(CanchaAdminDTO::new)
                     .collect(Collectors.toList());
 
             return ResponseEntity.ok(adminCanchas);
@@ -119,35 +116,6 @@ public class CanchaRestController {
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }
-
-    private String calcularEstadoReservas(Cancha cancha) {
-        try {
-            LocalDate hoy = LocalDate.now();
-            LocalDate manana = hoy.plusDays(1);
-
-            List<Partido> reservasHoy = partidoRepository.findByCanchaAndFecha(cancha, hoy);
-            List<Partido> reservasManana = partidoRepository.findByCanchaAndFecha(cancha, manana);
-
-            List<Partido> todasLasReservas = partidoRepository.findAll();
-            long reservasFuturas = todasLasReservas.stream()
-                    .filter(p -> p.getCancha().getId().equals(cancha.getId()))
-                    .filter(p -> p.getFecha().isAfter(hoy.plusDays(1)))
-                    .count();
-
-            if (reservasHoy.size() > 0) {
-                return String.format("Hoy: %d reservas", reservasHoy.size());
-            } else if (reservasManana.size() > 0) {
-                return String.format("Mañana: %d reservas", reservasManana.size());
-            } else if (reservasFuturas > 0) {
-                return String.format("%d reservas próximas", reservasFuturas);
-            } else {
-                return "Sin reservas próximas";
-            }
-        } catch (Exception e) {
-            return "Estado no disponible";
-        }
-    }
-
     @PostMapping(consumes = "application/json", produces = "application/json")
     @Operation(summary = "Registrar nueva cancha (JSON)")
     public ResponseEntity<CanchaDTO> crearCancha(@RequestBody CanchaDTO canchaDTO) {
@@ -164,7 +132,6 @@ public class CanchaRestController {
         Cancha canchaGuardada = canchaRepository.save(cancha);
         return ResponseEntity.ok(new CanchaDTO(canchaGuardada));
     }
-
     @PutMapping(value = "/{id}", consumes = "application/json", produces = "application/json")
     @Operation(summary = "Editar cancha existente")
     public ResponseEntity<?> editarCancha(
@@ -184,7 +151,6 @@ public class CanchaRestController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
-
     @PatchMapping(value = "/{id}/estado", produces = "application/json")
     @Operation(summary = "Cambiar estado activa/inactiva de cancha")
     public ResponseEntity<?> cambiarEstadoCancha(
@@ -204,48 +170,5 @@ public class CanchaRestController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
-
-    @Autowired
-    private EstadisticasService estadisticasService;
-
-    @GetMapping(value = "/estadisticas/ocupacion", produces = "application/json")
-    @Operation(summary = "Obtener estadísticas de ocupación por fecha")
-    public ResponseEntity<List<EstadisticasOcupacionDTO>> obtenerEstadisticasOcupacion(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
-            Authentication auth) {
-
-        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        List<EstadisticasOcupacionDTO> estadisticas = estadisticasService.obtenerEstadisticasPorFecha(fecha);
-        return ResponseEntity.ok(estadisticas);
-    }
-
-    @GetMapping(value = "/estadisticas/ocupacion-rango", produces = "application/json")
-    @Operation(summary = "Obtener estadísticas de ocupación por rango de fechas")
-    public ResponseEntity<List<EstadisticasOcupacionDTO>> obtenerEstadisticasOcupacionRango(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaInicio,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaFin,
-            Authentication auth) {
-
-        if (auth == null || !(auth.getPrincipal() instanceof JwtUserDetails userDetails)) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        if (fechaInicio.isAfter(fechaFin)) {
-            return ResponseEntity.badRequest().build();
-        }
-
-        List<EstadisticasOcupacionDTO> estadisticas = estadisticasService
-                .obtenerEstadisticasPorRangoFechas(fechaInicio, fechaFin);
-        return ResponseEntity.ok(estadisticas);
-    }
-
-    @DeleteMapping("/borrar/{id}")
-    public ResponseEntity<Void> eliminarCancha(@PathVariable Long id, Authentication auth)
-            throws ItemNotFoundException, CanchaEditException {
-        canchaService.eliminarCancha(id);
-        return ResponseEntity.noContent().build();
-    }
 }
+
