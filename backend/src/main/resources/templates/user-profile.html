@@ -47,11 +47,17 @@
             <img id="profilePicture" src="https://via.placeholder.com/130" alt="Foto de perfil del usuario" class="rounded-circle profile-picture" />
             <h3 class="mt-3 mb-1 fw-bold"><span id="profileUsername">Nombre de Usuario</span><span id="adminStatus" class="badge bg-success ms-2 d-none">ADMIN</span></h3>
             <p id="profileEmail" class="text-muted fst-italic">Correo Electrónico</p>
-
-            <a href="/equipos" class="btn btn-danger mt-3">
-                <i class="bi bi-plus-circle"></i> Crear equipo
-            </a>
-            <button class="btn btn-success mt-3 d-none" id="asignarAdmin"><i class="bi bi-plus-circle"></i> Asignar ADMIN</button>
+            <div class="d-flex justify-content-center flex-wrap gap-2 mt-3">
+                <a href="/equipos" class="btn btn-danger">
+                    <i class="bi bi-plus-circle me-1"></i> Crear equipo
+                </a>
+                <a href="/mis-equipos" class="btn btn-primary">
+                    <i class="bi bi-list-ul me-1"></i> Equipos creados
+                </a>
+                <button class="btn btn-success d-none" id="asignarAdmin">
+                    <i class="bi bi-plus-circle me-1"></i> Asignar ADMIN
+                </button>
+            </div>
         </div>
 
         <div class="profile-info px-3">
@@ -166,13 +172,17 @@
                 }
 
                 matches.forEach(match => {
+                    let estadoClase = 'bg-secondary'; // default: FINALIZADO
+                    if (match.estado === 'CONFIRMADO') estadoClase = 'bg-success';
+                    else if (match.estado === 'PENDIENTE') estadoClase = 'bg-warning text-dark';
+
                     const $li = $(`
                     <li class="list-group-item">
                         Partido en <strong>${match.zona}</strong> el <strong>${match.fecha}</strong>
                         de ${match.horaInicio} a ${match.horaFin}.
                         (${match.jugadoresInscriptos}/${match.maxJugadores} jugadores)
                         <br>
-                        <span class="badge bg-secondary mt-2">Estado: ${match.estado}</span>
+                        <span class="badge ${estadoClase} mt-2">Estado: ${match.estado}</span>
                     </li>
                 `);
                     console.log(match);
@@ -336,7 +346,6 @@
                                         <span class="badge" style="background-color: ${equipo.colorSecundario};">Secundario</span>
                                         <p class="mb-0 mt-1 text-muted">Nivel: <strong>${equipo.nivel}</strong></p>
                                     </div>
-                                     ${botonesHTML}
                                 </div>
                                 <div>
                                     <p class="fw-semibold mb-1">Miembros:</p>

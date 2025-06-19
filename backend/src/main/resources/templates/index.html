@@ -50,11 +50,11 @@
 				<li class="nav-item"><a class="nav-link" href="/partidos/listar_abiertos">Partidos Abiertos</a></li>
 				<li class="nav-item"><a class="nav-link" href="#">Torneos</a></li>
 				<li class="nav-item"><a class="nav-link" href="#">Nosotros</a></li>
-				<li class="nav-item"><a class="nav-link" href="/login" id="loginLink">Iniciar sesión</a></li>
-				<li class="nav-item"><a class="nav-link" href="/register" id="registerLink">Registrarse</a></li>
-				<li class="nav-item"><a class="nav-link" href="/me" id="profileLink" style="display: none;">Mi Perfil</a></li>
-				<li class="nav-item" id="panelAdmin" style="display:none;"><a class="nav-link" href="/admin/canchas" id="adminLink" style="display: none;">Admin Canchas</a></li>
-				<li class="nav-item"><a class="nav-link" href="#" id="logoutLink" onclick="logout()" style="display: none;">Cerrar sesión</a></li>
+				<li class="nav-item" id="loginItem"><a class="nav-link" href="/login" id="loginLink">Iniciar sesión</a></li>
+				<li class="nav-item" id="registerItem"><a class="nav-link" href="/register" id="registerLink">Registrarse</a></li>
+				<li class="nav-item" id="profileItem" style="display: none;"><a class="nav-link" href="/me" id="profileLink">Mi Perfil</a></li>
+				<li class="nav-item" id="adminItem" style="display: none;"><a class="nav-link" href="/admin/canchas" id="adminLink">Admin Canchas</a></li>
+				<li class="nav-item" id="logoutItem" style="display: none;"><a class="nav-link" href="#" id="logoutLink" onclick="logout()">Cerrar sesión</a></li>
 			</ul>
 		</div>
 	</div>
@@ -96,17 +96,16 @@
 	document.addEventListener("DOMContentLoaded", () => {
 		const token = localStorage.getItem("accessToken");
 		if (token) {
-			document.getElementById("loginLink").style.display = "none";
-			document.getElementById("registerLink").style.display = "none";
-			document.getElementById("profileLink").style.display = "inline";
-			document.getElementById("adminLink").style.display = "inline";
-			document.getElementById("logoutLink").style.display = "inline";
+			document.getElementById("loginItem").style.display = "none";
+			document.getElementById("registerItem").style.display = "none";
+			document.getElementById("profileItem").style.display = "block";
+			document.getElementById("logoutItem").style.display = "block";
 		} else {
-			document.getElementById("loginLink").style.display = "inline";
-			document.getElementById("registerLink").style.display = "inline";
-			document.getElementById("profileLink").style.display = "none";
-			document.getElementById("adminLink").style.display = "none";
-			document.getElementById("logoutLink").style.display = "none";
+			document.getElementById("loginItem").style.display = "block";
+			document.getElementById("registerItem").style.display = "block";
+			document.getElementById("profileItem").style.display = "none";
+			document.getElementById("adminItem").style.display = "none";
+			document.getElementById("logoutItem").style.display = "none";
 		}
 
 		verificarAdmin();
@@ -131,11 +130,14 @@
 					.then(res => res.json())
 					.then(isAdmin => {
 						if (isAdmin) {
-							document.getElementById("panelAdmin").style.display = "block";
+							document.getElementById("adminItem").style.display = "block";
+						} else {
+							document.getElementById("adminItem").style.display = "none";
 						}
 					})
 					.catch(err => {
 						console.error("Fallo al verificar admin:", err);
+						document.getElementById("adminItem").style.display = "none";
 					});
 		}
 	}

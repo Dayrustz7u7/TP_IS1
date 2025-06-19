@@ -1,86 +1,91 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
 <html lang="es">
 <head>
+    <meta charset="UTF-8">
     <title>Crear Equipo - Golazo</title>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-    <link rel="stylesheet" href="/css/main.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="icon" type="image/png" href="/images/favicon.png" />
     <style>
-        html, body {
-            height: 100%;
-            margin: 0;
-            overflow: hidden;
+        body {
+            background-color: #f8f9fa;
         }
-
-        #wrapper {
-            display: flex;
-            height: 100vh;
+        .form-container {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
-
-        #content {
-            flex: 1;
-            overflow-y: auto;
-            padding: 2em;
-            background-color: #f7f7f7;
+        .form-header {
+            border-bottom: 2px solid #dc3545;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            color: #dc3545;
+            font-weight: 700;
         }
-
-        input {
-            margin-bottom: 20px;
+        label {
+            font-weight: 600;
         }
-
-        .inner {
-            max-width: none;
-            width: 100%;
-            margin: 0 auto;
+        input[type="color"] {
+            padding: 0;
+            height: 40px;
         }
     </style>
 </head>
-<body class="is-preload">
-<div id="wrapper">
-    <div id="content">
-        <div class="inner">
-            <article class="box post post-excerpt">
-                <header>
-                    <h2>Crear equipo</h2>
-                </header>
-                <form id="equipoForm">
-                    <div>
-                    <label for="nombreEquipo">Nombre del equipo:</label>
-                    </div>
-                    <div>
-                    <input type="text" id="nombreEquipo" name="nombre" required>
-                    <label>Logo (URL):</label>
-                    <input type="text" id="logo-equipo" name="logo" required>
-                    </div>
-                    <div>
-                    <label for="colorPrincipal">Color principal:</label>
-                    <input type="color" id="colorPrincipal" name="colorPrincipal" required>
+<body>
 
-                    <label for="colorSecundario">Color secundario:</label>
-                    <input type="color" id="colorSecundario" name="colorSecundario" required>
-                    </div>
-                    <div>
-                    <label for="nivel">Nivel:</label>
-                    <select id="nivel" name="nivel" required>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                    </select>
-                    </div>
-                    <div>
-                    <h4>Miembros</h4>
-                    <label for="nuevoMiembro"></label><input type="text" id="nuevoMiembro" placeholder="Nombre de usuario">
-                    <button type="button" id="agregarMiembroBtn">Agregar miembro</button>
+<div class="form-container">
+    <h2 class="form-header text-center">Crear Equipo</h2>
 
-                    <ul id="listaMiembros"></ul>
-                    </div>
-                    <button type="submit">Crear equipo</button>
-                </form>
-            </article>
+    <form id="equipoForm">
+        <div class="mb-3">
+            <label for="nombreEquipo" class="form-label">Nombre del equipo</label>
+            <input type="text" class="form-control" id="nombreEquipo" name="nombre" required>
         </div>
-    </div>
+
+        <div class="mb-3">
+            <label for="logo-equipo" class="form-label">Logo (URL)</label>
+            <input type="text" class="form-control" id="logo-equipo" name="logo" required>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col">
+                <label for="colorPrincipal" class="form-label">Color principal</label>
+                <input type="color" class="form-control" id="colorPrincipal" name="colorPrincipal" required>
+            </div>
+            <div class="col">
+                <label for="colorSecundario" class="form-label">Color secundario</label>
+                <input type="color" class="form-control" id="colorSecundario" name="colorSecundario" required>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="nivel" class="form-label">Nivel</label>
+            <select class="form-select" id="nivel" name="nivel" required>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="nuevoMiembro" class="form-label">Agregar miembro</label>
+            <div class="input-group">
+                <input type="text" class="form-control" id="nuevoMiembro" placeholder="Email del miembro">
+                <button type="button" class="btn btn-outline-danger" id="agregarMiembroBtn">Agregar</button>
+            </div>
+        </div>
+
+        <ul id="listaMiembros" class="list-group mb-4"></ul>
+
+        <div class="d-grid">
+            <button type="submit" class="btn btn-danger btn-lg">Crear equipo</button>
+        </div>
+    </form>
 </div>
+
 <script>
     const token = localStorage.getItem("accessToken");
 
@@ -95,27 +100,25 @@
             "Authorization": "Bearer " + token
         }
     })
-        .then(res => {
-            if (!res.ok) throw new Error("No autorizado");
-            return res.json();
-        })
-        .then(user => {
-            if (!user.email) {
-                throw new Error("Usuario inválido (sin email)");
-            }
-            console.log("Usuario logueado con email:", user.email);
-        })
-        .catch(err => {
-            alert("Sesión inválida o expirada. Serás redirigido al login.");
-            localStorage.removeItem("accessToken");
-            window.location.href = "/login";
-        });
+    .then(res => {
+        if (!res.ok) throw new Error("No autorizado");
+        return res.json();
+    })
+    .then(user => {
+        if (!user.email) {
+            throw new Error("Usuario inválido (sin email)");
+        }
+    })
+    .catch(err => {
+        alert("Sesión inválida o expirada. Serás redirigido al login.");
+        localStorage.removeItem("accessToken");
+        window.location.href = "/login";
+    });
 
     MAX_JUGADORES = 5;
     let miembros = [];
 
     document.getElementById('agregarMiembroBtn').addEventListener('click', async () => {
-
         const input = document.getElementById('nuevoMiembro');
         const username = input.value.trim();
 
@@ -138,15 +141,12 @@
             miembros.push(username);
 
             const li = document.createElement('li');
-            li.textContent = username + " ";
+            li.classList.add('list-group-item', 'd-flex', 'justify-content-between', 'align-items-center');
+            li.textContent = username;
 
             const removeBtn = document.createElement('button');
-            removeBtn.textContent = '❌';
-            removeBtn.style.marginLeft = '10px';
-            removeBtn.style.color = 'red';
-            removeBtn.style.border = 'none';
-            removeBtn.style.background = 'transparent';
-            removeBtn.style.cursor = 'pointer';
+            removeBtn.innerHTML = '❌';
+            removeBtn.classList.add('btn', 'btn-sm', 'btn-outline-danger');
 
             removeBtn.addEventListener('click', () => {
                 miembros = miembros.filter(m => m !== username);
@@ -178,7 +178,6 @@
             alert("Debe agregar al menos un miembro.");
             return;
         }
-        const token = localStorage.getItem("accessToken");
 
         fetch('/equipos/login', {
             method: 'POST',
@@ -187,41 +186,41 @@
                 ...(token && { 'Authorization': `Bearer ${token}` })
             },
             body: JSON.stringify({
-                nombre: nombre,
+                nombre,
                 miembrosEmails: miembros,
-                logo: logo,
-                colorPrincipal: colorPrincipal,
-                colorSecundario: colorSecundario,
-                nivel: nivel
+                logo,
+                colorPrincipal,
+                colorSecundario,
+                nivel
             })
         })
-            .then(async res => {
-                if (!res.ok) {
-                    const errorText = await res.text();
-                    throw new Error(errorText);
-                }
-                return res.json();
-            })
-            .then(data => {
-                alert("Equipo creado con éxito!");
-                miembros = [];
-                document.getElementById('equipoForm').reset();
-                document.getElementById('listaMiembros').innerHTML = '';
-                window.location.href = "/me";
-            })
-            .catch(err => {
-                if (err.message.includes("ya existe")) {
-                    alert("El nombre del equipo ya está en uso. Elegí otro.");
-                }
-                else if (err.message.includes("al menos un miembro")) {
-                    alert("El equipo debe tener al menos un miembro");
-                }
-                else
-                {
-                    alert("Error al crear el equipo: " + err.message);
-                }
-            });
+        .then(async res => {
+            if (!res.ok) {
+                const errorText = await res.text();
+                throw new Error(errorText);
+            }
+            return res.json();
+        })
+        .then(data => {
+            alert("Equipo creado con éxito!");
+            miembros = [];
+            document.getElementById('equipoForm').reset();
+            document.getElementById('listaMiembros').innerHTML = '';
+            window.location.href = "/me";
+        })
+        .catch(err => {
+            if (err.message.includes("ya existe")) {
+                alert("El nombre del equipo ya está en uso. Elegí otro.");
+            }
+            else if (err.message.includes("al menos un miembro")) {
+                alert("El equipo debe tener al menos un miembro");
+            }
+            else {
+                alert("Error al crear el equipo: " + err.message);
+            }
+        });
     });
 </script>
+
 </body>
 </html>
