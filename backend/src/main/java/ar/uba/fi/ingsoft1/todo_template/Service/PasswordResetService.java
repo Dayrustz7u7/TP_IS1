@@ -32,6 +32,17 @@ public class PasswordResetService {
         this.emailService = emailService;
     }
 
+    PasswordResetService(
+            PasswordResetTokenRepository tokenRepo,
+            UserRepository userRepo,
+            PasswordEncoder passwordEncoder,
+            EmailService emailService
+    ) {
+        this.tokenRepo = tokenRepo;
+        this.userRepo = userRepo;
+        this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
+    }
     public Optional<String> createResetToken(String email) {
         return userRepo.findAll().stream()
                 .filter(user -> user.getEmail().equalsIgnoreCase(email))
@@ -41,7 +52,7 @@ public class PasswordResetService {
                     PasswordResetToken resetToken = new PasswordResetToken(token, user, LocalDateTime.now().plusHours(1));
                     tokenRepo.save(resetToken);
                     emailService.send(email, "Password reset token generated", "Utilice este código para restablecer su contraseña: " + token);
-                    return token;
+                    return resetToken.getToken();
                 });
     }
 
