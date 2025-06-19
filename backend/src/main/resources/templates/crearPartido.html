@@ -42,9 +42,6 @@
 
   <form id="formCrearPartido" th:action="@{/partidos/crear}" method="post">
 
-    <!-- Campo oculto canchaId -->
-    <input type="hidden" id="canchaId" name="canchaId" th:value="${canchaId}" />
-
     <!-- Cancha Nombre (no editable) -->
     <div class="mb-3">
       <label for="canchaNombre" class="form-label">Cancha</label>
@@ -70,13 +67,6 @@
       <input type="time" id="horaInicio" name="horaInicio" class="form-control" th:value="${horaInicio}" readonly />
     </div>
 
-    <!-- Hora Fin (no editable) -->
-    <div class="mb-3">
-      <label for="horaFin" class="form-label">Hora de Fin</label>
-      <input type="time" id="horaFin" name="horaFin" class="form-control" th:value="${horaFin}" readonly />
-    </div>
-
-
     <!-- Mínimo Jugadores (editable) -->
     <div class="mb-3">
       <label for="minJugadores" class="form-label">Cantidad Mínima de Jugadores</label>
@@ -99,40 +89,7 @@
 </div>
 
 <!-- Bootstrap JS Bundle (Popper+Bootstrap) -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js">
-
-</script>
-<script>
-  document.getElementById("formCrearPartido").addEventListener("submit", function(e) {
-    e.preventDefault();
-
-    const token = localStorage.getItem("accessToken"); // o sessionStorage
-
-    const formData = new FormData(e.target);
-    const data = new URLSearchParams(formData);
-
-    fetch("/partidos/crear", {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + token,
-        "Content-Type": "application/x-www-form-urlencoded"
-      },
-      body: data
-    }).then(response => {
-      if (response.ok) {
-        window.location.href = "/partidos/listar_abiertos";
-      } else {
-        response.text().then(text => {
-          console.error("Error response body:", text);
-          alert("Error al crear el partido");
-        });
-      }
-    }).catch(error => {
-      console.error("Fetch failed:", error);
-    });
-  });
-</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
-
