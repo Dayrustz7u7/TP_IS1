@@ -5,7 +5,10 @@ import ar.uba.fi.ingsoft1.todo_template.DTO.EquipoDTOResponse;
 import ar.uba.fi.ingsoft1.todo_template.DTO.EquipoMapper;
 import ar.uba.fi.ingsoft1.todo_template.Model.Equipo;
 import ar.uba.fi.ingsoft1.todo_template.Model.User;
+import ar.uba.fi.ingsoft1.todo_template.Repository.EquipoRepository;
+import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Service.EquipoService;
+import ar.uba.fi.ingsoft1.todo_template.Service.PartidoService;
 import ar.uba.fi.ingsoft1.todo_template.Service.UserService;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.config.security.JwtUserDetails;
@@ -33,6 +36,12 @@ class TestEquipoRestController {
     private UserService userService;
 
     @Mock
+    private EquipoRepository equipoRepository;
+
+    @Mock
+    private PartidoService partidoService;
+
+    @Mock
     private UserRepository userRepository;
 
     @Mock
@@ -40,6 +49,10 @@ class TestEquipoRestController {
 
     @InjectMocks
     private EquipoRestController equipoRestController;
+
+    @Mock
+    private PartidoRepository partidoRepository;
+
 
     @BeforeEach
     void setUp() {
@@ -88,11 +101,15 @@ class TestEquipoRestController {
 
     @Test
     void testDeleteEquipo_EquipoExistente() {
+        Equipo equipo = new Equipo("Equipo Test");
+        equipo.setId(1L);
+        when(equipoRepository.findById(1L)).thenReturn(Optional.of(equipo));
         when(equipoService.deleteById(1L)).thenReturn(true);
 
         ResponseEntity<Void> result = equipoRestController.deleteEquipo(1L);
 
         assertEquals(ResponseEntity.noContent().build(), result);
+        verify(equipoRepository).findById(1L);
         verify(equipoService).deleteById(1L);
     }
 
