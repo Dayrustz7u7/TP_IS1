@@ -16,6 +16,12 @@ import java.util.Optional;
 @Service
 public class EquipoService {
 
+
+    public EquipoService(EquipoRepository equipoRepository, UserRepository userRepository) {
+        this.equipoRepository = equipoRepository;
+        this.userRepository = userRepository;
+    }
+
     @Autowired
     private EquipoRepository equipoRepository;
 

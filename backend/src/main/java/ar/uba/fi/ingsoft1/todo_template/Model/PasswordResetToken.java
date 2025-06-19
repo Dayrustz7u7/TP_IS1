@@ -29,6 +29,9 @@ public class PasswordResetToken {
         this.expirationDate = expirationDate;
     }
 
+    public String getToken() {
+        return token;
+    }
     public User getUser() {
         return user;
     }
