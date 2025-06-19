@@ -159,7 +159,7 @@ public class UserService implements UserDetailsService {
 
     public List<EquipoDTO> obtenerEquiposDelUsuario(Long userId) {
         User user = userRepository.findById(userId).orElseThrow();
-        List<Equipo> equipos = user.getEquipos();  // Esto accede a la lista ManyToMany
+        List<Equipo> equipos = user.getEquipos();
         return equipos.stream().map(this::mapToDto).collect(Collectors.toList());
     }
 

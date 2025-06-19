@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.todo_template.Repository.PartidoRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.CanchaRepository;
 import ar.uba.fi.ingsoft1.todo_template.Repository.UserRepository;
 import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -267,7 +268,7 @@ public class PartidoService {
                 .orElse(false);
     }
 
-    public void asignarEquipos(Long partidoId, List<EquipoDTO> equiposDTO) {
+    public void asignarEquipos(Long partidoId, List<EquipoDTO> equiposDTO, User user) {
         Partido partido = partidoRepository.findById(partidoId)
                 .orElseThrow(() -> new RuntimeException("Partido no encontrado"));
 
@@ -277,7 +278,13 @@ public class PartidoService {
             try {
                 System.out.println("Procesando equipo: " + dto.getNombre());
 
-                EquipoService.crearEquipo(dto, userRepository.findById(dto.getCreador()));
+                Equipo equipo = new Equipo();
+                equipo.setNombre(dto.getNombre());
+                equipo.setLogo(dto.getLogo());
+                equipo.setColorPrincipal(dto.getColorPrincipal());
+                equipo.setColorSecundario(dto.getColorSecundario());
+                equipo.setNivel(dto.getNivel());
+                equipo.setCreador(user);
 
                 List<User> miembros = dto.getMiembrosEmails().stream()
                         .map(email -> {
