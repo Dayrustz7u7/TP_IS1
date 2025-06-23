@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Inscribirse a Partido Abierto</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+      background-color: #f9f9f9;
+    }
+    h1 {
+      color: #c0392b;
+    }
+    form {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 400px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 15px;
+      background-color: #e74c3c;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #c0392b;
+    }
+    #mensaje {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Inscribirse a un Partido Abierto</h1>
+
+<form id="inscripcion-form">
+  <label for="partidoId">ID del Partido:</label>
+  <input type="number" id="partidoId" name="partidoId" required />
+
+  <label for="jugadorId">ID del Jugador:</label>
+  <input type="number" id="jugadorId" name="jugadorId" required />
+
+  <button type="submit">Inscribirme</button>
+</form>
+
+<p id="mensaje"></p>
+
+<script>
+  document.getElementById("inscripcion-form").addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const partidoId = document.getElementById("partidoId").value;
+    const jugadorId = document.getElementById("jugadorId").value;
+    const mensaje = document.getElementById("mensaje");
+
+    try {
+      const response = await fetch(`http://localhost:8080/partidos/${partidoId}/inscribirse/${jugadorId}`, {
+        method: "POST"
+      });
+
+      if (response.ok) {
+        mensaje.textContent = "¡Inscripción exitosa!";
+        mensaje.style.color = "green";
+      } else {
+        const errorText = await response.text();
+        mensaje.textContent = `Error al inscribirse: ${errorText}`;
+        mensaje.style.color = "red";
+      }
+    } catch (error) {
+      mensaje.textContent = "Error al conectar con el servidor: " + error.message;
+      mensaje.style.color = "red";
+    }
+  });
+</script>
+
+</body>
+</html>

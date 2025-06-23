@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.todo_template.config;
 
 import ar.uba.fi.ingsoft1.todo_template.common.exception.ItemNotFoundException;
+import ar.uba.fi.ingsoft1.todo_template.common.exception.CanchaEditException;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -10,7 +11,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
 @RestControllerAdvice
 public class GlobalControllerExceptionHandler {
 
@@ -52,5 +52,17 @@ public class GlobalControllerExceptionHandler {
                 ex.getClass().getCanonicalName() + " " + ex.getMessage(),
                 HttpStatus.INTERNAL_SERVER_ERROR
         );
+    }
+    @ExceptionHandler(value = CanchaEditException.class, produces = "text/plain")
+    @ApiResponse(
+            responseCode = "400",
+            description = "Cannot edit cancha due to business rules",
+            content = @Content(
+                    mediaType = "text/plain",
+                    schema = @Schema(implementation = String.class)
+            )
+    )
+    public ResponseEntity<String> handleCanchaEditException(CanchaEditException ex) {
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
 }

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <style>
+        body {
+            background-color: #e9f0ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(200, 30, 61, 0.2);
+            width: 350px;
+        }
+        h3 {
+            text-align: center;
+            color: #c81e1e;
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: bold;
+            color: #c81e1e;
+        }
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.5rem;
+            margin-bottom: 1rem;
+            border: 1.5px solid #c81e1e;
+            border-radius: 4px;
+            font-size: 1rem;
+            outline-color: #9c1616;
+        }
+        button {
+            width: 100%;
+            padding: 0.6rem;
+            background-color: #c81e1e;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #9c1616;
+        }
+        #loginMessage {
+            margin-top: 1rem;
+            text-align: center;
+            font-weight: bold;
+            color: #c81e1e;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h3>Iniciar Sesión</h3>
+    <form id="loginForm">
+        <label for="email">Email</label>
+        <input type="text" id="email" name="email" required />
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" name="password" required />
+        <button type="submit">Entrar</button>
+        <div id="loginMessage"></div>
+    </form>
+    <button onclick="window.location.href='password-recovery'">Restablecer contraseña</button>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $('#loginForm').on('submit', function(e) {
+        e.preventDefault();
+        const data = {
+            email: $('#email').val(),
+            password: $('#password').val()
+        };
+
+        $.ajax({
+            url: '/users/login',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(data),
+            success: function(response) {
+                console.log("Respuesta del backend:", response);
+                localStorage.setItem("accessToken", response.accessToken);
+                $('#loginMessage').css('color', 'green').text('Login exitoso. Redirigiendo...');
+                setTimeout(() => window.location.href = '/me', 1500);
+            },
+            error: function(xhr) {
+                $('#loginMessage').css('color', 'red').text('Error: ' + xhr.responseText);
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
+
