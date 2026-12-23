@@ -16,25 +16,16 @@ services:
     depends_on:
       - "db"
     restart: "on-failure:3"
+    env_file:
+      - path: ".env.local"
+        required: false
     environment:
       SPRING_DATASOURCE_USERNAME: "${DB_USERNAME}"
       SPRING_DATASOURCE_PASSWORD: "${DB_PASSWORD}"
       SPRING_DATASOURCE_URL: "jdbc:postgresql://db:5432/${DB_NAME}"
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: "org.postgresql.Driver"
-      MAIL_USERNAME: "${MAIL_USERNAME:-}"
-      MAIL_PASSWORD: "${MAIL_PASSWORD:-}"
     ports:
       - "${BACKEND_EXTERNAL_PORT}:8080"
-
-  frontend:
-    build: "./frontend"
-    depends_on:
-      - "backend"
-    restart: "on-failure:3"
-    environment:
-      BACKEND_EXTERNAL_URL: "${BACKEND_EXTERNAL_URL}"
-    ports:
-      - "${FRONTEND_EXTERNAL_PORT}:80"
 
   adminer:
     image: "adminer:5.0.4"
